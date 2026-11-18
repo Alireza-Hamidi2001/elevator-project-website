@@ -69,23 +69,16 @@ function ContactSection() {
         <main
             id="contact"
             dir="rtl"
-            className="w-full mx-auto max-w-7xl px-4 xs:px-5 sm:px-8 md:px-10 lg:px-12 pt-24 pb-16 sm:pt-28 sm:pb-20 md:pt-32 md:pb-24 text-night-700 dark:text-cream-50"
+            className="relative w-full mx-auto max-w-8xl px-4 pt-24 pb-16 sm:pt-28 sm:pb-20 md:pt-32 md:pb-24 text-night-700 dark:text-cream-50"
         >
             {/* ===== Hero ===== */}
-            <section className="max-w-4xl">
-                <h1
-                    className={`${parastoo.className} text-3xl xs:text-4xl md:text-5xl lg:text-6xl font-bold leading-[1.3]`}
-                >
-                    با ما در تماس باشید
-                </h1>
-                <p
-                    className={`mt-4 sm:mt-6 max-w-2xl text-base sm:text-lg md:text-xl leading-8 sm:leading-9 ${MUTED}`}
-                >
-                    تیم پشتیبانی ما آماده است تا در انتخاب، خرید و پشتیبانی
+            <SectionHeader
+                title=" با ما در تماس باشید"
+                subtitle=" تیم پشتیبانی ما آماده است تا در انتخاب، خرید و پشتیبانی
                     آسانسور در کنار شما باشد. از هر راهی که راحت‌ترید با ما در
                     ارتباط باشید.
-                </p>
-            </section>
+"
+            />
 
             {/* ===== راه‌های ارتباطی ===== */}
             <section className="mt-10 sm:mt-14">
@@ -160,7 +153,7 @@ function ContactSection() {
                         <div className="flex items-start gap-3 rounded-xl bg-cream-100 dark:bg-night-900/50 border border-night-900/15 dark:border-white/10 p-4">
                             <FaMapMarkerAlt
                                 aria-hidden="true"
-                                className="mt-1 h-5 w-5 shrink-0 text-red-600 dark:text-red-400"
+                                className="mt-1 h-5 w-5 shrink-0 pulse-fade text-red-600 dark:text-red-400"
                             />
                             <div>
                                 <p
@@ -171,7 +164,8 @@ function ContactSection() {
                                 <p
                                     className={`mt-1 text-sm sm:text-base md:text-lg ${MUTED}`}
                                 >
-                                    مشهد، میدان صاحب‌الزمان15 ، پاساژ سرمد
+                                    مشهد، میدان صاحب‌الزمان15 ، مجتمع سرمد، واحد
+                                    100
                                 </p>
                             </div>
                         </div>
@@ -198,7 +192,7 @@ function ContactSection() {
                     </div>
                     <a
                         href="tel:09151234567"
-                        className={`${estedad.className} w-full md:w-auto md:shrink-0 rounded-xl bg-red-600 dark:bg-red-400 px-6 py-3 text-center text-sm sm:text-base text-cream-50 transition-colors duration-300 hover:bg-red-700 dark:hover:bg-red-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500`}
+                        className={`${estedad.className} w-full md:w-auto md:shrink-0 rounded-sm bg-red-600 dark:bg-red-500 px-6 py-3 text-center text-sm sm:text-base text-cream-50 transition-colors duration-300 hover:bg-red-700 dark:hover:bg-red-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500`}
                     >
                         تماس فوری
                     </a>

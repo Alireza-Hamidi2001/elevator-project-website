@@ -12,19 +12,24 @@ import Logo from "./Logo";
 
 export default function Footer() {
     const socials = [
-        { id: "telegram", icon: FaTelegramPlane, href: "#", label: "تلگرام" },
+        {
+            id: "telegram",
+            icon: FaTelegramPlane,
+            href: "https://t.me/bh_behzad",
+            label: "تلگرام",
+        },
         { id: "instagram", icon: FaInstagram, href: "#", label: "اینستاگرام" },
         { id: "whatsapp", icon: FaWhatsapp, href: "#", label: "واتس‌اپ" },
         {
             id: "phone",
             icon: FaPhoneAlt,
-            href: "tel:09151234567",
+            href: "tel:09153241950",
             label: "تماس تلفنی",
         },
         {
             id: "email",
             icon: FaEnvelope,
-            href: "mailto:info@abadis.com",
+            href: "mailto:info@abadis-elev.ir",
             label: "ایمیل",
         },
     ];
@@ -57,7 +62,7 @@ export default function Footer() {
                         <p
                             className={`${estedad.className} text-sm sm:text-base text-night-700/70 dark:text-cream-50/60 text-center max-w-md leading-7`}
                         >
-                            همراه شما در مسیری مطمئن به سمت بالا
+                            همراه شما در مسیری مطمئن 
                         </p>
                     </div>
 

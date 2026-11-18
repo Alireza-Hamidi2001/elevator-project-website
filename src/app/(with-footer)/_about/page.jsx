@@ -16,6 +16,8 @@ import GalleryServer from "../../components/gallery/GalleryServer";
 import PeopleServer from "../../components/gallery/PeopleServer";
 import image_1 from "./../../../app/public/image-1.png";
 import Testimonials from "@/app/components/_testimonials/Testimonials";
+import { MdEmail } from "react-icons/md";
+import { IoCall } from "react-icons/io5";
 
 export const metadata = {
     title: "درباره ما",
@@ -28,7 +30,7 @@ const ICON_BOX = "flex text-xl w-fit mx-auto text-center";
 
 const MUTED = "text-night-700/70 dark:text-cream-50/60";
 
-const SECTION = "mt-14 sm:mt-20 md:mt-28";
+export const SECTION = "mt-14 sm:mt-20 md:mt-28";
 
 function Card({ as: Tag = "div", className = "", children, ...rest }) {
     return (
@@ -41,7 +43,7 @@ function Card({ as: Tag = "div", className = "", children, ...rest }) {
     );
 }
 
-function SectionHeader({ title, subtitle }) {
+export function SectionHeader({ title, subtitle }) {
     return (
         <div className="max-w-2xl my-4">
             <h2
@@ -56,7 +58,6 @@ function SectionHeader({ title, subtitle }) {
                     {subtitle}
                 </p>
             )}
-            {/* <div className="my-4 h-1 w-14 rounded-full bg-red-600 dark:bg-red-400" /> */}
         </div>
     );
 }
@@ -66,27 +67,20 @@ function AboutSection() {
         <main
             id="about"
             dir="rtl"
-            className="relative w-full mx-auto max-w-8xl px-4 pt-24 pb-16 sm:pt-28 sm:pb-20 md:pt-32 md:pb-24 text-night-700 dark:text-cream-50"
+            className="relative w-full mx-auto max-w-8xl px-4 pt-24 sm:pt-28 md:pt-32 text-night-700 dark:text-cream-50"
         >
             {/* ===== پس‌زمینه سراسری کل صفحه ===== */}
 
             {/* ===== Hero ===== */}
             <section className="SECTION grid grid-cols-1 md:grid-cols-2 gap-2 px-4 xs:px-5 sm:px-8 md:px-10 lg:px-12">
-                <div>
-                    <h1
-                        className={`${parastoo.className} text-3xl xs:text-4xl md:text-5xl lg:text-6xl font-bold leading-[1.3]`}
-                    >
-                        درباره درخشان آبادیس آسانبر
-                    </h1>
-                    <p
-                        className={`mt-4 sm:mt-6 max-w-2xl text-base sm:text-lg md:text-xl leading-8 sm:leading-7 ${MUTED}`}
-                    >
-                        ما تیمی هستیم که با هدف ساده‌تر کردن انتخاب و خرید
+                <SectionHeader
+                    title="  درباره درخشان آبادیس آسانبر"
+                    subtitle=" تما تیمی هستیم که با هدف ساده‌تر کردن انتخاب و خرید
                         آسانسور دور هم جمع شده‌ایم. اینجا می‌توانید با داستان
                         ما، اهدافمان و افرادی که این مسیر را همراهی می‌کنند آشنا
                         شوید.
-                    </p>
-                </div>
+"
+                />
                 <div className="relative rounded-2xl w-full h-[20rem] border border-gray-400 dark:border-night-700">
                     <Image
                         src={image_1}
@@ -217,7 +211,7 @@ function AboutSection() {
                     subtitle="از اولین تماس تا تحویل همراه شما هستیم."
                 />
 
-                <ol className=" grid grid-cols-1 lg:grid-cols-4 gap-4">
+                <ol className="grid grid-cols-1 lg:grid-cols-4 gap-4">
                     {processSteps.map((item, index) => {
                         const isLast = index === processSteps.length - 1;
                         return (
@@ -241,19 +235,23 @@ function AboutSection() {
                                 </div>
 
                                 <div className="group *:min-w-0 flex-1 lg:mt-5 lg:pe-5 lg:last:pe-0">
-                                    <Card className="h-full flex flex-col relative overflow-hidden rounded-2xl border border-night-900/15 dark:border-white/10 bg-white/40 dark:bg-white/5 backdrop-blur-lg shadow-lg shadow-black/5 transition-all duration-500 hover:-translate-y-1 hover:shadow-2xl hover:bg-white/60 dark:hover:bg-white/10 group">
+                                    <Card className="h-full flex flex-col relative overflow-hidden rounded-2xl border border-night-900/15 dark:border-white/10 bg-white/40 dark:bg-white/5 backdrop-blur-lg shadow-lg shadow-black/5 transition-all duration-500 hover:-translate-y-1 hover:shadow-2xl hover:bg-white/60 dark:hover:bg-white/10">
+                                        <span className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/40 to-transparent" />
+
                                         <span
-                                            className={`${ICON_BOX} group-hover:-rotate-30 transition-all duration-300`}
+                                            className={`${ICON_BOX} relative z-10 group-hover:-rotate-30 transition-all duration-300`}
                                         >
                                             {item.icon}
                                         </span>
+
                                         <h3
-                                            className={`${almarai.className} mt-4 text-base sm:text-lg font-bold`}
+                                            className={`${almarai.className} relative z-10 mt-4 text-base sm:text-lg font-bold`}
                                         >
                                             {item.title}
                                         </h3>
+
                                         <p
-                                            className={`mt-2 text-sm sm:text-base leading-6 sm:leading-7 ${MUTED}`}
+                                            className={`relative z-10 mt-2 text-sm sm:text-base leading-6 sm:leading-7 ${MUTED}`}
                                         >
                                             {item.text}
                                         </p>
@@ -298,24 +296,30 @@ function AboutSection() {
                     ))}
                 </ul>
 
-                <SectionHeader
-                    title="مشتریان ما چه می‌گویند"
-                    subtitle="اعتماد شما، بزرگ‌ترین سرمایه ماست."
-                />
+                <section className={SECTION}>
+                    <SectionHeader
+                        title="مشتریان ما چه می‌گویند"
+                        subtitle="اعتماد شما، بزرگ‌ترین سرمایه ماست."
+                    />
+                </section>
                 <Testimonials />
 
                 {/* ===== سوالات متداول ===== */}
-                <SectionHeader
-                    title="سوالات متداول"
-                    subtitle="پاسخ سوالاتی که بیشتر از ما پرسیده می‌شود."
-                />
+                <section className={SECTION}>
+                    <SectionHeader
+                        title="سوالات متداول"
+                        subtitle="پاسخ سوالاتی که بیشتر از ما پرسیده می‌شود."
+                    />
+                </section>
                 <div className="mt-8 sm:mt-10 max-w-3xl space-y-3 sm:space-y-4">
                     {faqs.map((item, index) => (
                         <details
                             key={index}
-                            className={`group ${CARD} relative overflow-hidden rounded-2xl border border-night-900/15 dark:border-white/10 bg-white/40 dark:bg-white/5 backdrop-blur-lg shadow-lg shadow-black/5 transition-all duration-500 hover:-translate-y-1 hover:shadow-2xl hover:bg-white/60 dark:hover:bg-white/10 !p-0 open:border-red-500/60`}
+                            className="group relative overflow-hidden rounded-2xl border border-night-900/15 dark:border-white/10 bg-white/40 dark:bg-white/5 backdrop-blur-lg shadow-lg shadow-black/5 transition-all duration-500 hover:-translate-y-1 hover:shadow-2xl hover:bg-white/60 dark:hover:bg-white/10 open:border-red-500/60"
                         >
-                            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-4 sm:p-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500 rounded-2xl [&::-webkit-details-marker]:hidden">
+                            <span className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/40 to-transparent" />
+
+                            <summary className="relative z-10 flex cursor-pointer list-none items-center justify-between gap-4 p-4 sm:p-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500 rounded-2xl [&::-webkit-details-marker]:hidden">
                                 <h3
                                     className={`${almarai.className} text-sm sm:text-base md:text-lg font-bold`}
                                 >
@@ -325,10 +329,15 @@ function AboutSection() {
                                     +
                                 </span>
                             </summary>
-                            <div
-                                className={`px-4 sm:px-5 pb-4 sm:pb-5 text-sm sm:text-base leading-7 ${MUTED}`}
-                            >
-                                {item.a}
+
+                            <div className="relative z-10 px-4 sm:px-5 pb-4 sm:pb-5">
+                                <div className="grid grid-rows-[0fr] opacity-0 transition-all duration-400 ease-out group-open:grid-rows-[1fr] group-open:opacity-100">
+                                    <p
+                                        className={`overflow-hidden text-sm sm:text-base leading-7 ${MUTED}`}
+                                    >
+                                        {item.a}
+                                    </p>
+                                </div>
                             </div>
                         </details>
                     ))}
@@ -337,35 +346,31 @@ function AboutSection() {
 
             {/* ===== CTA نهایی ===== */}
             <section className={SECTION}>
-                <Card className="flex flex-col relative overflow-hidden rounded-2xl border border-night-900/15 dark:border-white/10 bg-white/40 dark:bg-white/5 backdrop-blur-lg shadow-lg shadow-black/5 transition-all duration-500 hover:-translate-y-1 hover:shadow-2xl hover:bg-white/60 dark:hover:bg-white/10 group p-6 sm:p-8 md:p-12 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+                <Card className="relative overflow-hidden rounded-2xl border border-night-900/15 dark:border-white/10 bg-white/40 dark:bg-white/5 backdrop-blur-lg shadow-lg shadow-black/5 transition-all duration-500 hover:-translate-y-1 hover:shadow-2xl hover:bg-white/60 dark:hover:bg-white/10 group p-6 sm:p-8 md:p-12 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
                     <div>
-                        <h2
-                            className={`${estedad.className} text-xl sm:text-2xl md:text-3xl font-semibold`}
-                        >
-                            آماده‌اید انتخاب را شروع کنید؟
-                        </h2>
-                        <p
-                            className={`mt-2 text-base sm:text-lg leading-8 ${MUTED}`}
-                        >
-                            ابتدا وارد حساب کاربری خود شوید و مدل‌های مورد
-                            علاقه‌تان را ذخیره کنید.
-                        </p>
+                        <SectionHeader
+                            title=" آماده‌اید انتخاب را شروع کنید؟"
+                            subtitle="ابتدا وارد حساب کاربری خود شوید و مدل‌های مورد
+                            علاقه‌تان را ذخیره کنید."
+                        />
                         <div
                             className={`mt-4 flex flex-col xs:flex-row xs:flex-wrap gap-2 xs:gap-6 text-sm ${MUTED}`}
                         >
                             <span className="flex items-center gap-2">
-                                <span aria-hidden="true">📞</span>
-                                <bdi>۰۲۱-۱۲۳۴۵۶۷۸</bdi>
+                                <IoCall className="w-6 h-6" />
+                                <bdi className="text-lg">05155220420</bdi>
                             </span>
                             <span className="flex items-center gap-2 break-all">
-                                <span aria-hidden="true">✉️</span>
-                                <bdi>info@derakhshan-abadis.ir</bdi>
+                                <MdEmail className="w-6 h-6" />
+                                <bdi className="text-lg">
+                                    info@abadis-elev.ir
+                                </bdi>
                             </span>
                         </div>
                     </div>
                     <Link
                         href="/login"
-                        className={`${estedad.className} w-full md:w-auto md:shrink-0 rounded-xl bg-red-600 dark:bg-red-400 px-6 py-3 text-center text-sm sm:text-base text-cream-50 transition-colors duration-300 hover:bg-red-700 dark:hover:bg-red-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500`}
+                        className={`${estedad.className} w-full md:w-auto md:shrink-0 rounded-sm bg-red-600 dark:bg-red-500 px-6 py-3 text-center text-sm sm:text-base text-cream-50 transition-colors duration-300 hover:bg-red-700 dark:hover:bg-red-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500`}
                     >
                         ورود به حساب کاربری
                     </Link>
