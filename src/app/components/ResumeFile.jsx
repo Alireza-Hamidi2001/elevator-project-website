@@ -2,10 +2,14 @@ import { FaDownload } from "react-icons/fa";
 
 function ResumeFile() {
     return (
-        <div className="flex gap-2 items-center">
+        <a
+            href="./../api/download"
+            download="resume.pdf"
+            className="flex gap-2 items-center"
+        >
             <FaDownload />
             دانلود رزومه
-        </div>
+        </a>
     );
 }
 

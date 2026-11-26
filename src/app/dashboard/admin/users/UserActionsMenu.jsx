@@ -10,14 +10,18 @@ import {
     FaUserSlash,
     FaUserCheck,
     FaTrashAlt,
+    FaFileInvoice,
+    FaListAlt,
 } from "react-icons/fa";
 import UserDetailsModal from "./UserDetailsModal";
+import InvoiceModal from "./InvoiceModal";
+import UserInvoicesModal from "./UserInvoicesModal";
 import SpinnerMini from "@/app/components/SpinnerMini";
 import { estedad } from "@/app/_fonts/fonts";
 import { toggleUserStatusAction, deleteUserAction } from "./actions";
 
 const MENU_WIDTH = 224;
-const MENU_HEIGHT_ESTIMATE = 190;
+const MENU_HEIGHT_ESTIMATE = 270;
 const GAP = 8;
 const EDGE = 12;
 const CLOSE_DELAY = 160;
@@ -58,6 +62,8 @@ export default function UserActionsMenu({ user, isCurrentUser }) {
     const [pending, setPending] = useState(null); // "toggle" | "delete" | null
     const [error, setError] = useState(null);
     const [modalOpen, setModalOpen] = useState(false);
+    const [invoiceModalOpen, setInvoiceModalOpen] = useState(false);
+    const [invoicesListOpen, setInvoicesListOpen] = useState(false);
 
     const canDelete = user.role !== "admin" && !isCurrentUser;
     const canToggle = !isCurrentUser;
@@ -119,10 +125,22 @@ export default function UserActionsMenu({ user, isCurrentUser }) {
     useEffect(() => () => clearTimeout(closeTimer.current), []);
 
     const closeModal = useCallback(() => setModalOpen(false), []);
+    const closeInvoiceModal = useCallback(() => setInvoiceModalOpen(false), []);
+    const closeInvoicesList = useCallback(() => setInvoicesListOpen(false), []);
 
     function handleView() {
         closeMenu();
         setModalOpen(true);
+    }
+
+    function handleNewInvoice() {
+        closeMenu();
+        setInvoiceModalOpen(true);
+    }
+
+    function handleViewInvoices() {
+        closeMenu();
+        setInvoicesListOpen(true);
     }
 
     async function runAction(kind, fn) {
@@ -144,9 +162,8 @@ export default function UserActionsMenu({ user, isCurrentUser }) {
     }
 
     function handleToggle() {
-        runAction(
-            "toggle",
-            () => toggleUserStatusAction(user.id, user.is_active),
+        runAction("toggle", () =>
+            toggleUserStatusAction(user.id, user.is_active),
         );
     }
     function handleDelete() {
@@ -214,6 +231,24 @@ export default function UserActionsMenu({ user, isCurrentUser }) {
                                     مشاهده جزئیات
                                 </MenuItem>
 
+                                <MenuItem
+                                    icon={FaFileInvoice}
+                                    onClick={handleNewInvoice}
+                                    visible={visible}
+                                    index={order++}
+                                >
+                                صدور فاکتور جدید
+                                </MenuItem>
+
+                                <MenuItem
+                                    icon={FaListAlt}
+                                    onClick={handleViewInvoices}
+                                    visible={visible}
+                                    index={order++}
+                                >
+                                   فاکتورهای کاربر
+                                </MenuItem>
+
                                 {canToggle && (
                                     <MenuItem
                                         icon={
@@ -263,6 +298,18 @@ export default function UserActionsMenu({ user, isCurrentUser }) {
                 userId={user.id}
                 open={modalOpen}
                 onClose={closeModal}
+            />
+
+            <InvoiceModal
+                user={user}
+                open={invoiceModalOpen}
+                onClose={closeInvoiceModal}
+            />
+
+            <UserInvoicesModal
+                user={user}
+                open={invoicesListOpen}
+                onClose={closeInvoicesList}
             />
         </>
     );
@@ -330,7 +377,7 @@ function ConfirmPanel({ name, loading, onCancel, onConfirm }) {
                     type="button"
                     onClick={onCancel}
                     disabled={loading}
-                    className="flex-1 rounded-xl bg-night-700/5 py-2 text-xs font-medium text-night-800 transition hover:bg-night-700/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-60 dark:bg-cream-50/10 dark:text-cream-50 dark:hover:bg-cream-50/15"
+                    className="flex-1 rounded-sm bg-night-700/5 py-2 text-xs font-medium text-night-800 transition hover:bg-night-700/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-60 dark:bg-cream-50/10 dark:text-cream-50 dark:hover:bg-cream-50/15"
                 >
                     انصراف
                 </button>
@@ -338,7 +385,7 @@ function ConfirmPanel({ name, loading, onCancel, onConfirm }) {
                     type="button"
                     onClick={onConfirm}
                     disabled={loading}
-                    className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-red-600 py-2 text-xs font-medium text-white transition hover:bg-red-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 disabled:opacity-70 dark:focus-visible:ring-offset-night-800"
+                    className="flex flex-1 items-center justify-center gap-2 rounded-sm bg-red-600 py-2 text-xs font-medium text-white transition hover:bg-red-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 disabled:opacity-70 dark:focus-visible:ring-offset-night-800"
                 >
                     {loading ? <SpinnerMini /> : "بله، حذف شود"}
                 </button>
