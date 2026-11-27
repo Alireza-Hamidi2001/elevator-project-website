@@ -23,21 +23,28 @@ export function printInvoice(invoice, customer) {
         `${customer?.first_name ?? ""} ${customer?.last_name ?? ""}`.trim() ||
         "—";
     const customerPhone = customer?.phone ? toFaDigits(customer.phone) : "—";
+    const customerAddress = customer?.address
+        ? escapeHtml(customer.address)
+        : "—";
 
     const logoUrl = logo?.src ?? logo;
 
+    // ردیف‌های جدول (بدون ستون شماره)
     const rowsHtml = (invoice.invoice_items ?? [])
         .map(
-            (it, i) => `
+            (it) => `
             <tr>
-                <td>${i + 1}</td>
                 <td class="desc">${escapeHtml(it.description)}</td>
+                <td>۱</td>
                 <td>${fmtMoney(it.price)}</td>
                 <td>${fmtMoney(it.discount)}</td>
                 <td>${fmtMoney(it.final_price)}</td>
             </tr>`,
         )
         .join("");
+
+    // اگر تعداد ردیف‌ها کم بود، چند ردیف خالی برای زیبایی اضافه کن (اختیاری)
+    // برای سادگی و مطابقت با نمونه، فقط ردیف‌های واقعی چاپ می‌شوند.
 
     const html = `
 <!DOCTYPE html>
@@ -53,12 +60,13 @@ export function printInvoice(invoice, customer) {
     font-family: "Vazirmatn", Tahoma, sans-serif;
     color: #111;
     background: #fff;
+    font-size: 12px;
   }
   .page {
     position: relative;
     width: 100%;
     min-height: 297mm;
-    padding: 12mm;
+    padding: 10mm;
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -72,141 +80,188 @@ export function printInvoice(invoice, customer) {
     background-image: url("${logoUrl}");
     background-repeat: no-repeat;
     background-position: center center;
-    background-size: 70% auto;
-    opacity: 0.06;
+    background-size: 60% auto;
+    opacity: 0.05;
     z-index: 0;
     pointer-events: none;
   }
 
   .page > * { position: relative; z-index: 1; }
 
-  .header {
-    text-align: center;
+  /* ---------- سربرگ ---------- */
+  .top-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
     border-bottom: 2px solid #000;
     padding-bottom: 10px;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
   }
-  .header h1 {
-    font-size: 34px;
+  .top-header .company-name {
+    font-size: 26px;
     font-weight: 900;
-    letter-spacing: 0.5px;
-    margin: 0 0 10px;
+    margin: 0;
     color: #0b0b0b;
   }
-
-  .meta {
-    display: flex;
-    justify-content: center;
-    gap: 40px;
-    font-size: 13px;
-  }
-  .meta .col {
+  .top-header .datetime {
     display: flex;
     flex-direction: column;
     gap: 4px;
+    font-size: 12px;
+    text-align: left;
+  }
+  .top-header .datetime .label { color: #555; }
+  .top-header .datetime .value { font-weight: 700; }
+
+  /* ---------- جعبه‌های اطلاعات ---------- */
+  .box {
+    border: 1px solid #000;
+    margin-bottom: 8px;
+  }
+  .box-title {
+    background: #f00;
+    border-bottom: 1px solid #000;
+    padding: 4px 8px;
+    font-weight: 700;
+    font-size: 12px;
     text-align: center;
   }
-  .meta .label { color: #555; font-size: 11px; }
-  .meta .value { font-weight: 600; font-size: 13px; }
-
-  .customer {
+  .box-body {
+    padding: 8px 12px;
     display: flex;
-    justify-content: space-between;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .field {
+    display: flex;
     align-items: center;
-    font-size: 13px;
-    margin-bottom: 12px;
+    gap: 6px;
   }
-  .customer .name { font-size: 16px; font-weight: 800; }
-  .customer .name .prefix {
-    font-weight: 700;
-    font-size: 14px;
-    color: #333;
-    margin-left: 6px;
-  }
+  .field .label { color: #333; }
+  .field .value { font-weight: 500; }
+  .field .value.bold { font-weight: 800; font-size: 14px; }
 
-  table {
+  /* ---------- جدول ---------- */
+  .items-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 13px;
-    background: rgba(255,255,255,0.85);
+    margin-top: 8px;
+    font-size: 12px;
   }
-  th, td {
+  .items-table th,
+  .items-table td {
     border: 1px solid #000;
-    padding: 8px 9px;
+    padding: 6px 8px;
     text-align: center;
     vertical-align: middle;
+    height: 30px;
   }
-  th { background: #f0f0f0; font-weight: 700; }
-  td.desc { text-align: right; }
-  tfoot td { font-weight: 700; background: #f7f7f7; }
+  .items-table th {
+    background: #f0f0f0;
+    font-weight: 700;
+  }
+  .items-table td.desc { text-align: right; }
 
+  .items-table tfoot td {
+    font-weight: 700;
+    background: #f7f7f7;
+  }
+
+  /* ---------- توضیحات ---------- */
+  .notes {
+    border: 1px solid #000;
+    border-top: none;
+    padding: 8px 12px;
+    min-height: 50px;
+    font-size: 12px;
+  }
+
+  /* ---------- امضاها ---------- */
   .signatures {
     display: flex;
     justify-content: space-between;
-    gap: 24px;
-    margin-top: 60px;
-    font-size: 13px;
+    gap: 16px;
+    margin-top: 16px;
     page-break-inside: avoid;
   }
-  .sig {
-    width: 45%;
-    text-align: center;
-  }
-  .sig .title {
-    font-weight: 700;
-    margin-bottom: 70px;   /* فضای خالی برای امضا و مهر، بدون نقطه‌چین */
-  }
-
-  /* فوتر به پایین‌ترین نقطه صفحه چسبیده */
-  .footer {
-    margin-top: auto;          /* به انتهای flex هل داده می‌شود */
-    padding-top: 10px;
-    border-top: 1px solid #bbb; /* خط کم‌رنگ جداکننده */
-    text-align: center;
+  .sig-box {
+    flex: 1;
+    padding: 8px 12px 40px;
     font-size: 12px;
-    color: #333;
-    line-height: 1.8;
+    text-align: center;
+    font-weight: 700;
+    min-height: 90px;
   }
 
   @media print {
-    table { page-break-inside: auto; }
-    tr { page-break-inside: avoid; page-break-after: auto; }
+    .items-table tr { page-break-inside: avoid; }
   }
 </style>
 </head>
 <body>
   <div class="page">
 
-    <div class="header">
-      <h1>درخشان آبادیس آسانبر</h1>
-      <div class="meta">
-        <div class="col">
-          <span class="label">تاریخ</span>
-          <span class="value">${escapeHtml(invoice.issued_date ?? "—")}</span>
+    <!-- سربرگ -->
+    <div class="top-header">
+      <h1 class="company-name">درخشان آبادیس آسانبر</h1>
+      <div class="datetime">
+        <div><span class="label">زمان:</span> <span class="value">${escapeHtml(
+            invoice.issued_time ?? "—",
+        )}</span></div>
+        <div><span class="label">تاریخ:</span> <span class="value">${escapeHtml(
+            invoice.issued_date ?? "—",
+        )}</span></div>
+      </div>
+    </div>
+
+    <!-- مشخصات شرکت -->
+    <div class="box">
+      <div class="box-title">مشخصات شرکت</div>
+      <div class="box-body">
+        <div class="field">
+          <span class="label">نام شرکت:</span>
+          <span class="value bold">درخشان آبادیس آسانبر</span>
         </div>
-        <div class="col">
-          <span class="label">ساعت</span>
-          <span class="value">${escapeHtml(invoice.issued_time ?? "—")}</span>
+        <div class="field">
+          <span class="label">آدرس:</span>
+          <span class="value">مشهد، خیابان صاحب‌الزمان ۱۵، مجتمع سرمد، واحد ۱۰۰</span>
+        </div>
+        <div class="field">
+          <span class="label">تلفن:</span>
+          <span class="value">${toFaDigits("5155220420")}</span>
         </div>
       </div>
     </div>
 
-    <div class="customer">
-      <div class="name">
-        <span class="prefix">آقای / خانم :</span>
-        ${escapeHtml(customerName)}
+    <!-- مشخصات خریدار -->
+    <div class="box">
+      <div class="box-title" style="background:#f00">مشخصات کاربر</div>
+      <div class="box-body">
+        <div class="field">
+          <span class="label">نام و نام خانوادگی:</span>
+          <span class="value bold">${escapeHtml(customerName)}</span>
+        </div>
+        <div class="field">
+          <span class="label">آدرس:</span>
+          <span class="value">${customerAddress}</span>
+        </div>
+        <div class="field">
+          <span class="label">تلفن:</span>
+          <span class="value bold">${customerPhone}</span>
+        </div>
       </div>
-      <div>تلفن: ${customerPhone}</div>
     </div>
 
-    <table>
+    <!-- مشخصات (جدول اقلام) -->
+    <div class="box-title" style="margin-top: 10px; border: 1px solid #000; border-bottom: none;">مشخصات</div>
+    <table class="items-table">
       <thead>
         <tr>
-          <th style="width:40px">#</th>
-          <th>شرح</th>
-          <th style="width:120px">قیمت</th>
-          <th style="width:110px">تخفیف</th>
-          <th style="width:130px">قیمت نهایی</th>
+          <th>شرح کالا یا خدمات</th>
+          <th style="width:60px">تعداد</th>
+          <th style="width:110px">مبلغ واحد (ریال)</th>
+          <th style="width:100px">تخفیف (ریال)</th>
+          <th style="width:120px">مبلغ کل (ریال)</th>
         </tr>
       </thead>
       <tbody>
@@ -214,26 +269,21 @@ export function printInvoice(invoice, customer) {
       </tbody>
       <tfoot>
         <tr>
-          <td colspan="3">جمع کل</td>
-          <td>${fmtMoney(invoice.total_discount)}</td>
+          <td colspan="4" style="text-align: left; padding-left: 12px;">جمع کل (ریال)</td>
           <td>${fmtMoney(invoice.grand_total)}</td>
         </tr>
       </tfoot>
     </table>
 
-    <div class="signatures">
-      <div class="sig">
-        <div class="title">امضای مشتری</div>
-      </div>
-      <div class="sig">
-        <div class="title">امضا و مهر مدیر</div>
-      </div>
+    <!-- توضیحات -->
+    <div class="notes">
+      <strong>توضیحات:</strong>
     </div>
 
-    <div class="footer">
-      <div>درخشان آبادیس آسانبر</div>
-      <div>مشهد، خیابان صاحب‌الزمان ۱۵، مجتمع سرمد، واحد ۱۰۰</div>
-      <div>تلفن: ${toFaDigits("5155220420")}</div>
+    <!-- امضاها -->
+    <div class="signatures">
+      <div class="sig-box">مهر و امضا شرکت / مدیرعامل</div>
+      <div class="sig-box">امضا مشتری</div>
     </div>
 
   </div>

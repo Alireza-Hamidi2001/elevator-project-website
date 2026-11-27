@@ -223,7 +223,7 @@ export default function UserInvoicesModal({ user, open, onClose }) {
                             {invoices.map((inv) => (
                                 <details
                                     key={inv.id}
-                                    className="rounded-xl border border-night-700/10 bg-night-700/5 p-3 open:bg-night-700/5 dark:border-cream-50/10 dark:bg-cream-50/5"
+                                    className="rounded-xl border border-night-700/10 bg-night-700 p-3 open:bg-night-700/50 dark:border-cream-50/10 dark:bg-cream-50/5"
                                 >
                                     <summary className="flex cursor-pointer items-center justify-between gap-2 text-sm text-night-800 dark:text-cream-50">
                                         <span className="flex items-center gap-2">
@@ -235,13 +235,13 @@ export default function UserInvoicesModal({ user, open, onClose }) {
                                         </span>
 
                                         <span className="flex items-center gap-2">
-                                            <span className="font-semibold">
+                                            <span className="">
                                                 {toFaDigits(
                                                     Number(
                                                         inv.grand_total ?? 0,
                                                     ).toLocaleString("en-US"),
                                                 )}{" "}
-                                                تومان
+                                                ریال
                                             </span>
 
                                             <button
@@ -252,7 +252,7 @@ export default function UserInvoicesModal({ user, open, onClose }) {
                                                     handlePrint(inv);
                                                 }}
                                                 aria-label="پرینت فاکتور"
-                                                className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-2.5 py-1.5 text-xs font-medium text-white transition hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                                                className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-2.5 py-1.5 text-xs font-medium text-white transition hover:bg-blue-700 hover:cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                                             >
                                                 <FaPrint className="h-3 w-3" />
                                                 پرینت
@@ -267,7 +267,7 @@ export default function UserInvoicesModal({ user, open, onClose }) {
                                                     setDeleteError(null);
                                                 }}
                                                 aria-label="حذف فاکتور"
-                                                className="inline-flex items-center gap-1 rounded-lg bg-red-600 px-2.5 py-1.5 text-xs font-medium text-white transition hover:bg-red-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+                                                className="inline-flex hover:cursor-pointer items-center gap-1 rounded-lg bg-red-500 px-2.5 py-1.5 text-xs font-medium text-white transition hover:bg-red-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
                                             >
                                                 <FaTrashAlt className="h-3 w-3" />
                                                 حذف
@@ -283,13 +283,13 @@ export default function UserInvoicesModal({ user, open, onClose }) {
                                                         شرح
                                                     </th>
                                                     <th className="border border-night-700/10 p-2 dark:border-cream-50/10">
-                                                        قیمت
+                                                        قیمت (ریال)
                                                     </th>
                                                     <th className="border border-night-700/10 p-2 dark:border-cream-50/10">
-                                                        تخفیف
+                                                        تخفیف (ریال)
                                                     </th>
                                                     <th className="border border-night-700/10 p-2 dark:border-cream-50/10">
-                                                        نهایی
+                                                        نهایی (ریال)
                                                     </th>
                                                 </tr>
                                             </thead>

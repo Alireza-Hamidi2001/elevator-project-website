@@ -61,14 +61,14 @@ export default function InvoiceForm() {
                     />
                     <input
                         type="number"
-                        placeholder="قیمت"
+                        placeholder="قیمت (ریال)"
                         value={row.price}
                         onChange={(e) => updateRow(i, "price", e.target.value)}
                         style={{ flex: 1 }}
                     />
                     <input
                         type="number"
-                        placeholder="تخفیف"
+                        placeholder="تخفیف (ریال)"
                         value={row.discount}
                         onChange={(e) =>
                             updateRow(i, "discount", e.target.value)
@@ -76,7 +76,7 @@ export default function InvoiceForm() {
                         style={{ flex: 1 }}
                     />
                     <span style={{ minWidth: 100 }}>
-                        نهایی:{" "}
+                        نهایی (ریال):
                         {(
                             (Number(row.price) || 0) -
                             (Number(row.discount) || 0)

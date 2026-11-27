@@ -7,7 +7,13 @@ import { createClient } from "@/lib/supabase/client";
 import { toast } from "@/app/components/toast";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { FaPlus, FaSave, FaTimes, FaTrashAlt } from "react-icons/fa";
+import {
+    FaPlus,
+    FaSave,
+    FaTimes,
+    FaTrashAlt,
+    FaExclamationTriangle,
+} from "react-icons/fa";
 
 const commonDescriptions = [
     "طرح یک نقره‌ای",
@@ -66,6 +72,9 @@ export default function InvoiceModal({ user, open, onClose }) {
     const fullName = `${user?.first_name ?? ""} ${
         user?.last_name ?? ""
     }`.trim();
+
+    // بررسی دقیق وضعیت فعال بودن کاربر
+    const isUserActive = user?.is_active === true;
 
     useEffect(() => {
         if (open) {
@@ -127,6 +136,11 @@ export default function InvoiceModal({ user, open, onClose }) {
     );
 
     async function handleSave() {
+        if (!isUserActive) {
+            toast.error("امکان صدور فاکتور برای کاربر غیرفعال وجود ندارد.");
+            return;
+        }
+
         setError(null);
 
         const cleaned = rows
@@ -151,17 +165,13 @@ export default function InvoiceModal({ user, open, onClose }) {
         try {
             const supabase = createClient();
 
-            // بررسی سشن قبل از فراخوانی تابع
             const {
                 data: { user: authUser },
                 error: authError,
             } = await supabase.auth.getUser();
 
             if (authError || !authUser) {
-                setError(
-                    "سشن شما معتبر نیست. لطفاً دوباره وارد شوید. " +
-                        (authError?.message ?? ""),
-                );
+                setError("سشن شما معتبر نیست. لطفاً دوباره وارد شوید.");
                 toast.error("سشن شما معتبر نیست. دوباره وارد شوید.");
                 return;
             }
@@ -179,18 +189,20 @@ export default function InvoiceModal({ user, open, onClose }) {
             );
 
             if (rpcError) {
-                setError(
-                    `${rpcError.message} | کد: ${
-                        rpcError.code ?? "-"
-                    } | جزئیات: ${rpcError.details ?? "-"} | راهنما: ${
-                        rpcError.hint ?? "-"
-                    }`,
-                );
-                toast.error("ثبت فاکتور انجام نشد. دوباره تلاش کنید.");
+                // اگر خطای کاربر غیرفعال بود، پیام تمیز نمایش بده
+                if (rpcError.message?.includes("غیرفعال")) {
+                    toast.error(
+                        "امکان صدور فاکتور برای کاربر غیرفعال وجود ندارد.",
+                    );
+                    setError(
+                        "این کاربر غیرفعال است و نمی‌توان برای او فاکتور صادر کرد.",
+                    );
+                } else {
+                    setError(rpcError.message);
+                    toast.error("ثبت فاکتور انجام نشد. دوباره تلاش کنید.");
+                }
                 return;
             }
-
-            console.log("Invoice created:", data);
 
             toast.success(
                 `فاکتور ${issuedDate} — ${issuedTime} با موفقیت ثبت شد.`,
@@ -198,10 +210,7 @@ export default function InvoiceModal({ user, open, onClose }) {
 
             onClose();
         } catch (err) {
-            setError(
-                "خطای غیرمنتظره: " +
-                    (err instanceof Error ? err.message : String(err)),
-            );
+            setError("خطای غیرمنتظره رخ داد.");
             toast.error("ثبت فاکتور انجام نشد. دوباره تلاش کنید.");
         } finally {
             setSaving(false);
@@ -252,6 +261,17 @@ export default function InvoiceModal({ user, open, onClose }) {
 
                 {/* بدنه */}
                 <div className="overflow-y-auto px-5 py-4">
+                    {/* نوار هشدار زرد رنگ برای کاربر غیرفعال */}
+                    {!isUserActive && (
+                        <div className="mb-4 flex items-center gap-2 rounded-xl border border-yellow-300 bg-yellow-50 px-4 py-3 text-sm text-yellow-800 dark:border-yellow-500/30 dark:bg-yellow-500/10 dark:text-yellow-200">
+                            <FaExclamationTriangle className="h-5 w-5 shrink-0 text-yellow-500" />
+                            <p>
+                                این کاربر در حال حاضر غیرفعال است. امکان ثبت
+                                فاکتور جدید برای وی وجود ندارد.
+                            </p>
+                        </div>
+                    )}
+
                     <div className="mb-4 grid grid-cols-1 gap-2 text-sm text-night-800 dark:text-cream-50 sm:grid-cols-2">
                         <p>
                             <span className="text-night-700/60 dark:text-cream-50/60">
@@ -274,9 +294,9 @@ export default function InvoiceModal({ user, open, onClose }) {
                     <div className="space-y-2">
                         <div className="grid grid-cols-12 gap-2 text-xs font-medium text-night-700/60 dark:text-cream-50/60">
                             <span className="col-span-6">شرح</span>
-                            <span className="col-span-2">قیمت</span>
-                            <span className="col-span-2">تخفیف</span>
-                            <span className="col-span-2">نهایی</span>
+                            <span className="col-span-2">قیمت (ریال)</span>
+                            <span className="col-span-2">تخفیف (ریال)</span>
+                            <span className="col-span-2">نهایی (ریال)</span>
                         </div>
 
                         {rows.map((row, i) => {
@@ -403,8 +423,12 @@ export default function InvoiceModal({ user, open, onClose }) {
                     <button
                         type="button"
                         onClick={handleSave}
-                        disabled={saving}
-                        className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:opacity-70 dark:focus-visible:ring-offset-night-800"
+                        disabled={saving || !isUserActive}
+                        className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium text-white transition focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-night-800 ${
+                            !isUserActive
+                                ? "cursor-not-allowed bg-blue-400 opacity-60"
+                                : "bg-blue-600 hover:bg-blue-700 focus-visible:ring-blue-500"
+                        }`}
                     >
                         {saving ? (
                             <SpinnerMini />
