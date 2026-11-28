@@ -89,6 +89,15 @@ export default function InvoiceModal({ user, open, onClose }) {
         }
     }, [open]);
 
+    // 👈 ریست کردن فرم هر بار که مدال باز می‌شود
+    useEffect(() => {
+        if (open) {
+            setRows([{ description: "", price: "", discount: "" }]);
+            setError(null);
+            setSaving(false);
+        }
+    }, [open]);
+
     useEffect(() => {
         if (!mounted) return;
         const onKey = (e) => {
@@ -189,7 +198,6 @@ export default function InvoiceModal({ user, open, onClose }) {
             );
 
             if (rpcError) {
-                // اگر خطای کاربر غیرفعال بود، پیام تمیز نمایش بده
                 if (rpcError.message?.includes("غیرفعال")) {
                     toast.error(
                         "امکان صدور فاکتور برای کاربر غیرفعال وجود ندارد.",
@@ -416,7 +424,7 @@ export default function InvoiceModal({ user, open, onClose }) {
                         type="button"
                         onClick={onClose}
                         disabled={saving}
-                        className="rounded-xl bg-night-700/5 px-4 py-2 text-sm font-medium text-night-800 transition hover:bg-night-700/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-60 dark:bg-cream-50/10 dark:text-cream-50 dark:hover:bg-cream-50/15"
+                        className="rounded-xl bg-night-700/5 px-4 py-2 text-sm font-medium text-night-800 transition hover:bg-night-700/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-60 dark:bg-cream-50/10 dark:text-cream-50 dark:hover:bg-cream-50/15 hover:cursor-pointer"
                     >
                         انصراف
                     </button>
@@ -424,7 +432,7 @@ export default function InvoiceModal({ user, open, onClose }) {
                         type="button"
                         onClick={handleSave}
                         disabled={saving || !isUserActive}
-                        className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium text-white transition focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-night-800 ${
+                        className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium text-white transition focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-night-800 hover:cursor-pointer ${
                             !isUserActive
                                 ? "cursor-not-allowed bg-blue-400 opacity-60"
                                 : "bg-blue-600 hover:bg-blue-700 focus-visible:ring-blue-500"

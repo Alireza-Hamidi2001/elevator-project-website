@@ -3,6 +3,7 @@ import { BiMessage, BiSolidMessage } from "react-icons/bi";
 import { BsSearch } from "react-icons/bs";
 import {
     FaClipboardCheck,
+    FaFileInvoice,
     FaRegStar,
     FaStar,
     FaUserPlus,
@@ -60,6 +61,14 @@ export const navItems = [
         icon: BsSearch,
         iconActive: BsSearch,
         roles: ["user"],
+    },
+    {
+        name: "فاکتورهای من",
+        href: "/dashboard/user/invoices",
+        icon: FaFileInvoice,
+        iconActive: FaFileInvoice,
+        roles: ["user"],
+        exact: true,
     },
     {
         name: "گزارشات من",

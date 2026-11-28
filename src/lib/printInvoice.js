@@ -1,13 +1,40 @@
 // lib/printInvoice.js
-const FA_DIGITS = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
 import logo from "./../app/public/Abadis-raw-black.png";
 
+/* ------------------------------------------------------------------ */
+/*  تنظیمات ثابت شرکت (اینجا عوض کن، نه توی HTML)                     */
+/* ------------------------------------------------------------------ */
+const COMPANY = {
+    name: "درخشان آبادیس آسانبر",
+    address: "مشهد، خیابان صاحب‌الزمان ۱۵، مجتمع سرمد، واحد ۱۰۰",
+    phone: "5155220420",
+    // اطلاعات واریز (برای کارت‌به‌کارت). خالی باشد چاپ نمی‌شود.
+    cardNumber: "",
+    cardOwner: "",
+    sheba: "",
+};
+
+const METHOD_LABELS = {
+    cash: "نقد",
+    card: "کارت به کارت",
+    cheque: "چک",
+    transfer: "حواله",
+};
+
+const FA_DIGITS = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
+
+/* ------------------------------------------------------------------ */
+/*  ابزارها                                                            */
+/* ------------------------------------------------------------------ */
 function toFaDigits(input) {
-    return String(input).replace(/[0-9]/g, (d) => FA_DIGITS[Number(d)]);
+    return String(input ?? "").replace(/[0-9]/g, (d) => FA_DIGITS[Number(d)]);
 }
 
 function fmtMoney(n) {
-    return toFaDigits(Number(n || 0).toLocaleString("en-US"));
+    return toFaDigits(Number(n || 0).toLocaleString("en-US")).replace(
+        /,/g,
+        "٬",
+    );
 }
 
 function escapeHtml(str) {
@@ -18,277 +45,574 @@ function escapeHtml(str) {
         .replace(/"/g, "&quot;");
 }
 
-export function printInvoice(invoice, customer) {
+// اعداد طولانی (کارت، شبا) باید چپ‌به‌راست نمایش داده شوند
+function ltr(html) {
+    return `<span class="ltr">${html}</span>`;
+}
+
+function formatCard(num) {
+    return toFaDigits(
+        String(num)
+            .replace(/\D/g, "")
+            .replace(/(\d{4})(?=\d)/g, "$1 "),
+    );
+}
+
+function field(label, value, cls = "") {
+    return `
+        <div class="row">
+            <span class="k">${label}:</span>
+            <span class="v ${cls}">${value}</span>
+        </div>`;
+}
+
+function buildHtml(invoice, customer, options, logoUrl) {
+    const items = invoice.invoice_items ?? [];
+
     const customerName =
         `${customer?.first_name ?? ""} ${customer?.last_name ?? ""}`.trim() ||
         "—";
-    const customerPhone = customer?.phone ? toFaDigits(customer.phone) : "—";
+    const customerPhone = customer?.phone
+        ? ltr(toFaDigits(escapeHtml(customer.phone)))
+        : "—";
     const customerAddress = customer?.address
         ? escapeHtml(customer.address)
         : "—";
 
-    const logoUrl = logo?.src ?? logo;
+    /* ---------- محاسبات ---------- */
+    const subtotal = items.reduce(
+        (s, it) => s + Number(it.price || 0) * Number(it.quantity ?? 1),
+        0,
+    );
+    const discountTotal = items.reduce(
+        (s, it) => s + Number(it.discount || 0),
+        0,
+    );
+    const total = Number(invoice.grand_total ?? 0);
 
-    // ردیف‌های جدول (بدون ستون شماره)
-    const rowsHtml = (invoice.invoice_items ?? [])
+    const hasPayments = Array.isArray(invoice.payments);
+    const payments = hasPayments ? invoice.payments : [];
+    const paid = payments.reduce((s, p) => s + Number(p.amount || 0), 0);
+    const remaining = total - paid;
+
+    let statusKey = "unpaid";
+    let statusText = "پرداخت‌نشده";
+    if (hasPayments && paid > 0) {
+        if (remaining > 0) {
+            statusKey = "partial";
+            statusText = "نیمه‌پرداخت";
+        } else {
+            statusKey = "paid";
+            statusText = "تسویه‌شده";
+        }
+    }
+
+    /* ---------- نوار اطلاعات (شماره، تاریخ، ساعت، سررسید) ---------- */
+    const metaCells = [];
+    const number = invoice.invoice_number ?? invoice.number;
+    if (number != null && number !== "") {
+        metaCells.push(["شماره فاکتور", toFaDigits(escapeHtml(number))]);
+    }
+    metaCells.push([
+        "تاریخ",
+        toFaDigits(escapeHtml(invoice.issued_date ?? "—")),
+    ]);
+    metaCells.push([
+        "ساعت",
+        toFaDigits(escapeHtml(invoice.issued_time ?? "—")),
+    ]);
+    if (invoice.due_date) {
+        metaCells.push(["سررسید", toFaDigits(escapeHtml(invoice.due_date))]);
+    }
+    const metaHtml = metaCells
+        .map(
+            ([k, v]) => `
+            <div class="cell">
+                <span class="k">${k}</span>
+                <span class="v">${v}</span>
+            </div>`,
+        )
+        .join("");
+
+    /* ---------- ردیف‌های جدول اقلام ---------- */
+    const rowsHtml = items
         .map(
             (it) => `
             <tr>
                 <td class="desc">${escapeHtml(it.description)}</td>
-                <td>۱</td>
+                <td>${toFaDigits(it.quantity ?? 1)}</td>
                 <td>${fmtMoney(it.price)}</td>
                 <td>${fmtMoney(it.discount)}</td>
-                <td>${fmtMoney(it.final_price)}</td>
+                <td class="strong">${fmtMoney(it.final_price)}</td>
             </tr>`,
         )
         .join("");
 
-    // اگر تعداد ردیف‌ها کم بود، چند ردیف خالی برای زیبایی اضافه کن (اختیاری)
-    // برای سادگی و مطابقت با نمونه، فقط ردیف‌های واقعی چاپ می‌شوند.
+    /* ---------- پرداخت‌ها ---------- */
+    let paymentsHtml = "";
+    if (hasPayments) {
+        const payRows = payments
+            .map(
+                (p) => `
+                <tr>
+                    <td>${toFaDigits(escapeHtml(p.date ?? "—"))}</td>
+                    <td>${escapeHtml(
+                        METHOD_LABELS[p.method] ?? p.method ?? "—",
+                    )}</td>
+                    <td class="desc">${toFaDigits(
+                        escapeHtml(p.note ?? ""),
+                    )}</td>
+                    <td class="strong">${fmtMoney(p.amount)}</td>
+                </tr>`,
+            )
+            .join("");
 
-    const html = `
-<!DOCTYPE html>
+        paymentsHtml = `
+        <div class="card">
+            <div class="bar">پرداخت‌ها</div>
+            ${
+                payments.length
+                    ? `<table class="items compact">
+                        <thead>
+                            <tr>
+                                <th style="width:24mm">تاریخ</th>
+                                <th style="width:24mm">روش</th>
+                                <th>توضیح</th>
+                                <th style="width:30mm">مبلغ (ریال)</th>
+                            </tr>
+                        </thead>
+                        <tbody>${payRows}</tbody>
+                    </table>`
+                    : `<div class="empty">هنوز پرداختی ثبت نشده است</div>`
+            }
+        </div>`;
+    }
+
+    /* ---------- اطلاعات واریز (فقط وقتی مانده داریم) ---------- */
+    let payInfoHtml = "";
+    const needsPayment = !hasPayments || remaining > 0;
+    if (needsPayment && (COMPANY.cardNumber || COMPANY.sheba)) {
+        payInfoHtml = `
+        <div class="card">
+            <div class="bar">اطلاعات واریز</div>
+            <div class="card-body">
+                ${
+                    COMPANY.cardNumber
+                        ? field(
+                              "شماره کارت",
+                              ltr(formatCard(COMPANY.cardNumber)),
+                              "bold",
+                          )
+                        : ""
+                }
+                ${
+                    COMPANY.cardOwner
+                        ? field("به نام", escapeHtml(COMPANY.cardOwner))
+                        : ""
+                }
+                ${
+                    COMPANY.sheba
+                        ? field(
+                              "شماره شبا",
+                              ltr(toFaDigits(escapeHtml(COMPANY.sheba))),
+                          )
+                        : ""
+                }
+            </div>
+        </div>`;
+    }
+
+    /* ---------- خلاصه حساب ---------- */
+    const tRows = [];
+    if (discountTotal > 0) {
+        tRows.push(
+            `<div class="t-row"><span>جمع اقلام</span><span>${fmtMoney(
+                subtotal,
+            )}</span></div>`,
+        );
+        tRows.push(
+            `<div class="t-row"><span>جمع تخفیف</span><span>${fmtMoney(
+                discountTotal,
+            )}</span></div>`,
+        );
+    }
+    tRows.push(
+        `<div class="t-row grand"><span>مبلغ نهایی (ریال)</span><span>${fmtMoney(
+            total,
+        )}</span></div>`,
+    );
+    if (hasPayments) {
+        tRows.push(
+            `<div class="t-row"><span>پرداخت‌شده</span><span>${fmtMoney(
+                paid,
+            )}</span></div>`,
+        );
+        tRows.push(
+            `<div class="t-row due"><span>${
+                remaining < 0 ? "بستانکاری" : "مانده فاکتور"
+            }</span><span>${fmtMoney(Math.abs(remaining))}</span></div>`,
+        );
+    }
+    if (options.customerBalance != null) {
+        const b = Number(options.customerBalance);
+        const side = b > 0 ? "بدهکار" : b < 0 ? "بستانکار" : "";
+        tRows.push(
+            `<div class="t-row muted"><span>مانده کل حساب مشتری</span><span>${fmtMoney(
+                Math.abs(b),
+            )} ${side}</span></div>`,
+        );
+    }
+    const statusHtml = hasPayments
+        ? `<div class="status ${statusKey}">${statusText}</div>`
+        : "";
+
+    /* ---------- توضیحات ---------- */
+    const notesHtml = `
+        <div class="card grow">
+            <div class="bar">توضیحات</div>
+            <div class="notes-body">${escapeHtml(invoice.notes ?? "")}</div>
+        </div>`;
+
+    return `<!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8" />
+<title>فاکتور</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
 <style>
-  @page { size: A4; margin: 0; }
-  * { box-sizing: border-box; }
-  html, body {
-    margin: 0; padding: 0;
-    font-family: "Vazirmatn", Tahoma, sans-serif;
-    color: #111;
-    background: #fff;
-    font-size: 12px;
-  }
-  .page {
-    position: relative;
-    width: 100%;
-    min-height: 297mm;
-    padding: 10mm;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
+  :root {
+    --ink: #1c1c1c;
+    --muted: #5e5e5e;
+    --line: #6e6e6e;
+    --hair: #cfcfcf;
+    --bar: #d9d9d9;
+    --head: #ececec;
   }
 
-  /* واترمارک لوگو */
-  .page::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background-image: url("${logoUrl}");
-    background-repeat: no-repeat;
-    background-position: center center;
-    background-size: 60% auto;
-    opacity: 0.05;
+  @page { size: A4; margin: 12mm; }
+
+  * {
+    box-sizing: border-box;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #fff;
+    color: var(--ink);
+    font-family: "Vazirmatn", Tahoma, sans-serif;
+    font-size: 12px;
+    line-height: 1.7;
+  }
+
+  /* ---------- واترمارک: img تا بدون «Background graphics» هم چاپ شود ---------- */
+  .watermark {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: 130mm;
+    max-height: 200mm;
+    object-fit: contain;
+    transform: translate(-50%, -50%);
+    opacity: 0.07;
     z-index: 0;
     pointer-events: none;
   }
 
-  .page > * { position: relative; z-index: 1; }
-
-  /* ---------- سربرگ ---------- */
-  .top-header {
+  .page {
+    position: relative;
+    z-index: 1;
+    min-height: 266mm;
     display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    border-bottom: 2px solid #000;
-    padding-bottom: 10px;
-    margin-bottom: 12px;
+    flex-direction: column;
+    gap: 5mm;
   }
-  .top-header .company-name {
-    font-size: 26px;
-    font-weight: 900;
+
+  .ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+
+  /* ---------- سربرگ وسط‌چین ---------- */
+  .head { text-align: center; }
+  .company {
     margin: 0;
-    color: #0b0b0b;
+    font-size: 30px;
+    font-weight: 900;
+    line-height: 1.4;
   }
-  .top-header .datetime {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    font-size: 12px;
-    text-align: left;
-  }
-  .top-header .datetime .label { color: #555; }
-  .top-header .datetime .value { font-weight: 700; }
-
-  /* ---------- جعبه‌های اطلاعات ---------- */
-  .box {
-    border: 1px solid #000;
-    margin-bottom: 8px;
-  }
-  .box-title {
-    background: #f00;
-    border-bottom: 1px solid #000;
-    padding: 4px 8px;
-    font-weight: 700;
-    font-size: 12px;
-    text-align: center;
-  }
-  .box-body {
-    padding: 8px 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-  .field {
+  .doc-title {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 12px;
+    width: 72%;
+    margin: 4px auto 0;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
   }
-  .field .label { color: #333; }
-  .field .value { font-weight: 500; }
-  .field .value.bold { font-weight: 800; font-size: 14px; }
+  .doc-title::before,
+  .doc-title::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
+
+  /* ---------- نوار شماره / تاریخ / ساعت ---------- */
+  .meta {
+    display: flex;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .meta .cell {
+    flex: 1;
+    padding: 5px 10px;
+    text-align: center;
+    border-inline-start: 1px solid var(--line);
+  }
+  .meta .cell:first-child { border-inline-start: 0; }
+  .meta .k { display: block; font-size: 10.5px; color: var(--muted); }
+  .meta .v { display: block; font-size: 13.5px; font-weight: 800; }
+
+  /* ---------- کارت‌ها با تیتر خاکستری ---------- */
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+
+  .card {
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    overflow: hidden;
+    page-break-inside: avoid;
+  }
+  .card.grow { flex: 1; display: flex; flex-direction: column; }
+  .bar {
+    background: var(--bar);
+    border-bottom: 1px solid var(--line);
+    padding: 4px 10px;
+    font-size: 12.5px;
+    font-weight: 800;
+    text-align: center;
+  }
+  .card-body { padding: 4px 12px; }
+
+  .row {
+    display: flex;
+    gap: 6px;
+    padding: 4px 0;
+    border-bottom: 1px dotted #b5b5b5;
+  }
+  .row:last-child { border-bottom: 0; }
+  .row .k { flex: none; color: var(--muted); }
+  .row .v { font-weight: 600; }
+  .row .v.bold { font-weight: 800; font-size: 13.5px; }
 
   /* ---------- جدول ---------- */
-  .items-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 8px;
-    font-size: 12px;
-  }
-  .items-table th,
-  .items-table td {
-    border: 1px solid #000;
+  table.items { width: 100%; border-collapse: collapse; }
+  .items thead { display: table-header-group; }
+  .items tr { page-break-inside: avoid; }
+  .items th {
+    background: var(--head);
     padding: 6px 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+    border-bottom: 1px solid var(--line);
+    border-inline-start: 1px solid var(--hair);
+  }
+  .items td {
+    padding: 7px 8px;
+    height: 30px;
     text-align: center;
     vertical-align: middle;
-    height: 30px;
+    border-bottom: 1px solid var(--hair);
+    border-inline-start: 1px solid var(--hair);
   }
-  .items-table th {
-    background: #f0f0f0;
-    font-weight: 700;
-  }
-  .items-table td.desc { text-align: right; }
+  .items th:first-child,
+  .items td:first-child { border-inline-start: 0; }
+  .items tbody tr:last-child td { border-bottom: 0; }
+  .items tbody tr:nth-child(even) td { background: rgba(0, 0, 0, 0.035); }
+  .items td.desc { text-align: start; }
+  .items td.strong { font-weight: 800; }
+  .items.compact td { height: 24px; padding: 4px 8px; font-size: 11.5px; }
 
-  .items-table tfoot td {
-    font-weight: 700;
-    background: #f7f7f7;
-  }
+  .empty { padding: 10px; text-align: center; color: var(--muted); }
 
-  /* ---------- توضیحات ---------- */
-  .notes {
-    border: 1px solid #000;
-    border-top: none;
-    padding: 8px 12px;
-    min-height: 50px;
-    font-size: 12px;
+  /* ---------- پایین فاکتور ---------- */
+  .bottom {
+    display: grid;
+    grid-template-columns: 1fr 78mm;
+    gap: 5mm;
+    align-items: stretch;
+    page-break-inside: avoid;
+  }
+  .stack { display: flex; flex-direction: column; gap: 5mm; }
+
+  .t-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 5px 12px;
+    border-bottom: 1px dotted #b5b5b5;
+  }
+  .t-row.grand { font-weight: 800; font-size: 13px; }
+  .t-row.due {
+    font-weight: 900;
+    font-size: 14.5px;
+    background: var(--head);
+    border-top: 1.5px solid var(--ink);
+    border-bottom: 0;
+  }
+  .t-row.muted { font-size: 11px; color: var(--muted); border-bottom: 0; }
+
+  .status {
+    margin: 8px 12px 10px;
+    padding: 3px 0;
+    text-align: center;
+    font-weight: 800;
+    border: 1.5px solid var(--ink);
+    border-radius: 20px;
+  }
+  .status.partial { border-style: dashed; }
+  .status.paid { background: var(--bar); }
+
+  .notes-body {
+    flex: 1;
+    min-height: 20mm;
+    padding: 6px 12px;
+    white-space: pre-wrap;
   }
 
   /* ---------- امضاها ---------- */
   .signatures {
-    display: flex;
-    justify-content: space-between;
-    gap: 16px;
-    margin-top: 16px;
+    margin-top: auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8mm;
     page-break-inside: avoid;
   }
-  .sig-box {
-    flex: 1;
-    padding: 8px 12px 40px;
-    font-size: 12px;
-    text-align: center;
-    font-weight: 700;
-    min-height: 90px;
-  }
-
-  @media print {
-    .items-table tr { page-break-inside: avoid; }
-  }
+  .sig-space { height: 26mm; }
 </style>
 </head>
 <body>
+  <img class="watermark" src="${logoUrl}" alt="" />
+
   <div class="page">
 
     <!-- سربرگ -->
-    <div class="top-header">
-      <h1 class="company-name">درخشان آبادیس آسانبر</h1>
-      <div class="datetime">
-        <div><span class="label">زمان:</span> <span class="value">${escapeHtml(
-            invoice.issued_time ?? "—",
-        )}</span></div>
-        <div><span class="label">تاریخ:</span> <span class="value">${escapeHtml(
-            invoice.issued_date ?? "—",
-        )}</span></div>
-      </div>
+    <div class="head">
+      <h1 class="company">${escapeHtml(COMPANY.name)}</h1>
+      <div class="doc-title">فاکتور</div>
     </div>
 
-    <!-- مشخصات شرکت -->
-    <div class="box">
-      <div class="box-title">مشخصات شرکت</div>
-      <div class="box-body">
-        <div class="field">
-          <span class="label">نام شرکت:</span>
-          <span class="value bold">درخشان آبادیس آسانبر</span>
-        </div>
-        <div class="field">
-          <span class="label">آدرس:</span>
-          <span class="value">مشهد، خیابان صاحب‌الزمان ۱۵، مجتمع سرمد، واحد ۱۰۰</span>
-        </div>
-        <div class="field">
-          <span class="label">تلفن:</span>
-          <span class="value">${toFaDigits("5155220420")}</span>
+    <!-- شماره، تاریخ، ساعت -->
+    <div class="meta">${metaHtml}</div>
+
+    <!-- مشخصات فروشنده و خریدار -->
+    <div class="cols">
+      <div class="card">
+        <div class="bar">مشخصات شرکت</div>
+        <div class="card-body">
+          ${field("نام شرکت", escapeHtml(COMPANY.name), "bold")}
+          ${field("تلفن", ltr(toFaDigits(COMPANY.phone)))}
+          ${field("آدرس", escapeHtml(COMPANY.address))}
         </div>
       </div>
-    </div>
 
-    <!-- مشخصات خریدار -->
-    <div class="box">
-      <div class="box-title" style="background:#f00">مشخصات کاربر</div>
-      <div class="box-body">
-        <div class="field">
-          <span class="label">نام و نام خانوادگی:</span>
-          <span class="value bold">${escapeHtml(customerName)}</span>
-        </div>
-        <div class="field">
-          <span class="label">آدرس:</span>
-          <span class="value">${customerAddress}</span>
-        </div>
-        <div class="field">
-          <span class="label">تلفن:</span>
-          <span class="value bold">${customerPhone}</span>
+      <div class="card">
+        <div class="bar">مشخصات مشتری</div>
+        <div class="card-body">
+          ${field("نام و نام خانوادگی", escapeHtml(customerName), "bold")}
+          ${field("تلفن", customerPhone)}
+          ${field("آدرس", customerAddress)}
         </div>
       </div>
     </div>
 
-    <!-- مشخصات (جدول اقلام) -->
-    <div class="box-title" style="margin-top: 10px; border: 1px solid #000; border-bottom: none;">مشخصات</div>
-    <table class="items-table">
-      <thead>
-        <tr>
-          <th>شرح کالا یا خدمات</th>
-          <th style="width:60px">تعداد</th>
-          <th style="width:110px">مبلغ واحد (ریال)</th>
-          <th style="width:100px">تخفیف (ریال)</th>
-          <th style="width:120px">مبلغ کل (ریال)</th>
-        </tr>
-      </thead>
-      <tbody>
-        ${rowsHtml}
-      </tbody>
-      <tfoot>
-        <tr>
-          <td colspan="4" style="text-align: left; padding-left: 12px;">جمع کل (ریال)</td>
-          <td>${fmtMoney(invoice.grand_total)}</td>
-        </tr>
-      </tfoot>
-    </table>
+    <!-- اقلام -->
+    <div class="card">
+      <div class="bar">شرح کالا یا خدمات</div>
+      <table class="items">
+        <thead>
+          <tr>
+            <th>شرح</th>
+            <th style="width:16mm">تعداد</th>
+            <th style="width:30mm">مبلغ واحد (ریال)</th>
+            <th style="width:28mm">تخفیف (ریال)</th>
+            <th style="width:32mm">مبلغ کل (ریال)</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    </div>
 
-    <!-- توضیحات -->
-    <div class="notes">
-      <strong>توضیحات:</strong>
+    <!-- پرداخت‌ها، توضیحات و خلاصه حساب -->
+    <div class="bottom">
+      <div class="stack">
+        ${paymentsHtml}
+        ${payInfoHtml}
+        ${notesHtml}
+      </div>
+
+      <div class="card">
+        <div class="bar">خلاصه حساب</div>
+        ${tRows.join("")}
+        ${statusHtml}
+      </div>
     </div>
 
     <!-- امضاها -->
     <div class="signatures">
-      <div class="sig-box">مهر و امضا شرکت / مدیرعامل</div>
-      <div class="sig-box">امضا مشتری</div>
+      <div class="card">
+        <div class="bar">مهر و امضا شرکت / مدیرعامل</div>
+        <div class="sig-space"></div>
+      </div>
+      <div class="card">
+        <div class="bar">امضا مشتری</div>
+        <div class="sig-space"></div>
+      </div>
     </div>
 
   </div>
 </body>
 </html>`;
+}
+
+/* ------------------------------------------------------------------ */
+/*  چاپ                                                                */
+/* ------------------------------------------------------------------ */
+// صبر می‌کند تا فونت و لوگو لود شوند (با سقف زمانی تا آفلاین گیر نکند)
+function waitUntilReady(doc, timeoutMs = 4000) {
+    const link = doc.querySelector('link[rel="stylesheet"]');
+    const cssLoaded = new Promise((resolve) => {
+        if (!link || link.sheet) return resolve();
+        link.onload = link.onerror = () => resolve();
+    });
+
+    const images = Array.from(doc.images).map((img) =>
+        img.complete
+            ? null
+            : new Promise((r) => {
+                  img.onload = img.onerror = r;
+              }),
+    );
+
+    const work = (async () => {
+        await cssLoaded;
+        await Promise.all([
+            ...images,
+            doc.fonts?.load("400 12px Vazirmatn"),
+            doc.fonts?.load("700 12px Vazirmatn"),
+            doc.fonts?.load("900 12px Vazirmatn"),
+        ]);
+        await doc.fonts?.ready;
+    })().catch(() => {});
+
+    return Promise.race([work, new Promise((r) => setTimeout(r, timeoutMs))]);
+}
+
+export async function printInvoice(invoice, customer, options = {}) {
+    // آدرس لوگو باید کامل باشد چون داخل iframe خالی رندر می‌شود
+    const logoUrl = new URL(logo?.src ?? logo, window.location.origin).href;
+    const html = buildHtml(invoice, customer, options, logoUrl);
 
     const iframe = document.createElement("iframe");
     iframe.style.position = "fixed";
@@ -300,23 +624,27 @@ export function printInvoice(invoice, customer) {
     iframe.setAttribute("aria-hidden", "true");
     document.body.appendChild(iframe);
 
-    const doc = iframe.contentWindow.document;
+    const win = iframe.contentWindow;
+    const doc = win.document;
     doc.open();
     doc.write(html);
     doc.close();
 
+    let cleaned = false;
     const cleanup = () => {
-        setTimeout(() => {
-            if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
-        }, 500);
+        if (cleaned) return;
+        cleaned = true;
+        iframe.remove();
     };
+    win.onafterprint = cleanup;
 
-    iframe.onload = () => {
-        try {
-            iframe.contentWindow.focus();
-            iframe.contentWindow.print();
-        } finally {
-            cleanup();
-        }
-    };
+    try {
+        await waitUntilReady(doc);
+        win.focus();
+        win.print();
+        setTimeout(cleanup, 60000); // اگر afterprint نیامد
+    } catch (err) {
+        cleanup();
+        throw err;
+    }
 }

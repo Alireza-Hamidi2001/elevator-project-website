@@ -206,13 +206,13 @@ export default function ProfileCard({ profile }) {
                         return (
                             <div
                                 key={item.label}
-                                className={`flex items-start gap-3 rounded-2xl border border-night-700/5 bg-cream-50/60 p-3.5 dark:border-cream-50/5 dark:bg-night-900/50 ${
+                                className={`group flex items-start gap-3 rounded-2xl border border-night-700/5 bg-cream-50 p-3.5 dark:border-cream-50/5 dark:bg-night-900 ${
                                     item.fullWidth ? "sm:col-span-2" : ""
                                 }`}
                             >
-                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-blue-500 shadow-sm dark:bg-night-800 dark:text-blue-400">
+                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-amber-600 shadow-sm dark:bg-night-800 dark:text-amber-400">
                                     <Icon
-                                        className="h-4 w-4"
+                                        className="group-hover:rotate-20 group-hover:scale-125 animation-all duration-200 h-4 w-4"
                                         aria-hidden="true"
                                     />
                                 </div>
@@ -256,7 +256,7 @@ export default function ProfileCard({ profile }) {
                         <div className="flex flex-wrap items-center justify-between gap-2">
                             <h3 className="flex items-center gap-2 text-sm font-semibold text-night-900 dark:text-cream-50">
                                 <FaCalendarAlt
-                                    className="h-4 w-4 text-blue-500 dark:text-blue-400"
+                                    className="h-4 w-4 text-amber-500 dark:text-amber-400"
                                     aria-hidden="true"
                                 />
                                 قرارداد

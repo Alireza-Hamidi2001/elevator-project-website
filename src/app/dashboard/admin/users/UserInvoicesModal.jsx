@@ -1,7 +1,7 @@
 // app/dashboard/admin/users/UserInvoicesModal.jsx
 "use client";
 
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { FaFileInvoice, FaPrint, FaTrashAlt } from "react-icons/fa";
 import { LuX, LuTrash2 } from "react-icons/lu";
@@ -17,10 +17,9 @@ function toFaDigits(input) {
 }
 
 export default function UserInvoicesModal({ user, open, onClose }) {
-    const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [invoices, setInvoices] = useState([]);
-    const fetchedRef = useRef(false);
 
     // مدال تأیید حذف
     const [confirmInvoice, setConfirmInvoice] = useState(null);
@@ -56,11 +55,9 @@ export default function UserInvoicesModal({ user, open, onClose }) {
         };
     }, [open, deleting, confirmInvoice, onClose]);
 
-    // گرفتن داده‌ها
+    // گرفتن داده‌ها (بدون fetchedRef تا هر بار مدال باز شود، دیتای جدید بیاید)
     useEffect(() => {
         if (!open || !user?.id) return;
-        if (fetchedRef.current) return;
-        fetchedRef.current = true;
 
         let cancelled = false;
 
@@ -79,7 +76,8 @@ export default function UserInvoicesModal({ user, open, onClose }) {
                         total_discount,
                         grand_total,
                         created_at,
-                        invoice_items ( id, description, price, discount, final_price )
+                        invoice_items ( id, description, price, discount, final_price ),
+                        payments ( id, amount, payment_date, method, note )
                     `,
                     )
                     .eq("user_id", user.id)
@@ -108,10 +106,6 @@ export default function UserInvoicesModal({ user, open, onClose }) {
             cancelled = true;
         };
     }, [open, user?.id]);
-
-    useEffect(() => {
-        if (!open) fetchedRef.current = false;
-    }, [open]);
 
     function handlePrint(inv) {
         printInvoice(inv, user);
@@ -162,7 +156,7 @@ export default function UserInvoicesModal({ user, open, onClose }) {
             {/* بک‌دراپ */}
             <div
                 onClick={() => onClose()}
-                className="absolute inset-0 bg-night-950/40 dark:bg-night-950/70 backdrop-blur-md animate-[fadeIn_200ms_ease-out]"
+                className="absolute inset-0 bg-night-950/40 backdrop-blur-md animate-[fadeIn_200ms_ease-out] dark:bg-night-950/70"
             />
 
             {/* کارت مدال */}
@@ -220,82 +214,99 @@ export default function UserInvoicesModal({ user, open, onClose }) {
 
                     {!loading && !error && invoices.length > 0 && (
                         <div className="space-y-3">
-                            {invoices.map((inv) => (
-                                <details
-                                    key={inv.id}
-                                    className="rounded-xl border border-night-700/10 bg-night-700 p-3 open:bg-night-700/50 dark:border-cream-50/10 dark:bg-cream-50/5"
-                                >
-                                    <summary className="flex cursor-pointer items-center justify-between gap-2 text-sm text-night-800 dark:text-cream-50">
-                                        <span className="flex items-center gap-2">
-                                            <FaFileInvoice className="h-4 w-4 opacity-70" />
-                                            <span>
-                                                {inv.issued_date} —{" "}
-                                                {inv.issued_time}
-                                            </span>
-                                        </span>
+                            {invoices.map((inv) => {
+                                const paid = (inv.payments || []).reduce(
+                                    (s, p) => s + Number(p.amount || 0),
+                                    0,
+                                );
+                                const remaining =
+                                    Number(inv.grand_total) - paid;
 
-                                        <span className="flex items-center gap-2">
-                                            <span className="">
-                                                {toFaDigits(
-                                                    Number(
-                                                        inv.grand_total ?? 0,
-                                                    ).toLocaleString("en-US"),
-                                                )}{" "}
-                                                ریال
+                                return (
+                                    <details
+                                        key={inv.id}
+                                        className="rounded-xl border border-night-700/10 bg-night-700 p-3 open:bg-night-700/50 dark:border-cream-50/10 dark:bg-cream-50/5"
+                                    >
+                                        <summary className="flex cursor-pointer items-center justify-between gap-2 text-sm text-night-800 dark:text-cream-50">
+                                            <span className="flex items-center gap-2">
+                                                <FaFileInvoice className="h-4 w-4 opacity-70" />
+                                                <span>
+                                                    {inv.issued_date} —{" "}
+                                                    {inv.issued_time}
+                                                </span>
                                             </span>
 
-                                            <button
-                                                type="button"
-                                                onClick={(e) => {
-                                                    e.preventDefault();
-                                                    e.stopPropagation();
-                                                    handlePrint(inv);
-                                                }}
-                                                aria-label="پرینت فاکتور"
-                                                className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-2.5 py-1.5 text-xs font-medium text-white transition hover:bg-blue-700 hover:cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-                                            >
-                                                <FaPrint className="h-3 w-3" />
-                                                پرینت
-                                            </button>
+                                            <span className="flex items-center gap-2">
+                                                {remaining > 0 ? (
+                                                    <span className="rounded-lg bg-yellow-100 px-2 py-1 text-sm text-yellow-800 dark:bg-yellow-500/20 dark:text-yellow-300">
+                                                        مانده:{" "}
+                                                        {toFaDigits(
+                                                            Number(
+                                                                remaining,
+                                                            ).toLocaleString(
+                                                                "en-US",
+                                                            ),
+                                                        )}
+                                                    </span>
+                                                ) : (
+                                                    <span className="rounded-lg bg-emerald-100 px-2 py-1 text-[10px] text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300">
+                                                        تسویه شده
+                                                    </span>
+                                                )}
 
-                                            <button
-                                                type="button"
-                                                onClick={(e) => {
-                                                    e.preventDefault();
-                                                    e.stopPropagation();
-                                                    setConfirmInvoice(inv);
-                                                    setDeleteError(null);
-                                                }}
-                                                aria-label="حذف فاکتور"
-                                                className="inline-flex hover:cursor-pointer items-center gap-1 rounded-lg bg-red-500 px-2.5 py-1.5 text-xs font-medium text-white transition hover:bg-red-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
-                                            >
-                                                <FaTrashAlt className="h-3 w-3" />
-                                                حذف
-                                            </button>
-                                        </span>
-                                    </summary>
+                                                <button
+                                                    type="button"
+                                                    onClick={(e) => {
+                                                        e.preventDefault();
+                                                        e.stopPropagation();
+                                                        handlePrint(inv);
+                                                    }}
+                                                    aria-label="پرینت فاکتور"
+                                                    className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-2.5 py-1.5 text-xs font-medium text-white transition hover:bg-blue-700 hover:cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                                                >
+                                                    <FaPrint className="h-3 w-3" />
+                                                    پرینت
+                                                </button>
 
-                                    <div className="mt-3 overflow-x-auto">
-                                        <table className="w-full border-collapse text-xs">
-                                            <thead>
-                                                <tr className="bg-night-700/5 text-night-700/70 dark:bg-cream-50/10 dark:text-cream-50/70">
-                                                    <th className="border border-night-700/10 p-2 text-right dark:border-cream-50/10">
-                                                        شرح
-                                                    </th>
-                                                    <th className="border border-night-700/10 p-2 dark:border-cream-50/10">
-                                                        قیمت (ریال)
-                                                    </th>
-                                                    <th className="border border-night-700/10 p-2 dark:border-cream-50/10">
-                                                        تخفیف (ریال)
-                                                    </th>
-                                                    <th className="border border-night-700/10 p-2 dark:border-cream-50/10">
-                                                        نهایی (ریال)
-                                                    </th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                {(inv.invoice_items ?? []).map(
-                                                    (it) => (
+                                                <button
+                                                    type="button"
+                                                    onClick={(e) => {
+                                                        e.preventDefault();
+                                                        e.stopPropagation();
+                                                        setConfirmInvoice(inv);
+                                                        setDeleteError(null);
+                                                    }}
+                                                    aria-label="حذف فاکتور"
+                                                    className="inline-flex hover:cursor-pointer items-center gap-1 rounded-lg bg-red-500 px-2.5 py-1.5 text-xs font-medium text-white transition hover:bg-red-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+                                                >
+                                                    <FaTrashAlt className="h-3 w-3" />
+                                                    حذف
+                                                </button>
+                                            </span>
+                                        </summary>
+
+                                        <div className="mt-3 overflow-x-auto">
+                                            <table className="w-full border-collapse text-xs">
+                                                <thead>
+                                                    <tr className="bg-night-700/5 text-night-700/70 dark:bg-cream-50/10 dark:text-cream-50/70">
+                                                        <th className="border border-night-700/10 p-2 text-right dark:border-cream-50/10">
+                                                            شرح
+                                                        </th>
+                                                        <th className="border border-night-700/10 p-2 dark:border-cream-50/10">
+                                                            قیمت (ریال)
+                                                        </th>
+                                                        <th className="border border-night-700/10 p-2 dark:border-cream-50/10">
+                                                            تخفیف (ریال)
+                                                        </th>
+                                                        <th className="border border-night-700/10 p-2 dark:border-cream-50/10">
+                                                            نهایی (ریال)
+                                                        </th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {(
+                                                        inv.invoice_items ?? []
+                                                    ).map((it) => (
                                                         <tr
                                                             key={it.id}
                                                             className="text-night-800 dark:text-cream-50"
@@ -334,13 +345,13 @@ export default function UserInvoicesModal({ user, open, onClose }) {
                                                                 )}
                                                             </td>
                                                         </tr>
-                                                    ),
-                                                )}
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </details>
-                            ))}
+                                                    ))}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </details>
+                                );
+                            })}
                         </div>
                     )}
                 </div>

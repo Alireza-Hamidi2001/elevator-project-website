@@ -4,14 +4,73 @@ import { FaUsers } from "react-icons/fa";
 import UserActionsMenu from "./UserActionsMenu";
 import Pagination from "./Pagination";
 import PersianNumber from "@/app/components/PersianNumber";
+import { estedad } from "@/app/_fonts/fonts"; // 👈 برای استایل بهتر فونت
 
 const LIMIT = 10;
 
 const LIST_COLUMNS =
-    "id, first_name, last_name, phone, email, national_id, job_title, role, is_active, avatar_url";
+    "id, first_name, last_name, job_title, role, is_active, avatar_url, created_at, contract_start_date, contract_end_date";
 
 const TH =
     "px-5 py-3.5 text-right text-xs font-semibold text-night-700/60 dark:text-cream-50/60 whitespace-nowrap";
+
+// 👈 توابع کمکی برای محاسبه وضعیت قرارداد
+const DAY_MS = 24 * 60 * 60 * 1000;
+const dateFormatter = new Intl.DateTimeFormat("fa-IR", {
+    calendar: "persian",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+});
+
+function formatDate(value) {
+    if (!value) return null;
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? null : dateFormatter.format(date);
+}
+
+function getContractState(startValue, endValue) {
+    if (!startValue || !endValue) return null;
+
+    const start = new Date(startValue).getTime();
+    const end = new Date(endValue).getTime();
+    const now = Date.now();
+
+    if (Number.isNaN(start) || Number.isNaN(end) || end <= start) return null;
+
+    if (now < start) {
+        const days = Math.ceil((start - now) / DAY_MS);
+        return {
+            tone: "text-night-700/70 dark:text-cream-50/70",
+            label: "شروع نشده",
+            note: `${days.toLocaleString("fa-IR")} روز تا شروع`,
+        };
+    }
+
+    if (now > end) {
+        const days = Math.floor((now - end) / DAY_MS);
+        return {
+            tone: "text-red-600 dark:text-red-400",
+            label: "منقضی شده",
+            note:
+                days === 0
+                    ? "امروز تمام شد"
+                    : `${days.toLocaleString("fa-IR")} روز پیش`,
+        };
+    }
+
+    const daysLeft = Math.ceil((end - now) / DAY_MS);
+    // 👈 اگر کمتر از ۱۰ روز مانده بود، رنگ زرد
+    const isWarning = daysLeft <= 10;
+
+    return {
+        tone: isWarning
+            ? "text-yellow-600 dark:text-yellow-400 font-bold"
+            : "text-emerald-600 dark:text-emerald-400",
+        label: isWarning ? "رو به پایان" : "فعال",
+        note: `${daysLeft.toLocaleString("fa-IR")} روز مانده`,
+    };
+}
 
 export default async function UserList({ searchParams }) {
     const supabase = await createClient();
@@ -52,16 +111,18 @@ export default async function UserList({ searchParams }) {
             </p>
 
             <div className="overflow-x-auto rounded-2xl border border-cream-200 bg-white shadow-sm dark:border-night-700 dark:bg-night-900">
-                <table className="w-full min-w-[40rem] text-sm">
+                <table
+                    className={`w-full min-w-[40rem] text-sm ${estedad.className}`}
+                >
                     <thead className="border-b border-cream-200 bg-cream-50/80 dark:border-night-700 dark:bg-night-800/60">
                         <tr>
                             <th className={TH}>کاربر</th>
-                            <th className={TH}>اطلاعات تماس</th>
+                            <th className={TH}>تاریخ قرارداد</th>
                             <th className={`${TH} hidden lg:table-cell`}>
-                                کد ملی
+                                وضعیت قرارداد
                             </th>
                             <th className={TH}>نقش</th>
-                            <th className={TH}>وضعیت</th>
+                            <th className={TH}>وضعیت حساب</th>
                             <th className={`${TH} w-16 text-center`}>
                                 <span className="sr-only">عملیات</span>
                             </th>
@@ -74,6 +135,11 @@ export default async function UserList({ searchParams }) {
                             const fullName = `${user.first_name ?? ""} ${
                                 user.last_name ?? ""
                             }`.trim();
+
+                            const contract = getContractState(
+                                user.contract_start_date,
+                                user.contract_end_date,
+                            );
 
                             return (
                                 <tr
@@ -117,29 +183,46 @@ export default async function UserList({ searchParams }) {
                                         </div>
                                     </td>
 
-                                    {/* تماس */}
+                                    {/* تاریخ قرارداد */}
                                     <td className="px-5 py-3.5">
-                                        <span
-                                            dir="ltr"
-                                            className="inline-block whitespace-nowrap font-medium text-night-800 dark:text-cream-50"
-                                        >
-                                            <PersianNumber value={user.phone} />
-                                        </span>
-                                        {user.email && (
-                                            <p
-                                                dir="ltr"
-                                                className="mt-0.5 max-w-[13rem] truncate text-right text-xs text-night-700/55 dark:text-cream-50/55"
-                                            >
-                                                {user.email}
-                                            </p>
-                                        )}
+                                        <div className="flex flex-col gap-1 text-xs">
+                                            <span className="text-night-700/70 dark:text-cream-50/70">
+                                                شروع:{" "}
+                                                <span className="text-night-800 dark:text-cream-50">
+                                                    {formatDate(
+                                                        user.contract_start_date,
+                                                    ) || "—"}
+                                                </span>
+                                            </span>
+                                            <span className="text-night-700/70 dark:text-cream-50/70">
+                                                پایان:{" "}
+                                                <span className="text-night-800 dark:text-cream-50">
+                                                    {formatDate(
+                                                        user.contract_end_date,
+                                                    ) || "—"}
+                                                </span>
+                                            </span>
+                                        </div>
                                     </td>
 
-                                    {/* کد ملی */}
-                                    <td className="hidden whitespace-nowrap px-5 py-3.5 text-night-700/75 dark:text-cream-50/75 lg:table-cell">
-                                        <PersianNumber
-                                            value={user.national_id}
-                                        />
+                                    {/* وضعیت قرارداد */}
+                                    <td className="hidden whitespace-nowrap px-5 py-3.5 lg:table-cell">
+                                        {contract ? (
+                                            <div className="flex flex-col gap-0.5">
+                                                <span
+                                                    className={`text-sm font-medium ${contract.tone}`}
+                                                >
+                                                    {contract.label}
+                                                </span>
+                                                <span className="text-xs text-night-700/60 dark:text-cream-50/60">
+                                                    {contract.note}
+                                                </span>
+                                            </div>
+                                        ) : (
+                                            <span className="text-night-700/40 dark:text-cream-50/40">
+                                                —
+                                            </span>
+                                        )}
                                     </td>
 
                                     {/* نقش */}
@@ -157,7 +240,7 @@ export default async function UserList({ searchParams }) {
                                         </span>
                                     </td>
 
-                                    {/* وضعیت */}
+                                    {/* وضعیت حساب */}
                                     <td className="whitespace-nowrap px-5 py-3.5">
                                         <span
                                             className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${

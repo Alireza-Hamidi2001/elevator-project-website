@@ -248,45 +248,45 @@ function UserDetailsContent({ userId, onClose }) {
     const contract =
         profile.role === "user"
             ? getContractState(
-                  profile.contract_start_date,
-                  profile.contract_end_date,
-              )
+                    profile.contract_start_date,
+                    profile.contract_end_date,
+                )
             : null;
 
     const stats =
         profile.role === "user"
             ? [
-                  {
-                      label: "تاریخ عضویت",
-                      value: formatDate(profile.created_at),
-                  },
-                  {
-                      label: "شروع قرارداد",
-                      value: formatDate(profile.contract_start_date),
-                  },
-                  {
-                      label: "پایان قرارداد",
-                      value: formatDate(profile.contract_end_date),
-                  },
-                  {
-                      label: "وضعیت قرارداد",
-                      value: contract?.label,
-                      note: contract?.note,
-                      tone: contract?.tone,
-                  },
-              ]
+                        {
+                            label: "تاریخ عضویت",
+                            value: formatDate(profile.created_at),
+                        },
+                        {
+                            label: "شروع قرارداد",
+                            value: formatDate(profile.contract_start_date),
+                        },
+                        {
+                            label: "پایان قرارداد",
+                            value: formatDate(profile.contract_end_date),
+                        },
+                        {
+                            label: "وضعیت قرارداد",
+                            value: contract?.label,
+                            note: contract?.note,
+                            tone: contract?.tone,
+                        },
+                    ]
             : [
-                  {
-                      label: "تاریخ عضویت",
-                      value: formatDate(profile.created_at),
-                  },
-                  { label: "نقش", value: role.label },
-                  {
-                      label: "وضعیت حساب",
-                      value: isActive ? "فعال" : "غیرفعال",
-                      tone: isActive ? "emerald" : "red",
-                  },
-              ];
+                        {
+                            label: "تاریخ عضویت",
+                            value: formatDate(profile.created_at),
+                        },
+                        { label: "نقش", value: role.label },
+                        {
+                            label: "وضعیت حساب",
+                            value: isActive ? "فعال" : "غیرفعال",
+                            tone: isActive ? "emerald" : "red",
+                        },
+                    ];
 
     return (
         <div className="flex min-h-0 flex-1 flex-col">

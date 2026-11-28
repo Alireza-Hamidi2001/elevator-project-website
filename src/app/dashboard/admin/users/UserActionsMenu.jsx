@@ -12,22 +12,22 @@ import {
     FaTrashAlt,
     FaFileInvoice,
     FaListAlt,
+    FaMoneyBillWave,
 } from "react-icons/fa";
 import UserDetailsModal from "./UserDetailsModal";
 import InvoiceModal from "./InvoiceModal";
 import UserInvoicesModal from "./UserInvoicesModal";
+import UserFinancialModal from "./UserFinancialModal";
 import SpinnerMini from "@/app/components/SpinnerMini";
 import { estedad } from "@/app/_fonts/fonts";
 import { toggleUserStatusAction, deleteUserAction } from "./actions";
 
 const MENU_WIDTH = 224;
-const MENU_HEIGHT_ESTIMATE = 270;
+const MENU_HEIGHT_ESTIMATE = 320; // ارتفاع بیشتر به خاطر آیتم جدید
 const GAP = 8;
 const EDGE = 12;
 const CLOSE_DELAY = 160;
 
-// منو داخل Portal رندر می‌شود تا توسط overflow جدول بریده نشود،
-// پس موقعیتش را از روی دکمه محاسبه می‌کنیم.
 function computePosition(rect) {
     const spaceBelow = window.innerHeight - rect.bottom;
     const openUp =
@@ -55,26 +55,29 @@ export default function UserActionsMenu({ user, isCurrentUser }) {
     const menuRef = useRef(null);
     const closeTimer = useRef(null);
 
-    const [mounted, setMounted] = useState(false); // داخل DOM است
-    const [visible, setVisible] = useState(false); // وضعیت انیمیشن
+    const [mounted, setMounted] = useState(false);
+    const [visible, setVisible] = useState(false);
     const [style, setStyle] = useState({});
     const [confirming, setConfirming] = useState(false);
-    const [pending, setPending] = useState(null); // "toggle" | "delete" | null
+    const [pending, setPending] = useState(null);
     const [error, setError] = useState(null);
+
+    // وضعیت مدال‌ها
     const [modalOpen, setModalOpen] = useState(false);
     const [invoiceModalOpen, setInvoiceModalOpen] = useState(false);
     const [invoicesListOpen, setInvoicesListOpen] = useState(false);
+    const [financialModalOpen, setFinancialModalOpen] = useState(false);
 
     const canDelete = user.role !== "admin" && !isCurrentUser;
     const canToggle = !isCurrentUser;
     const fullName = `${user.first_name ?? ""} ${user.last_name ?? ""}`.trim();
+    const isUserActive = user.is_active === true;
 
     const openMenu = useCallback(() => {
         clearTimeout(closeTimer.current);
         const rect = triggerRef.current.getBoundingClientRect();
         setStyle(computePosition(rect));
         setMounted(true);
-        // دو فریم صبر می‌کنیم تا transition از حالت اولیه شروع شود
         requestAnimationFrame(() =>
             requestAnimationFrame(() => setVisible(true)),
         );
@@ -90,7 +93,6 @@ export default function UserActionsMenu({ user, isCurrentUser }) {
         }, CLOSE_DELAY);
     }, []);
 
-    // بستن با کلیک بیرون / Escape / اسکرول / تغییر سایز
     useEffect(() => {
         if (!mounted) return;
 
@@ -127,6 +129,10 @@ export default function UserActionsMenu({ user, isCurrentUser }) {
     const closeModal = useCallback(() => setModalOpen(false), []);
     const closeInvoiceModal = useCallback(() => setInvoiceModalOpen(false), []);
     const closeInvoicesList = useCallback(() => setInvoicesListOpen(false), []);
+    const closeFinancialModal = useCallback(
+        () => setFinancialModalOpen(false),
+        [],
+    );
 
     function handleView() {
         closeMenu();
@@ -134,6 +140,7 @@ export default function UserActionsMenu({ user, isCurrentUser }) {
     }
 
     function handleNewInvoice() {
+        if (!isUserActive) return;
         closeMenu();
         setInvoiceModalOpen(true);
     }
@@ -141,6 +148,11 @@ export default function UserActionsMenu({ user, isCurrentUser }) {
     function handleViewInvoices() {
         closeMenu();
         setInvoicesListOpen(true);
+    }
+
+    function handleViewFinancial() {
+        closeMenu();
+        setFinancialModalOpen(true);
     }
 
     async function runAction(kind, fn) {
@@ -170,7 +182,6 @@ export default function UserActionsMenu({ user, isCurrentUser }) {
         runAction("delete", () => deleteUserAction(user.id));
     }
 
-    // آیتم‌ها به‌ترتیب با کمی تأخیر وارد می‌شوند
     let order = 0;
 
     return (
@@ -234,10 +245,11 @@ export default function UserActionsMenu({ user, isCurrentUser }) {
                                 <MenuItem
                                     icon={FaFileInvoice}
                                     onClick={handleNewInvoice}
+                                    disabled={!isUserActive}
                                     visible={visible}
                                     index={order++}
                                 >
-                                صدور فاکتور جدید
+                                    صدور فاکتور
                                 </MenuItem>
 
                                 <MenuItem
@@ -246,7 +258,16 @@ export default function UserActionsMenu({ user, isCurrentUser }) {
                                     visible={visible}
                                     index={order++}
                                 >
-                                   فاکتورهای کاربر
+                                    تمام فاکتورها
+                                </MenuItem>
+
+                                <MenuItem
+                                    icon={FaMoneyBillWave}
+                                    onClick={handleViewFinancial}
+                                    visible={visible}
+                                    index={order++}
+                                >
+                                    کارنامه مالی
                                 </MenuItem>
 
                                 {canToggle && (
@@ -311,6 +332,12 @@ export default function UserActionsMenu({ user, isCurrentUser }) {
                 open={invoicesListOpen}
                 onClose={closeInvoicesList}
             />
+
+            <UserFinancialModal
+                user={user}
+                open={financialModalOpen}
+                onClose={closeFinancialModal}
+            />
         </>
     );
 }
@@ -334,8 +361,10 @@ function MenuItem({
             style={{
                 transitionDelay: visible ? `${60 + index * 45}ms` : "0ms",
             }}
-            className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-right text-sm transition-[opacity,transform,background-color] duration-200 motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-60 ${
-                visible
+            className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-right text-sm transition-[opacity,transform,background-color] duration-200 motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+                disabled
+                    ? "cursor-not-allowed opacity-40 hover:bg-transparent dark:hover:bg-transparent"
+                    : visible
                     ? "translate-x-0 opacity-100"
                     : "translate-x-2 opacity-0"
             } ${
