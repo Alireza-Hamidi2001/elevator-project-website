@@ -88,7 +88,10 @@ export default function LogoutConfirmModal({
                     <button
                         onClick={onConfirm}
                         disabled={pending}
-                        className="w-full py-2.5 rounded-lg bg-red-600 hover:bg-red-700 disabled:bg-red-600/60 text-sm font-medium text-white transition flex items-center justify-center gap-2"
+                        className="hover:cursor-pointer flex w-full items-center justify-center gap-2 rounded-lg 
+                                bg-red-800/20 hover:bg-red-800/25 disabled:bg-red-800/10
+                                border border-red-300/20 dark:border-red-300/40 text-red-600 dark:text-red-300  
+                                py-2.5 text-sm font-medium transition  "
                     >
                         {pending ? (
                             <>

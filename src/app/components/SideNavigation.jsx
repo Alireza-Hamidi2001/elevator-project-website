@@ -74,7 +74,7 @@ function SideNavigation({ role, badges = {} }) {
                                     href={item.href}
                                     className={`px-4 py-2 rounded-sm transition-colors flex items-center gap-2 ${
                                         active
-                                            ? "border-r-4 border-gray-400 dark:border-amber-300 dark:text-cream-50 text-night-700 dark:bg-night-700 bg-amber-300/20 hover:bg-amber-400/20 dark:hover:bg-night-600"
+                                            ? "border-r-4 border-gray-400 dark:border-amber-300 dark:text-cream-50 text-night-700 dark:bg-night-700 bg-amber-800/10 hover:bg-amber-400/20 dark:hover:bg-night-600"
                                             : "text-night-700/70 dark:text-cream-50/50 hover:text-night-700 dark:hover:text-cream-50 hover:bg-night-700/5 dark:hover:bg-cream-50/5"
                                     }`}
                                 >

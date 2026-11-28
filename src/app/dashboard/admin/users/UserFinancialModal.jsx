@@ -4,13 +4,14 @@
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { LuX, LuPlus } from "react-icons/lu";
-import { FaHistory, FaReceipt } from "react-icons/fa";
+import { FaHistory, FaReceipt, FaUser } from "react-icons/fa";
 import SpinnerMini from "@/app/components/SpinnerMini";
 import { estedad } from "@/app/_fonts/fonts";
 import { createClient } from "@/lib/supabase/client";
 import { toast } from "@/app/components/toast";
 import AddPaymentModal from "./AddPaymentModal";
 import { FaMoneyCheckDollar } from "react-icons/fa6";
+import { almarai } from "@/app/_fonts/fonts";
 
 const FA_DIGITS = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
 const toFaDigits = (input) =>
@@ -130,10 +131,13 @@ export default function UserFinancialModal({ user, open, onClose }) {
                 </button>
 
                 <div className="border-b border-night-700/10 px-6 pb-4 pt-6 dark:border-cream-50/10">
-                    <h2 className="text-lg font-bold text-night-900 dark:text-cream-50">
+                    <h2
+                        className={`${almarai.className} text-2xl font-bold text-night-900 dark:text-cream-50`}
+                    >
                         کارنامه مالی کاربر
                     </h2>
-                    <p className="mt-1 text-sm text-night-700/70 dark:text-cream-50/60">
+                    <p className="flex items-center gap-2 mt-1 text-sm text-night-700/70 dark:text-cream-50/60">
+                        <FaUser />
                         {`${user.first_name || ""} ${
                             user.last_name || ""
                         }`.trim() || "کاربر"}
@@ -149,11 +153,11 @@ export default function UserFinancialModal({ user, open, onClose }) {
                     ) : (
                         <div className="space-y-6">
                             {/* کارت بدهی کل */}
-                            <div className="rounded-xl bg-blue-50 p-4 text-center dark:bg-blue-900/20">
-                                <p className="text-sm font-medium text-blue-800 dark:text-blue-300">
+                            <div className="rounded-xl bg-amber-800/10 p-4 text-center dark:bg-night-900">
+                                <p className="text-sm font-medium text-amber-800 dark:text-amber-400/60">
                                     کل بدهی فعلی
                                 </p>
-                                <p className="mt-1 text-2xl font-black text-blue-900 dark:text-blue-200">
+                                <p className="mt-1 text-2xl font-black text-amber-800 dark:text-amber-400">
                                     {fmtMoney(data.totalDebt)}{" "}
                                     <span className="text-sm font-normal">
                                         ریال
@@ -165,7 +169,7 @@ export default function UserFinancialModal({ user, open, onClose }) {
                             <div className="flex justify-end">
                                 <button
                                     onClick={() => setPaymentModalOpen(true)}
-                                    className="group flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-emerald-700 hover:cursor-pointer"
+                                    className="group flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-medium text-emerald-800 dark:text-emerald-400 border border-emerald-800/10  dark:border-emerald-600/20 bg-emerald-600/10  hover:bg-emerald-600/20 hover:cursor-pointer transition"
                                 >
                                     <LuPlus className="animation-all duration-200 group-hover:rotate-90 h-4 w-4" />
                                     ثبت پرداخت جدید
@@ -174,12 +178,12 @@ export default function UserFinancialModal({ user, open, onClose }) {
 
                             {/* لیست فاکتورها */}
                             <div>
-                                <h3 className="flex items-center gap-2 mb-3 font-semibold text-night-800 dark:text-cream-50">
+                                <h3 className="flex items-center gap-2 mb-3 text-night-800 dark:text-cream-50">
                                     <FaMoneyCheckDollar className="h-5 w-5" />
                                     فاکتورها و وضعیت پرداخت
                                 </h3>
                                 {data.invoices.length === 0 ? (
-                                    <p className="text-sm text-night-700/60 dark:text-cream-50/60">
+                                    <p className="text-night-800/50 dark:text-cream-50/50 bg-amber-800/5 dark:bg-night-900  border border-amber-800/10 dark:border-cream-50/10 flex items-center justify-between rounded-xl p-3 text-sm">
                                         هنوز فاکتوری برای این کاربر ثبت نشده
                                         است.
                                     </p>
@@ -197,7 +201,7 @@ export default function UserFinancialModal({ user, open, onClose }) {
                                             return (
                                                 <div
                                                     key={inv.id}
-                                                    className="bg-night-900 flex items-center justify-between rounded-xl border border-night-700/10 p-3 text-sm dark:border-cream-50/10"
+                                                    className="bg-amber-800/5 dark:bg-night-900  border border-amber-800/10 dark:border-cream-50/10 flex items-center justify-between rounded-xl p-3 text-sm"
                                                 >
                                                     <div>
                                                         <p className="font-medium text-night-900 dark:text-cream-50">
@@ -216,11 +220,11 @@ export default function UserFinancialModal({ user, open, onClose }) {
                                                         </p>
                                                     </div>
                                                     {remaining > 0 ? (
-                                                        <span className="rounded-lg bg-yellow-100 px-2.5 py-1 text-xs font-medium text-yellow-800 dark:bg-yellow-500/20 dark:text-yellow-300">
+                                                        <span className="rounded-lg bg-amber-800/15 px-2.5 py-1 text-xs font-medium text-yellow-800 dark:bg-amber-800/30 dark:text-yellow-300">
                                                             مانده دارد
                                                         </span>
                                                     ) : (
-                                                        <span className="rounded-lg bg-emerald-100 px-2.5 py-1 text-xs font-medium text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300">
+                                                        <span className="rounded-lg border border-emerald-800/10 bg-emerald-600/10 px-2.5 py-1 text-xs font-medium text-emerald-800 dark:bg-emerald-600/20 dark:text-emerald-300">
                                                             تسویه شده
                                                         </span>
                                                     )}
@@ -233,12 +237,12 @@ export default function UserFinancialModal({ user, open, onClose }) {
 
                             {/* تاریخچه پرداخت‌ها */}
                             <div>
-                                <h3 className="flex items-center gap-2 mb-3 font-semibold text-night-800 dark:text-cream-50">
+                                <h3 className="flex items-center gap-2 mb-3 text-night-800 dark:text-cream-50">
                                     <FaHistory />
                                     تاریخچه پرداخت‌ها
                                 </h3>
                                 {data.payments.length === 0 ? (
-                                    <p className="text-sm text-night-700/60 dark:text-cream-50/60">
+                                    <p className="text-night-800/50 dark:text-cream-50/50 bg-amber-800/5 dark:bg-night-900  border border-amber-800/10 dark:border-cream-50/10 flex items-center justify-between rounded-xl p-3 text-sm">
                                         هیچ پرداختی ثبت نشده است.
                                     </p>
                                 ) : (
@@ -246,7 +250,7 @@ export default function UserFinancialModal({ user, open, onClose }) {
                                         {data.payments.map((p) => (
                                             <div
                                                 key={p.id}
-                                                className="flex items-center justify-between rounded-xl bg-night-700/5 p-3 text-sm dark:bg-cream-50/5"
+                                                className="flex items-center justify-between rounded-xl bg-amber-800/5 dark:bg-night-900  border border-amber-800/10 dark:border-cream-50/10 p-3 text-sm"
                                             >
                                                 <div className="flex items-center gap-2">
                                                     <FaReceipt className="text-night-700/40 dark:text-cream-50/40" />

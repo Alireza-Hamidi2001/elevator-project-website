@@ -4,15 +4,16 @@ import { FaUsers } from "react-icons/fa";
 import UserActionsMenu from "./UserActionsMenu";
 import Pagination from "./Pagination";
 import PersianNumber from "@/app/components/PersianNumber";
-import { estedad } from "@/app/_fonts/fonts"; // 👈 برای استایل بهتر فونت
+import { estedad } from "@/app/_fonts/fonts";
+import { almarai } from "@/app/_fonts/fonts";
 
 const LIMIT = 10;
 
 const LIST_COLUMNS =
     "id, first_name, last_name, job_title, role, is_active, avatar_url, created_at, contract_start_date, contract_end_date";
 
-const TH =
-    "px-5 py-3.5 text-right text-xs font-semibold text-night-700/60 dark:text-cream-50/60 whitespace-nowrap";
+// هدر: وسط‌چین، بدون بولد، رنگ متن کاملاً پررنگ (بدون opacity)
+const TH = "px-5 py-3.5 text-sm text-right border-l border-white/40 whitespace-nowrap";
 
 // 👈 توابع کمکی برای محاسبه وضعیت قرارداد
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -106,16 +107,19 @@ export default async function UserList({ searchParams }) {
 
     return (
         <div className="space-y-4">
-            <p className="px-1 text-sm text-night-700/60 dark:text-cream-50/60">
+            <p className="w-fit rounded-full px-3 py-1 text-sm bg-amber-800/10 dark:bg-amber-800/30 text-amber-600 dark:text-amber-400">
                 مجموع {total.toLocaleString("fa-IR")} کاربر
             </p>
 
-            <div className="overflow-x-auto rounded-2xl border border-cream-200 bg-white shadow-sm dark:border-night-700 dark:bg-night-900">
+            <div className="overflow-x-auto rounded-md border border-cream-200 bg-white shadow-sm dark:border-night-700 dark:bg-night-900">
                 <table
-                    className={`w-full min-w-[40rem] text-sm ${estedad.className}`}
+                    className={`w-full min-w-[44rem] text-sm ${estedad.className}`}
                 >
-                    <thead className="border-b border-cream-200 bg-cream-50/80 dark:border-night-700 dark:bg-night-800/60">
+                    <thead
+                        className={`${almarai.className} bg-amber-800 text-cream-50 dark:bg-black dark:text-white border border-white/40`}
+                    >
                         <tr>
+                            <th className={`${TH} w-16`}>ردیف</th>
                             <th className={TH}>کاربر</th>
                             <th className={TH}>تاریخ قرارداد</th>
                             <th className={`${TH} hidden lg:table-cell`}>
@@ -123,15 +127,17 @@ export default async function UserList({ searchParams }) {
                             </th>
                             <th className={TH}>نقش</th>
                             <th className={TH}>وضعیت حساب</th>
-                            <th className={`${TH} w-16 text-center`}>
-                                <span className="sr-only">عملیات</span>
+                            <th className={`${TH} w-16`}>
+                                <span className="">عملیات</span>
                             </th>
                         </tr>
                     </thead>
 
-                    <tbody className="divide-y divide-cream-200 dark:divide-night-700">
-                        {users?.map((user) => {
+                    {/* بدون خط جداکننده؛ فقط تفاوت رنگ بین ردیف‌های فرد و زوج */}
+                    <tbody>
+                        {users?.map((user, index) => {
                             const isCurrentUser = user.id === currentUser?.id;
+                            const rowNumber = from + index + 1;
                             const fullName = `${user.first_name ?? ""} ${
                                 user.last_name ?? ""
                             }`.trim();
@@ -144,8 +150,13 @@ export default async function UserList({ searchParams }) {
                             return (
                                 <tr
                                     key={user.id}
-                                    className="transition-colors hover:bg-cream-50/70 dark:hover:bg-night-800/60"
+                                    className="transition-colors odd:bg-white even:bg-amber-800/10 hover:bg-amber-800/20 dark:odd:bg-night-950/10 dark:even:bg-night-950/60 dark:hover:bg-night-800"
                                 >
+                                    {/* ردیف */}
+                                    <td className="whitespace-nowrap px-5 py-3.5 text-center text-xs text-night-700/70 dark:text-cream-50/70">
+                                        {rowNumber.toLocaleString("fa-IR")}
+                                    </td>
+
                                     {/* کاربر */}
                                     <td className="px-5 py-3.5">
                                         <div className="flex items-center gap-3">
@@ -228,9 +239,9 @@ export default async function UserList({ searchParams }) {
                                     {/* نقش */}
                                     <td className="whitespace-nowrap px-5 py-3.5">
                                         <span
-                                            className={`rounded-full px-2.5 py-1 text-xs font-medium ${
+                                            className={`rounded-full px-2.5 py-1 text-xs ${
                                                 user.role === "admin"
-                                                    ? "bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300"
+                                                    ? "bg-amber-800/10 text-amber-800 dark:bg-amber-800/20 dark:text-amber-200"
                                                     : "bg-night-700/5 text-night-700 dark:bg-cream-50/10 dark:text-cream-50"
                                             }`}
                                         >
@@ -245,14 +256,14 @@ export default async function UserList({ searchParams }) {
                                         <span
                                             className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${
                                                 user.is_active
-                                                    ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"
+                                                    ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-800/20 dark:text-emerald-300"
                                                     : "bg-red-50 text-red-700 dark:bg-red-500/15 dark:text-red-300"
                                             }`}
                                         >
                                             <span
                                                 className={`h-1.5 w-1.5 rounded-full ${
                                                     user.is_active
-                                                        ? "bg-emerald-500"
+                                                        ? "bg-emerald-800"
                                                         : "bg-red-500"
                                                 }`}
                                             />

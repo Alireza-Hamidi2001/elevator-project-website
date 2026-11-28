@@ -16,14 +16,14 @@ import {
 } from "react-icons/fa";
 import UserDetailsModal from "./UserDetailsModal";
 import InvoiceModal from "./InvoiceModal";
-import UserInvoicesModal from "./UserInvoicesModal";
+import UserInvoicesModalClient from "./UserInvoicesModalClient";
 import UserFinancialModal from "./UserFinancialModal";
 import SpinnerMini from "@/app/components/SpinnerMini";
 import { estedad } from "@/app/_fonts/fonts";
 import { toggleUserStatusAction, deleteUserAction } from "./actions";
 
 const MENU_WIDTH = 224;
-const MENU_HEIGHT_ESTIMATE = 320; // ارتفاع بیشتر به خاطر آیتم جدید
+const MENU_HEIGHT_ESTIMATE = 320;
 const GAP = 8;
 const EDGE = 12;
 const CLOSE_DELAY = 160;
@@ -327,7 +327,7 @@ export default function UserActionsMenu({ user, isCurrentUser }) {
                 onClose={closeInvoiceModal}
             />
 
-            <UserInvoicesModal
+            <UserInvoicesModalClient
                 user={user}
                 open={invoicesListOpen}
                 onClose={closeInvoicesList}

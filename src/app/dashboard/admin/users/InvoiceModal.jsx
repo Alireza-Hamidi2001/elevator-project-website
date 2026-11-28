@@ -6,6 +6,7 @@ import SpinnerMini from "@/app/components/SpinnerMini";
 import { createClient } from "@/lib/supabase/client";
 import { toast } from "@/app/components/toast";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { almarai } from "@/app/_fonts/fonts";
 import { createPortal } from "react-dom";
 import {
     FaPlus,
@@ -13,7 +14,9 @@ import {
     FaTimes,
     FaTrashAlt,
     FaExclamationTriangle,
+    FaUser,
 } from "react-icons/fa";
+import { IoIosWarning } from "react-icons/io";
 
 const commonDescriptions = [
     "طرح یک نقره‌ای",
@@ -57,64 +60,53 @@ function nowFa() {
 }
 
 const num = (v) => Number(v) || 0;
+const emptyRow = () => ({ description: "", price: "", discount: "" });
 
-// ---------- component ----------
+// ---------- wrapper: فقط مسئول باز/بسته و پورتال ----------
 export default function InvoiceModal({ user, open, onClose }) {
-    const [mounted, setMounted] = useState(false);
-    const [visible, setVisible] = useState(false);
+    if (!open) return null;
+
+    return createPortal(
+        // ✅ با هر بار باز شدن، فرم از نو mount می‌شود → state تازه بدون effect
+        <InvoiceForm
+            user={user}
+            onClose={onClose}
+        />,
+        document.body,
+    );
+}
+
+// ---------- فرم: state کاملاً تازه در هر mount ----------
+function InvoiceForm({ user, onClose }) {
+    // ✅ lazy initializer — فقط یک بار در mount
+    const [rows, setRows] = useState(() => [emptyRow()]);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState(null);
-    const [rows, setRows] = useState([
-        { description: "", price: "", discount: "" },
-    ]);
     const overlayRef = useRef(null);
 
     const fullName = `${user?.first_name ?? ""} ${
         user?.last_name ?? ""
     }`.trim();
 
-    // بررسی دقیق وضعیت فعال بودن کاربر
     const isUserActive = user?.is_active === true;
 
+    // فقط Esc — setState در callback (مجاز)
     useEffect(() => {
-        if (open) {
-            setMounted(true);
-            requestAnimationFrame(() =>
-                requestAnimationFrame(() => setVisible(true)),
-            );
-        } else {
-            setVisible(false);
-            const t = setTimeout(() => setMounted(false), 200);
-            return () => clearTimeout(t);
-        }
-    }, [open]);
-
-    // 👈 ریست کردن فرم هر بار که مدال باز می‌شود
-    useEffect(() => {
-        if (open) {
-            setRows([{ description: "", price: "", discount: "" }]);
-            setError(null);
-            setSaving(false);
-        }
-    }, [open]);
-
-    useEffect(() => {
-        if (!mounted) return;
         const onKey = (e) => {
             if (e.key === "Escape" && !saving) onClose();
         };
         document.addEventListener("keydown", onKey);
         return () => document.removeEventListener("keydown", onKey);
-    }, [mounted, saving, onClose]);
+    }, [saving, onClose]);
 
+    // قفل اسکرول — بدون setState، فقط DOM manipulation
     useEffect(() => {
-        if (!mounted) return;
         const prev = document.body.style.overflow;
         document.body.style.overflow = "hidden";
         return () => {
             document.body.style.overflow = prev;
         };
-    }, [mounted]);
+    }, []);
 
     const onOverlayClick = useCallback(
         (e) => {
@@ -129,10 +121,7 @@ export default function InvoiceModal({ user, open, onClose }) {
         );
     }
     function addRow() {
-        setRows((prev) => [
-            ...prev,
-            { description: "", price: "", discount: "" },
-        ]);
+        setRows((prev) => [...prev, emptyRow()]);
     }
     function removeRow(i) {
         setRows((prev) => prev.filter((_, idx) => idx !== i));
@@ -185,7 +174,7 @@ export default function InvoiceModal({ user, open, onClose }) {
                 return;
             }
 
-            const { data, error: rpcError } = await supabase.rpc(
+            const { error: rpcError } = await supabase.rpc(
                 "create_invoice_with_items",
                 {
                     p_user_id: user.id,
@@ -217,7 +206,7 @@ export default function InvoiceModal({ user, open, onClose }) {
             );
 
             onClose();
-        } catch (err) {
+        } catch {
             setError("خطای غیرمنتظره رخ داد.");
             toast.error("ثبت فاکتور انجام نشد. دوباره تلاش کنید.");
         } finally {
@@ -225,37 +214,26 @@ export default function InvoiceModal({ user, open, onClose }) {
         }
     }
 
-    if (!mounted) return null;
-
-    return createPortal(
+    return (
         <div
             ref={overlayRef}
             onMouseDown={onOverlayClick}
             dir="rtl"
-            className={`fixed inset-0 z-[120] flex items-center justify-center bg-night-950/50 p-4 backdrop-blur-sm transition-opacity duration-200 ${
-                visible ? "opacity-100" : "opacity-0"
-            }`}
+            className="fixed inset-0 z-[120] flex items-center justify-center bg-night-950/50 p-4 backdrop-blur-sm animate-[fadeIn_200ms_ease-out]"
         >
             <div
                 role="dialog"
                 aria-modal="true"
                 aria-label={`صدور فاکتور برای ${fullName}`}
-                className={`${
-                    estedad.className
-                } flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-night-700/10 bg-white shadow-2xl transition duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none dark:border-cream-50/10 dark:bg-night-800 ${
-                    visible ? "scale-100 opacity-100" : "scale-95 opacity-0"
-                }`}
+                className={`${estedad.className} flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-night-700/10 bg-white shadow-2xl animate-[popIn_250ms_cubic-bezier(0.16,1,0.3,1)] motion-reduce:animate-none dark:border-cream-50/10 dark:bg-night-800`}
             >
                 {/* هدر */}
                 <div className="flex items-center justify-between border-b border-night-700/10 px-5 py-3 dark:border-cream-50/10">
-                    <div>
-                        <h2 className="text-base font-semibold text-night-900 dark:text-cream-50">
-                            صدور فاکتور
-                        </h2>
-                        <p className="mt-0.5 text-xs text-night-700/60 dark:text-cream-50/60">
-                            برای {fullName || "کاربر"}
-                        </p>
-                    </div>
+                    <h2
+                        className={`${almarai.className} text-2xl font-semibold text-night-900 dark:text-cream-50`}
+                    >
+                        صدور فاکتور
+                    </h2>
                     <button
                         type="button"
                         onClick={onClose}
@@ -269,7 +247,6 @@ export default function InvoiceModal({ user, open, onClose }) {
 
                 {/* بدنه */}
                 <div className="overflow-y-auto px-5 py-4">
-                    {/* نوار هشدار زرد رنگ برای کاربر غیرفعال */}
                     {!isUserActive && (
                         <div className="mb-4 flex items-center gap-2 rounded-xl border border-yellow-300 bg-yellow-50 px-4 py-3 text-sm text-yellow-800 dark:border-yellow-500/30 dark:bg-yellow-500/10 dark:text-yellow-200">
                             <FaExclamationTriangle className="h-5 w-5 shrink-0 text-yellow-500" />
@@ -280,22 +257,18 @@ export default function InvoiceModal({ user, open, onClose }) {
                         </div>
                     )}
 
-                    <div className="mb-4 grid grid-cols-1 gap-2 text-sm text-night-800 dark:text-cream-50 sm:grid-cols-2">
-                        <p>
-                            <span className="text-night-700/60 dark:text-cream-50/60">
-                                مشتری:
+                    <div className="mb-4 grid grid-cols-1 gap-2 text-night-800 dark:text-cream-50 sm:grid-cols-2">
+                        <p className="flex items-center gap-1 text-lg">
+                            <span className="flex items-center gap-1 text-sm text-night-700/60 dark:text-cream-50/60">
+                                <FaUser />
+                                کاربر:
                             </span>{" "}
                             {fullName || "—"}
                         </p>
-                        <p>
-                            <span className="text-night-700/60 dark:text-cream-50/60">
-                                تلفن:
-                            </span>{" "}
-                            {user?.phone ? toFaDigits(user.phone) : "—"}
-                        </p>
                     </div>
 
-                    <p className="mb-4 text-xs text-night-700/60 dark:text-cream-50/60">
+                    <p className="flex items-center gap-1 text-amber-500 mb-4 text-xs">
+                        <IoIosWarning className="w-4 h-4" />
                         تاریخ و ساعت هنگام ذخیره و پرینت ثبت می‌شود.
                     </p>
 
@@ -387,9 +360,9 @@ export default function InvoiceModal({ user, open, onClose }) {
                         <button
                             type="button"
                             onClick={addRow}
-                            className="mt-1 inline-flex items-center gap-2 rounded-xl bg-night-700/5 px-3 py-2 text-xs font-medium text-night-800 transition hover:bg-night-700/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:bg-cream-50/10 dark:text-cream-50 dark:hover:bg-cream-50/15"
+                            className="group mt-1 inline-flex items-center gap-2 rounded-xl bg-night-700/5 px-3 py-2 text-xs font-medium text-night-800 transition hover:bg-night-700/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:bg-cream-50/10 dark:text-cream-50 dark:hover:bg-cream-50/15 hover:cursor-pointer"
                         >
-                            <FaPlus className="h-3 w-3" />
+                            <FaPlus className="group-hover:rotate-90 animation-all duration-200 h-3 w-3" />
                             افزودن ردیف
                         </button>
                     </div>
@@ -411,11 +384,11 @@ export default function InvoiceModal({ user, open, onClose }) {
                         </div>
                     </div>
 
-                    {error && (
+                    {/* {error && (
                         <p className="mt-3 break-words text-xs text-red-500">
                             {error}
                         </p>
-                    )}
+                    )} */}
                 </div>
 
                 {/* فوتر */}
@@ -432,10 +405,10 @@ export default function InvoiceModal({ user, open, onClose }) {
                         type="button"
                         onClick={handleSave}
                         disabled={saving || !isUserActive}
-                        className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium text-white transition focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-night-800 hover:cursor-pointer ${
+                        className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium text-white transition focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-night-800 hover:cursor-pointer border border-blue-300/20 dark:border-blue-300/40 text-blue-600 dark:text-blue-300 ${
                             !isUserActive
-                                ? "cursor-not-allowed bg-blue-400 opacity-60"
-                                : "bg-blue-600 hover:bg-blue-700 focus-visible:ring-blue-500"
+                                ? "cursor-not-allowed bg-blue-800/20 opacity-60"
+                                : "bg-blue-800/20 hover:bg-blue-800/25 focus-visible:ring-blue-300/20"
                         }`}
                     >
                         {saving ? (
@@ -447,7 +420,15 @@ export default function InvoiceModal({ user, open, onClose }) {
                     </button>
                 </div>
             </div>
-        </div>,
-        document.body,
+        </div>
     );
 }
+
+/*
+
+hover:cursor-pointer flex w-full items-center justify-center gap-2 rounded-lg 
+                                bg-red-800/20 hover:bg-red-800/25 disabled:bg-red-800/10
+                                border border-red-300/20 dark:border-red-300/40 text-red-600 dark:text-red-300  
+                                py-2.5 text-sm font-medium transition  
+
+*/

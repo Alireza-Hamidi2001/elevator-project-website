@@ -1,12 +1,12 @@
 // app/dashboard/admin/users/AddPaymentModal.jsx
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState } from "react";
 import { createPortal } from "react-dom";
 import { LuX } from "react-icons/lu";
 import { FaCheck } from "react-icons/fa";
 import SpinnerMini from "@/app/components/SpinnerMini";
-import { estedad } from "@/app/_fonts/fonts";
+import { almarai, estedad } from "@/app/_fonts/fonts";
 import { createClient } from "@/lib/supabase/client";
 import { toast } from "@/app/components/toast";
 
@@ -15,23 +15,36 @@ const toFaDigits = (input) =>
     String(input).replace(/[0-9]/g, (d) => FA_DIGITS[Number(d)]);
 const fmtMoney = (n) => toFaDigits(Number(n || 0).toLocaleString("en-US"));
 
+function getNowParts() {
+    const now = new Date();
+    return {
+        date: now.toISOString().split("T")[0],
+        time: now.toTimeString().slice(0, 5),
+    };
+}
+
 export default function AddPaymentModal({
     isOpen,
     onClose,
     invoices,
     onSuccess,
 }) {
-    const [selectedInvoiceId, setSelectedInvoiceId] = useState("");
-    const [amount, setAmount] = useState("");
-    const [method, setMethod] = useState("cash");
-    const [note, setNote] = useState("");
-    const [paymentDate, setPaymentDate] = useState("");
-    const [paymentTime, setPaymentTime] = useState("");
-    const [saving, setSaving] = useState(false);
+    if (!isOpen) return null;
 
-    const overlayRef = useRef(null);
+    return createPortal(
+        <AddPaymentForm
+            // ✅ با هر بار باز شدن، فرم remount می‌شود → state تازه، بدون effect
+            key="add-payment"
+            onClose={onClose}
+            invoices={invoices}
+            onSuccess={onSuccess}
+        />,
+        document.body,
+    );
+}
 
-    // فاکتورهای دارای مانده
+function AddPaymentForm({ onClose, invoices, onSuccess }) {
+    // فاکتورهای دارای مانده — در render محاسبه می‌شود
     const availableInvoices = invoices.filter((inv) => {
         const paid = (inv.payments || []).reduce(
             (s, p) => s + Number(p.amount || 0),
@@ -40,24 +53,27 @@ export default function AddPaymentModal({
         return Number(inv.grand_total) - paid > 0;
     });
 
-    // انتخاب پیش‌فرض اولین فاکتور
-    useEffect(() => {
-        if (isOpen && availableInvoices.length > 0) {
-            setSelectedInvoiceId(availableInvoices[0].id);
-            // تنظیم تاریخ و ساعت پیش‌فرض روی الان
-            const now = new Date();
-            const dateStr = now.toISOString().split("T")[0];
-            const timeStr = now.toTimeString().slice(0, 5);
-            setPaymentDate(dateStr);
-            setPaymentTime(timeStr);
-            setAmount("");
-            setMethod("cash");
-            setNote("");
-        }
-    }, [isOpen]);
+    // ✅ مقدار اولیه از availableInvoices[0] — lazy initializer
+    const [selectedInvoiceId, setSelectedInvoiceId] = useState(
+        () => availableInvoices[0]?.id ?? null,
+    );
+    // ✅ تاریخ و ساعت — lazy initializer (فقط یک بار در mount)
+    const [paymentDate, setPaymentDate] = useState(() => getNowParts().date);
+    const [paymentTime, setPaymentTime] = useState(() => getNowParts().time);
+    const [amount, setAmount] = useState("");
+    const [method, setMethod] = useState("cash");
+    const [note, setNote] = useState("");
+    const [saving, setSaving] = useState(false);
+
+    // ✅ مقدار مؤثر انتخاب — اگر انتخاب کاربر هنوز معتبر است همان، وگرنه اولی
+    const effectiveId =
+        selectedInvoiceId &&
+        availableInvoices.some((i) => i.id === selectedInvoiceId)
+            ? selectedInvoiceId
+            : availableInvoices[0]?.id ?? null;
 
     const selectedInvoice = availableInvoices.find(
-        (inv) => inv.id === selectedInvoiceId,
+        (inv) => inv.id === effectiveId,
     );
 
     let maxAmount = 0;
@@ -88,12 +104,11 @@ export default function AddPaymentModal({
 
         setSaving(true);
         try {
-            // ترکیب تاریخ و ساعت به فرمت ISO
             const dateObj = new Date(`${paymentDate}T${paymentTime}:00`);
 
             const supabase = createClient();
             const { error } = await supabase.from("payments").insert({
-                invoice_id: selectedInvoiceId,
+                invoice_id: effectiveId,
                 amount: numAmount,
                 method,
                 note,
@@ -112,15 +127,12 @@ export default function AddPaymentModal({
         }
     }
 
-    if (!isOpen) return null;
-
-    return createPortal(
+    return (
         <div
             className="fixed inset-0 z-[150] flex items-center justify-center p-4"
             dir="rtl"
         >
             <div
-                ref={overlayRef}
                 onClick={() => !saving && onClose()}
                 className="absolute inset-0 bg-night-950/50 backdrop-blur-sm animate-[fadeIn_200ms_ease-out]"
             />
@@ -135,7 +147,9 @@ export default function AddPaymentModal({
                     <LuX className="h-4 w-4" />
                 </button>
 
-                <h2 className="mb-4 text-center text-lg font-bold text-night-900 dark:text-cream-50">
+                <h2
+                    className={`${almarai.className} mb-4 text-center text-2xl text-night-900 dark:text-cream-50`}
+                >
                     ثبت پرداخت جدید
                 </h2>
 
@@ -148,7 +162,7 @@ export default function AddPaymentModal({
                             انتخاب فاکتور
                         </label>
                         <select
-                            value={selectedInvoiceId}
+                            value={effectiveId ?? ""}
                             onChange={(e) =>
                                 setSelectedInvoiceId(e.target.value)
                             }
@@ -256,7 +270,7 @@ export default function AddPaymentModal({
                         <button
                             type="submit"
                             disabled={saving}
-                            className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 py-2.5 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-70 hover:cursor-pointer"
+                            className="flex flex-1 items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-medium disabled:opacity-70 hover:cursor-pointer text-emerald-800 dark:text-emerald-400 border border-emerald-800/10  dark:border-emerald-600/20 bg-emerald-600/10  hover:bg-emerald-600/20"
                         >
                             {saving ? (
                                 <SpinnerMini />
@@ -268,7 +282,6 @@ export default function AddPaymentModal({
                     </div>
                 </form>
             </div>
-        </div>,
-        document.body,
+        </div>
     );
 }
