@@ -49,8 +49,8 @@ export default function TicketFilter() {
                         onClick={() => updateParams("status", s.value)}
                         className={`px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
                             currentStatus === s.value
-                                ? "bg-blue-600 text-white shadow-sm"
-                                : "border border-amber-100 dark:border-night-700 bg-cream-50 dark:bg-night-800 text-night-700 dark:text-cream-50 hover:bg-cream-200 dark:hover:bg-night-700"
+                                ? "text-blue-600 border border-blue-600 bg-blue-600/20 shadow-sm"
+                                : "border border-amber-800/20  hover:cursor-pointer   dark:border-night-700 bg-cream-50 dark:bg-night-800 text-night-700  hover:border-blue-600 dark:text-cream-50 hover:bg-blue-600/20  dark:hover:bg-night-700"
                         }`}
                     >
                         {s.label}
@@ -69,8 +69,8 @@ export default function TicketFilter() {
                         onClick={() => updateParams("category", c.value)}
                         className={`px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
                             currentCategory === c.value
-                                ? "bg-amber-700 text-white shadow-sm"
-                                : "border border-amber-100 dark:border-night-700 bg-cream-50 dark:bg-night-800 text-night-700 dark:text-cream-50 hover:bg-cream-200 dark:hover:bg-night-700"
+                                ? "bg-amber-800/20 border border-amber-800 text-amber-800 shadow-sm"
+                                : "border border-amber-800/20 dark:border-night-700 bg-cream-50 dark:bg-night-800 text-night-700 dark:text-cream-50 hover:cursor-pointer hover:bg-amber-800/25 dark:hover:bg-night-700"
                         }`}
                     >
                         {c.label}

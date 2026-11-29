@@ -405,10 +405,10 @@ function InvoiceForm({ user, onClose }) {
                         type="button"
                         onClick={handleSave}
                         disabled={saving || !isUserActive}
-                        className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium text-white transition focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-night-800 hover:cursor-pointer border border-blue-300/20 dark:border-blue-300/40 text-blue-600 dark:text-blue-300 ${
+                        className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-night-800 hover:cursor-pointer  dark:border-blue-300/40 border border-blue-600 text-blue-700 dark:text-blue-400 ${
                             !isUserActive
-                                ? "cursor-not-allowed bg-blue-800/20 opacity-60"
-                                : "bg-blue-800/20 hover:bg-blue-800/25 focus-visible:ring-blue-300/20"
+                                ? "cursor-not-allowed bg-blue-800/15 opacity-60"
+                                : " bg-blue-800/20 hover:bg-blue-800/25 focus-visible:ring-blue-300/20"
                         }`}
                     >
                         {saving ? (

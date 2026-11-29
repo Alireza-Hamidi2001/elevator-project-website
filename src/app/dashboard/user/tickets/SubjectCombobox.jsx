@@ -10,6 +10,7 @@ const SUBJECTS = [
     { value: "technical", label: "فنی و خرابی" },
     { value: "financial", label: "مالی و صورتحساب" },
     { value: "periodic", label: "سرویس دوره ای" },
+    { value: "extension", label: "تمدید" },
     { value: "other", label: "سایر" },
 ];
 

@@ -12,7 +12,7 @@ export default function ReplyTicketButton({ ticket }) {
         <>
             <button
                 onClick={() => setOpen(true)}
-                className="flex items-center gap-1 px-3 py-1.5 bg-amber-500 dark:bg-amber-600 hover:bg-amber-600 dark:hover:bg-amber-700 cursor-pointer text-white rounded-sm text-xs font-medium transition"
+                className="border border-amber-600/70 flex items-center gap-1 px-3 py-1.5 bg-amber-600/20 dark:bg-amber-600/30 hover:bg-amber-600/30 dark:hover:bg-amber-600/40 cursor-pointer text-black dark:text-white rounded-sm text-xs font-medium transition"
             >
                 <IoArrowUndo className="w-3 h-3" /> پاسخ
             </button>

@@ -13,7 +13,8 @@ const LIST_COLUMNS =
     "id, first_name, last_name, job_title, role, is_active, avatar_url, created_at, contract_start_date, contract_end_date";
 
 // هدر: وسط‌چین، بدون بولد، رنگ متن کاملاً پررنگ (بدون opacity)
-const TH = "px-5 py-3.5 text-sm text-right border-l border-white/40 whitespace-nowrap";
+const TH =
+    "px-5 py-3.5 text-sm text-right border-l border-white/40 whitespace-nowrap";
 
 // 👈 توابع کمکی برای محاسبه وضعیت قرارداد
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -113,7 +114,7 @@ export default async function UserList({ searchParams }) {
 
             <div className="overflow-x-auto rounded-md border border-cream-200 bg-white shadow-sm dark:border-night-700 dark:bg-night-900">
                 <table
-                    className={`w-full min-w-[44rem] text-sm ${estedad.className}`}
+                    className={`w-full min-w-[44rem] border border-white/40 text-sm ${estedad.className}`}
                 >
                     <thead
                         className={`${almarai.className} bg-amber-800 text-cream-50 dark:bg-black dark:text-white border border-white/40`}

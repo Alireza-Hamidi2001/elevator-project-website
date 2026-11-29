@@ -60,7 +60,7 @@ export default async function ReviewList() {
                 </p>
                 <Link
                     href="/dashboard/user/review/new"
-                    className="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors"
+                    className="px-6 py-2.5 bg-blue-800/20 hover:bg-blue-800/25 rounded-lg text-sm font-medium transition-all border border-blue-300/20 dark:border-blue-300/40 text-blue-600 dark:text-blue-300"
                 >
                     ثبت اولین نظر
                 </Link>

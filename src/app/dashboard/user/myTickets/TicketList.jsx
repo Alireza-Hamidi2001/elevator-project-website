@@ -69,6 +69,7 @@ export default async function TicketList({ searchParams }) {
 
     const totalPages = Math.ceil((count || 0) / limit);
     const ticketIds = tickets?.map((t) => t.id) || [];
+    // console.log("**************************************", tickets);
 
     // ۲. پیام‌های این تیکت‌ها
     let messages = [];
@@ -112,8 +113,6 @@ export default async function TicketList({ searchParams }) {
                             {ticketMessages.map((msg) => {
                                 // تشخیص اینکه پیام از طرف خود کاربر است یا مدیر
                                 const isMyMessage = msg.sender_id === user.id;
-
-                                // اگر پیام من بود "شما" ، اگر نبود "مدیر"
                                 const senderName = isMyMessage ? "شما" : "مدیر";
 
                                 return (
@@ -135,16 +134,16 @@ export default async function TicketList({ searchParams }) {
                                         </span>
 
                                         <div
-                                            className={`p-3 rounded-2xl text-sm leading-7 whitespace-pre-wrap ${
+                                            className={`px-4 py-1.5 rounded-2xl text-sm leading-7 whitespace-pre-wrap ${
                                                 isMyMessage
-                                                    ? "bg-blue-600 text-white rounded-tl-sm"
-                                                    : "bg-white dark:bg-night-700 border border-night-700/10 dark:border-cream-50/10 rounded-tr-sm text-night-800 dark:text-cream-100"
+                                                    ? "border border-red-600/60 bg-red-800/20 dark:bg-red-800/30  rounded-tl-sm"
+                                                    : "border border-emerald-600/60 bg-emerald-800/20 dark:bg-emerald-800/30  rounded-tl-sm"
                                             }`}
                                         >
                                             <p
                                                 className={`flex items-center gap-2 text-[0.9rem] ${
                                                     isMyMessage
-                                                        ? "text-white"
+                                                        ? "text-night-700 dark:text-cream-50"
                                                         : "text-gray-800 dark:text-gray-100"
                                                 }`}
                                             >

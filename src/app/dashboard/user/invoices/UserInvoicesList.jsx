@@ -44,25 +44,37 @@ export default function UserInvoicesList({ invoices, profile }) {
     return (
         <div className="space-y-4">
             {/* لیست فاکتورها */}
-            <div className="space-y-3">
+            <div className="space-y-3 sm:space-y-4">
                 {currentInvoices.map((inv) => (
                     <details
                         key={inv.id}
-                        className="group rounded-xl border border-night-700/10 bg-white p-4 shadow-sm open:bg-night-700/5 dark:border-cream-50/10 dark:bg-night-800 dark:open:bg-cream-50/5"
+                        className="group overflow-hidden rounded-sm border border-amber-800/30 bg-amber-800/5 dark:border-night-700 dark:bg-night-800"
                     >
-                        <summary className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-                            <div className="flex items-center gap-2">
-                                <FaFileInvoice className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                        {/* ───── هدر: همیشه نمایش داده می‌شود، با کلیک جزئیات باز می‌شود ───── */}
+                        <summary className="relative grid cursor-pointer list-none grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-3 px-4 py-3.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-500/60 sm:grid-cols-[auto_1fr_auto_auto] sm:gap-x-4 sm:px-5 [&::-webkit-details-marker]:hidden">
+                            {/* نوار رنگی */}
+                            <span
+                                aria-hidden="true"
+                                className="absolute inset-y-0 start-0 w-0.5 border border-blue-600 bg-blue-600/80"
+                            />
+
+                            {/* آیکون */}
+                            <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-sky-100 text-sky-700 sm:h-12 sm:w-12 dark:bg-sky-500/20 dark:text-sky-300">
+                                <FaFileInvoice className="h-5 w-5" />
+                            </span>
+
+                            {/* عنوان */}
+                            <span
+                                className={`min-w-0 truncate text-sm font-semibold text-night-900 dark:text-cream-50 ${estedad.className}`}
+                            >
+                                {inv.issued_date} <br />{" "}
+                                {inv.issued_time}
+                            </span>
+
+                            {/* مبلغ + پرینت (در موبایل می‌رود ردیف دوم) */}
+                            <span className="order-last col-span-3 flex items-center justify-between gap-4 border-t border-cream-300/70 pt-3 sm:order-none sm:col-span-1 sm:justify-end sm:gap-5 sm:border-0 sm:pt-0 dark:border-night-700/70">
                                 <span
-                                    className={`font-semibold text-night-900 dark:text-cream-50 ${estedad.className}`}
-                                >
-                                    فاکتور {inv.issued_date} — {inv.issued_time}
-                                </span>
-                                <FaChevronDown className="h-3 w-3 text-night-700/50 transition-transform duration-200 group-open:rotate-180 dark:text-cream-50/50" />
-                            </div>
-                            <div className="flex items-center gap-4">
-                                <span
-                                    className={`font-bold text-lg text-night-900 dark:text-cream-50 ${estedad.className}`}
+                                    className={`text-lg font-bold text-night-900 dark:text-cream-50 ${estedad.className}`}
                                 >
                                     {toFaDigits(
                                         Number(
@@ -78,68 +90,82 @@ export default function UserInvoicesList({ invoices, profile }) {
                                         e.stopPropagation();
                                         printInvoice(inv, profile);
                                     }}
-                                    className={`inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-sm font-medium text-white transition hover:bg-blue-700 ${estedad.className}`}
+                                    className={`inline-flex items-center gap-1.5 rounded-sm border border-blue-600 bg-blue-600/10 px-3 py-1.5 text-sm font-medium text-blue-600 transition hover:bg-blue-600/20 dark:text-blue-400 ${estedad.className}`}
                                 >
                                     <FaPrint className="h-3.5 w-3.5" />
                                     پرینت
                                 </button>
-                            </div>
+                            </span>
+
+                            {/* فلش */}
+                            <span className="flex h-8 w-8 items-center justify-center rounded-full border border-amber-800/30 bg-amber-800/15 text-night-700/70 dark:bg-night-700 dark:text-cream-50/70">
+                                <FaChevronDown className="text-xs transition-transform duration-300 group-open:rotate-180 motion-reduce:transition-none" />
+                            </span>
                         </summary>
 
-                        <div className="mt-4 overflow-x-auto border-t border-night-700/10 pt-4 dark:border-cream-50/10">
-                            <table
-                                className={`w-full border-collapse text-sm ${estedad.className}`}
-                            >
-                                <thead>
-                                    <tr className="bg-night-700/5 text-night-700/70 dark:bg-cream-50/10 dark:text-cream-50/70">
-                                        <th className="border border-night-700/10 p-2 text-right dark:border-cream-50/10">
-                                            شرح
-                                        </th>
-                                        <th className="border border-night-700/10 p-2 dark:border-cream-50/10">
-                                            قیمت
-                                        </th>
-                                        <th className="border border-night-700/10 p-2 dark:border-cream-50/10">
-                                            تخفیف
-                                        </th>
-                                        <th className="border border-night-700/10 p-2 dark:border-cream-50/10">
-                                            نهایی
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {(inv.invoice_items ?? []).map((it) => (
-                                        <tr
-                                            key={it.id}
-                                            className="text-night-800 dark:text-cream-50"
-                                        >
-                                            <td className="border border-night-700/10 p-2 text-right dark:border-cream-50/10">
-                                                {it.description}
-                                            </td>
-                                            <td className="border border-night-700/10 p-2 text-center dark:border-cream-50/10">
-                                                {toFaDigits(
-                                                    Number(
-                                                        it.price ?? 0,
-                                                    ).toLocaleString("en-US"),
-                                                )}
-                                            </td>
-                                            <td className="border border-night-700/10 p-2 text-center dark:border-cream-50/10">
-                                                {toFaDigits(
-                                                    Number(
-                                                        it.discount ?? 0,
-                                                    ).toLocaleString("en-US"),
-                                                )}
-                                            </td>
-                                            <td className="border border-night-700/10 p-2 text-center dark:border-cream-50/10">
-                                                {toFaDigits(
-                                                    Number(
-                                                        it.final_price ?? 0,
-                                                    ).toLocaleString("en-US"),
-                                                )}
-                                            </td>
+                        {/* ───── بخش بازشونده ───── */}
+                        <div className="border-t border-cream-300 dark:border-night-700">
+                            <div className="overflow-x-auto bg-amber-800/10 px-4 py-4 sm:px-5 dark:bg-night-900/50">
+                                <table
+                                    className={`w-full border-collapse text-sm ${estedad.className}`}
+                                >
+                                    <thead>
+                                        <tr className="bg-amber-800/15 text-night-700/80 dark:bg-night-700 dark:text-cream-50/70">
+                                            <th className="border border-amber-800/20 p-2 text-right dark:border-night-700">
+                                                شرح
+                                            </th>
+                                            <th className="border border-amber-800/20 p-2 dark:border-night-700">
+                                                قیمت
+                                            </th>
+                                            <th className="border border-amber-800/20 p-2 dark:border-night-700">
+                                                تخفیف
+                                            </th>
+                                            <th className="border border-amber-800/20 p-2 dark:border-night-700">
+                                                نهایی
+                                            </th>
                                         </tr>
-                                    ))}
-                                </tbody>
-                            </table>
+                                    </thead>
+                                    <tbody>
+                                        {(inv.invoice_items ?? []).map((it) => (
+                                            <tr
+                                                key={it.id}
+                                                className="text-night-800 dark:text-cream-50"
+                                            >
+                                                <td className="border border-amber-800/20 p-2 text-right dark:border-night-700">
+                                                    {it.description}
+                                                </td>
+                                                <td className="border border-amber-800/20 p-2 text-center dark:border-night-700">
+                                                    {toFaDigits(
+                                                        Number(
+                                                            it.price ?? 0,
+                                                        ).toLocaleString(
+                                                            "en-US",
+                                                        ),
+                                                    )}
+                                                </td>
+                                                <td className="border border-amber-800/20 p-2 text-center dark:border-night-700">
+                                                    {toFaDigits(
+                                                        Number(
+                                                            it.discount ?? 0,
+                                                        ).toLocaleString(
+                                                            "en-US",
+                                                        ),
+                                                    )}
+                                                </td>
+                                                <td className="border border-amber-800/20 p-2 text-center dark:border-night-700">
+                                                    {toFaDigits(
+                                                        Number(
+                                                            it.final_price ?? 0,
+                                                        ).toLocaleString(
+                                                            "en-US",
+                                                        ),
+                                                    )}
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     </details>
                 ))}
@@ -151,7 +177,7 @@ export default function UserInvoicesList({ invoices, profile }) {
                     <button
                         onClick={() => goToPage(currentPage - 1)}
                         disabled={currentPage === 1}
-                        className="rounded-lg bg-night-700/5 px-4 py-2 text-sm font-medium text-night-700 transition hover:bg-night-700/10 disabled:opacity-40 dark:bg-cream-50/10 dark:text-cream-50 dark:hover:bg-cream-50/15"
+                        className="rounded-sm border border-amber-800/30 bg-amber-800/10 px-4 py-2 text-sm font-medium text-night-700 transition hover:bg-amber-800/20 disabled:opacity-40 dark:border-night-700 dark:bg-night-800 dark:text-cream-50 dark:hover:bg-night-700"
                     >
                         قبلی
                     </button>
@@ -163,10 +189,10 @@ export default function UserInvoicesList({ invoices, profile }) {
                                 <button
                                     key={page}
                                     onClick={() => goToPage(page)}
-                                    className={`h-9 w-9 rounded-lg text-sm font-medium transition ${
+                                    className={`h-9 w-9 rounded-sm border text-sm font-medium transition ${
                                         currentPage === page
-                                            ? "bg-blue-600 text-white"
-                                            : "bg-night-700/5 text-night-700 hover:bg-night-700/10 dark:bg-cream-50/10 dark:text-cream-50 dark:hover:bg-cream-50/15"
+                                            ? "border-blue-600 bg-blue-600 text-white"
+                                            : "border-amber-800/30 bg-amber-800/10 text-night-700 hover:bg-amber-800/20 dark:border-night-700 dark:bg-night-800 dark:text-cream-50 dark:hover:bg-night-700"
                                     }`}
                                 >
                                     {toFaDigits(page)}
@@ -178,7 +204,7 @@ export default function UserInvoicesList({ invoices, profile }) {
                     <button
                         onClick={() => goToPage(currentPage + 1)}
                         disabled={currentPage === totalPages}
-                        className="rounded-lg bg-night-700/5 px-4 py-2 text-sm font-medium text-night-700 transition hover:bg-night-700/10 disabled:opacity-40 dark:bg-cream-50/10 dark:text-cream-50 dark:hover:bg-cream-50/15"
+                        className="rounded-sm border border-amber-800/30 bg-amber-800/10 px-4 py-2 text-sm font-medium text-night-700 transition hover:bg-amber-800/20 disabled:opacity-40 dark:border-night-700 dark:bg-night-800 dark:text-cream-50 dark:hover:bg-night-700"
                     >
                         بعدی
                     </button>

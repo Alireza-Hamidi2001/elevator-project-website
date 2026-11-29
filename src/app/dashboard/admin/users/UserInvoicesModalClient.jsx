@@ -255,7 +255,7 @@ export default function UserInvoicesModalClient({
 
                                             <span className="flex items-center gap-2">
                                                 {remaining > 0 ? (
-                                                    <span className="rounded-lg bg-amber-800/15 px-2 py-1 text-sm text-yellow-800 dark:bg-yellow-500/20 dark:text-yellow-300">
+                                                    <span className="border border-yellow-600 rounded-lg bg-amber-800/15 px-2 py-1 text-sm text-yellow-800 dark:bg-amber-800/20 dark:text-yellow-300">
                                                         مانده:{" "}
                                                         {toFaDigits(
                                                             Number(
