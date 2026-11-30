@@ -16,7 +16,6 @@ export default function CustomSelect({
     const [isOpen, setIsOpen] = useState(false);
     const dropdownRef = useRef(null);
 
-    // بستن دراپ‌داون وقتی بیرون کلیک شد
     useEffect(() => {
         function handleClickOutside(event) {
             if (
@@ -58,7 +57,7 @@ export default function CustomSelect({
                     }
                     ${
                         isOpen
-                            ? "bg-cream-50 dark:bg-night-800 ring-2 ring-blue-500/20"
+                            ? "bg-cream-100 dark:bg-night-800 ring-2 ring-blue-500/20"
                             : "bg-transparent"
                     }
                     text-night-700 dark:text-cream-50
@@ -73,13 +72,16 @@ export default function CustomSelect({
                 >
                     {selectedOption ? selectedOption.label : placeholder}
                 </span>
-                <FaChevronDown
-                    className={`w-3 h-3 transition-transform duration-300 ${
-                        isOpen
-                            ? "rotate-180 text-blue-500"
-                            : "text-night-700/40 dark:text-cream-50/40"
-                    }`}
-                />
+
+                <span className="border border-amber-800/20 flex h-8 w-8 items-center justify-center rounded-full bg-amber-800/10 text-night-700/70 dark:bg-night-700 dark:text-cream-50/70">
+                    <FaChevronDown
+                        className={`w-3 h-3 transition-transform duration-300 ${
+                            isOpen
+                                ? "rotate-180 text-blue-500"
+                                : "text-night-700/40 dark:text-cream-50/40"
+                        }`}
+                    />
+                </span>
             </button>
 
             {/* لیست بازشونده */}

@@ -45,9 +45,9 @@ export default async function ReviewList() {
     if (!reviews || reviews.length === 0) {
         return (
             <div
-                className={`${estedad.className} flex flex-col items-center justify-center p-12 text-center bg-white dark:bg-night-800 rounded-xl border border-night-700/10 dark:border-cream-50/10 shadow-sm`}
+                className={`${estedad.className} flex flex-col items-center justify-center p-12 text-center rounded-sm border border-amber-800/30 dark:border-night-700 bg-amber-800/5 dark:bg-night-800 shadow-sm`}
             >
-                <div className="w-16 h-16 rounded-full bg-cream-100 dark:bg-night-700 flex items-center justify-center mb-4 text-night-700/50 dark:text-cream-50/50">
+                <div className="w-16 h-16 rounded-full bg-sky-100 text-sky-700 border border-sky-700 flex items-center justify-center mb-4  dark:text-cream-50/50">
                     <FaRegStar className="w-8 h-8" />
                 </div>
                 <h3 className="text-lg font-bold text-night-900 dark:text-cream-50 mb-2">
@@ -60,7 +60,7 @@ export default async function ReviewList() {
                 </p>
                 <Link
                     href="/dashboard/user/review/new"
-                    className="px-6 py-2.5 bg-blue-800/20 hover:bg-blue-800/25 rounded-lg text-sm font-medium transition-all border border-blue-300/20 dark:border-blue-300/40 text-blue-600 dark:text-blue-300"
+                    className="px-6 py-2.5 bg-blue-800/20 hover:bg-blue-800/25 rounded-lg text-sm font-medium transition-all border border-blue-600 dark:border-blue-300/40 text-blue-700 dark:text-blue-300"
                 >
                     ثبت اولین نظر
                 </Link>

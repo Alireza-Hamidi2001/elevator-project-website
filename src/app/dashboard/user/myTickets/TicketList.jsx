@@ -4,6 +4,10 @@ import { almarai } from "@/app/_fonts/fonts";
 import {
     FaRegCircle,
     FaCheckCircle,
+    FaChevronDown,
+    FaInbox,
+    FaRegClock,
+    FaRegComments,
     FaUser,
     FaUserShield,
 } from "react-icons/fa";
@@ -11,12 +15,18 @@ import { BiSolidMessageRounded } from "react-icons/bi";
 import { HiMiniCalendarDateRange } from "react-icons/hi2";
 import Pagination from "@/app/dashboard/admin/reviews/Pagination";
 
-function formatDate(dateString) {
+// تاریخ (روز) و ساعت به‌صورت جدا، تا زیر هم با آیکون نمایش داده شوند
+function formatDay(dateString) {
     return new Intl.DateTimeFormat("fa-IR", {
         calendar: "persian",
         year: "numeric",
         month: "long",
         day: "numeric",
+    }).format(new Date(dateString));
+}
+
+function formatTime(dateString) {
+    return new Intl.DateTimeFormat("fa-IR", {
         hour: "2-digit",
         minute: "2-digit",
     }).format(new Date(dateString));
@@ -27,13 +37,15 @@ const STATUS_MAP = {
         label: "باز",
         icon: <FaRegCircle className="text-xs" />,
         classes:
-            "bg-blue-50 text-blue-600 border-blue-200 dark:bg-blue-900/30 dark:text-blue-400 dark:border-blue-800",
+            "border-rose-600/40 bg-rose-500/10 text-rose-700 dark:border-rose-400/40 dark:bg-rose-500/15 dark:text-rose-300 rounded-sm",
+        stripe: "bg-rose-500/80 border border-rose-600",
     },
     closed: {
         label: "بسته‌شده",
         icon: <FaCheckCircle className="text-xs" />,
         classes:
-            "bg-emerald-50 text-emerald-600 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-400 dark:border-emerald-800",
+            "border-emerald-600/40 bg-emerald-500/10 text-emerald-700 dark:border-emerald-400/40 dark:bg-emerald-500/15 dark:text-emerald-300 rounded-sm",
+        stripe: "bg-emerald-600/80 border border-emerald-600",
     },
 };
 
@@ -86,7 +98,7 @@ export default async function TicketList({ searchParams }) {
     }
 
     return (
-        <div className="space-y-6">
+        <div className="space-y-3 sm:space-y-4">
             {tickets?.map((ticket) => {
                 const status = STATUS_MAP[ticket.status] || STATUS_MAP.open;
                 const ticketMessages = messages.filter(
@@ -94,79 +106,183 @@ export default async function TicketList({ searchParams }) {
                 );
 
                 return (
-                    <div
+                    <details
                         key={ticket.id}
-                        className="p-5 rounded-xl border-2 border-cream-300 dark:border-night-700 bg-cream-50 dark:bg-night-800 flex flex-col gap-4"
+                        dir="rtl"
+                        className="group overflow-hidden rounded-sm border border-amber-800/30 bg-amber-800/5 dark:border-night-700 dark:bg-night-800"
                     >
-                        <div className="flex items-center justify-between border-b border-night-700/5 dark:border-cream-50/5 pb-4">
-                            <span className="text-sm font-bold text-night-900 dark:text-cream-50">
-                                تیکت: {ticket.subject}
-                            </span>
+                        {/* ───── هدر: همیشه نمایش داده می‌شود، با کلیک پیام‌ها باز می‌شوند ───── */}
+                        <summary className="relative grid cursor-pointer list-none grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-3 px-4 py-3.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-500/60 sm:grid-cols-[auto_1fr_auto_auto] sm:gap-x-4 sm:px-5 [&::-webkit-details-marker]:hidden">
+                            {/* نوار رنگی وضعیت */}
                             <span
-                                className={`inline-flex items-center gap-1.5 text-[11px] px-2.5 py-1 rounded-full border ${status.classes}`}
-                            >
-                                {status.icon} {status.label}
+                                aria-hidden="true"
+                                className={`absolute inset-y-0 start-0 w-0.5 ${status.stripe}`}
+                            />
+
+                            {/* آیکون */}
+                            <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-sky-100 text-sky-700 sm:h-12 sm:w-12 dark:bg-sky-500/20 dark:text-sky-300">
+                                <BiSolidMessageRounded className="text-xl" />
                             </span>
-                        </div>
 
-                        <div className="flex flex-col gap-3">
-                            {ticketMessages.map((msg) => {
-                                // تشخیص اینکه پیام از طرف خود کاربر است یا مدیر
-                                const isMyMessage = msg.sender_id === user.id;
-                                const senderName = isMyMessage ? "شما" : "مدیر";
+                            {/* موضوع و تعداد پیام */}
+                            <span className="block min-w-0">
+                                <span
+                                    className={`${almarai.className} block break-words text-base font-bold text-night-900 dark:text-cream-50`}
+                                >
+                                    تیکت: {ticket.subject}
+                                </span>
+                                <span className="mt-0.5 flex items-center gap-1.5 text-xs text-night-700/70 dark:text-cream-50/60">
+                                    <FaRegComments className="shrink-0" />
+                                    {ticketMessages.length.toLocaleString(
+                                        "fa-IR",
+                                    )}{" "}
+                                    پیام
+                                </span>
+                            </span>
 
-                                return (
-                                    <div
-                                        key={msg.id}
-                                        className={`flex flex-col gap-1 max-w-[85%] ${
-                                            isMyMessage
-                                                ? "self-end items-end"
-                                                : "self-start items-start"
-                                        }`}
-                                    >
-                                        <span className="text-[0.8rem] text-night-700/50 dark:text-cream-50/50 flex items-center gap-1.5">
-                                            {isMyMessage ? (
-                                                <FaUser />
-                                            ) : (
-                                                <FaUserShield />
-                                            )}
-                                            {senderName}
-                                        </span>
+                            {/* وضعیت + تاریخ و ساعت (در موبایل می‌رود ردیف دوم) */}
+                            <span className="order-last col-span-3 flex items-center justify-between gap-4 border-t border-cream-300/70 pt-3 sm:order-none sm:col-span-1 sm:justify-end sm:gap-5 sm:border-0 sm:pt-0 dark:border-night-700/70">
+                                <span
+                                    className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium ${status.classes}`}
+                                >
+                                    {status.icon} {status.label}
+                                </span>
 
+                                <span className="flex flex-col gap-1 text-[11px] text-night-700/70 dark:text-cream-50/60">
+                                    <span className="inline-flex items-center gap-1.5">
+                                        <HiMiniCalendarDateRange className="shrink-0 text-sm text-night-700/50 dark:text-cream-50/40" />
+                                        {formatDay(ticket.created_at)}
+                                    </span>
+                                    <span className="inline-flex items-center gap-1.5">
+                                        <FaRegClock className="shrink-0 text-night-700/50 dark:text-cream-50/40" />
+                                        {formatTime(ticket.created_at)}
+                                    </span>
+                                </span>
+                            </span>
+
+                            {/* فلش */}
+                            <span className="flex h-8 w-8 items-center justify-center rounded-full border border-amber-800/30 bg-amber-800/15 text-night-700/70 dark:bg-night-700 dark:text-cream-50/70">
+                                <FaChevronDown className="text-xs transition-transform duration-300 group-open:rotate-180 motion-reduce:transition-none" />
+                            </span>
+                        </summary>
+
+                        {/* ───── بخش بازشونده: مکالمه به سبک تلگرام ───── */}
+                        <div className="border-t border-cream-300 dark:border-night-700">
+                            <div className="flex flex-col gap-1 bg-amber-800/10 px-3 py-4 sm:px-5 dark:bg-night-900/50">
+                                {ticketMessages.map((msg, i) => {
+                                    // تشخیص اینکه پیام از طرف خود کاربر است یا مدیر
+                                    const isMyMessage =
+                                        msg.sender_id === user.id;
+                                    const senderName = isMyMessage
+                                        ? "شما"
+                                        : "مدیر";
+
+                                    const prev = ticketMessages[i - 1];
+                                    const next = ticketMessages[i + 1];
+                                    const day = formatDay(msg.created_at);
+
+                                    const newDay =
+                                        !prev ||
+                                        formatDay(prev.created_at) !== day;
+                                    const firstInGroup =
+                                        newDay ||
+                                        (prev.sender_id === user.id) !==
+                                            isMyMessage;
+                                    const lastInGroup =
+                                        !next ||
+                                        (next.sender_id === user.id) !==
+                                            isMyMessage ||
+                                        formatDay(next.created_at) !== day;
+
+                                    return (
                                         <div
-                                            className={`px-4 py-1.5 rounded-2xl text-sm leading-7 whitespace-pre-wrap ${
-                                                isMyMessage
-                                                    ? "border border-red-600/60 bg-red-800/20 dark:bg-red-800/30  rounded-tl-sm"
-                                                    : "border border-emerald-600/60 bg-emerald-800/20 dark:bg-emerald-800/30  rounded-tl-sm"
-                                            }`}
+                                            key={msg.id}
+                                            className="contents"
                                         >
-                                            <p
-                                                className={`flex items-center gap-2 text-[0.9rem] ${
+                                            {/* جداکننده‌ی روز */}
+                                            {newDay && (
+                                                <div className="my-2 flex justify-center">
+                                                    <span className="inline-flex items-center gap-1.5 rounded-full border border-cream-300 bg-cream-50 px-3 py-1 text-[11px] text-night-700/80 dark:border-night-700 dark:bg-night-800 dark:text-cream-50/70">
+                                                        <HiMiniCalendarDateRange className="text-sm" />
+                                                        {day}
+                                                    </span>
+                                                </div>
+                                            )}
+
+                                            {/* پیام‌های شما سمت راست، مدیر سمت چپ (مثل تلگرام) */}
+                                            <div
+                                                className={`flex max-w-[88%] flex-col sm:max-w-[75%] ${
                                                     isMyMessage
-                                                        ? "text-night-700 dark:text-cream-50"
-                                                        : "text-gray-800 dark:text-gray-100"
+                                                        ? "self-start"
+                                                        : "self-end"
+                                                } ${
+                                                    firstInGroup && !newDay
+                                                        ? "mt-2"
+                                                        : ""
                                                 }`}
                                             >
-                                                <BiSolidMessageRounded />
-                                                {msg.body}
-                                            </p>
-                                        </div>
+                                                {/* حباب پیام */}
+                                                <div
+                                                    className={`rounded-2xl border px-3 pb-1.5 pt-2 text-sm leading-7 text-night-900 dark:text-cream-50 ${
+                                                        isMyMessage
+                                                            ? "border-sky-300/70 bg-sky-100 dark:border-sky-400/30 dark:bg-sky-500/15"
+                                                            : "border-cream-300 bg-cream-50 dark:border-night-700 dark:bg-night-700"
+                                                    } ${
+                                                        lastInGroup
+                                                            ? isMyMessage
+                                                                ? "rounded-br-md"
+                                                                : "rounded-bl-md"
+                                                            : ""
+                                                    }`}
+                                                >
+                                                    {/* نام فرستنده */}
+                                                    {firstInGroup && (
+                                                        <span
+                                                            className={`mb-0.5 flex items-center gap-1.5 text-xs font-semibold ${
+                                                                isMyMessage
+                                                                    ? "text-sky-700 dark:text-sky-300"
+                                                                    : "text-emerald-700 dark:text-emerald-400"
+                                                            }`}
+                                                        >
+                                                            {isMyMessage ? (
+                                                                <FaUser />
+                                                            ) : (
+                                                                <FaUserShield />
+                                                            )}
+                                                            {senderName}
+                                                        </span>
+                                                    )}
 
-                                        <span className="flex items-center gap-2 text-[0.75rem] text-night-700/50 dark:text-cream-50/50">
-                                            <HiMiniCalendarDateRange />
-                                            {formatDate(msg.created_at)}
-                                        </span>
-                                    </div>
-                                );
-                            })}
+                                                    <p className="whitespace-pre-wrap break-words">
+                                                        {msg.body}
+                                                    </p>
+
+                                                    {/* زمان ارسال */}
+                                                    <span className="mt-0.5 flex items-center justify-end gap-1 text-[10.5px] text-night-700/60 dark:text-cream-50/50">
+                                                        <FaRegClock className="text-[9px]" />
+                                                        {formatTime(
+                                                            msg.created_at,
+                                                        )}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
                         </div>
-                    </div>
+                    </details>
                 );
             })}
 
             {(!tickets || tickets.length === 0) && (
-                <div className="p-12 text-center text-night-700/70 dark:text-cream-50/50 bg-cream-50 dark:bg-night-800 rounded-sm border border-cream-200 dark:border-night-700">
-                    هیچ تیکتی یافت نشد.
+                <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-cream-300 bg-cream-50 px-6 py-14 text-center dark:border-night-700 dark:bg-night-800">
+                    <span className="flex h-12 w-12 items-center justify-center rounded-full bg-cream-200/70 text-xl text-night-700/60 dark:bg-night-700 dark:text-cream-50/50">
+                        <FaInbox />
+                    </span>
+                    <p className="text-sm text-night-700/70 dark:text-cream-50/60">
+                        هیچ تیکتی یافت نشد.
+                    </p>
                 </div>
             )}
 

@@ -137,7 +137,7 @@ export default async function ReviewList({ searchParams }) {
                 ))}
 
                 {(!reviews || reviews.length === 0) && (
-                    <div className="p-12 text-center text-night-700/50 dark:text-cream-50/50 bg-cream-50 dark:bg-night-800 rounded-sm border border-cream-200 dark:border-night-700">
+                    <div className="p-12 text-center text-night-700/50 dark:text-cream-50/50 bg-amber-800/5 dark:bg-night-800 rounded-sm border border-amber-800/30 dark:border-night-700">
                         هیچ نظری با این وضعیت یافت نشد.
                     </div>
                 )}

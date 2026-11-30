@@ -3,7 +3,13 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { FaFileInvoice, FaUser } from "react-icons/fa";
+import {
+    FaCheckCircle,
+    FaChevronDown,
+    FaFileInvoice,
+    FaRegCircle,
+    FaUser,
+} from "react-icons/fa";
 import { LuX, LuTrash2 } from "react-icons/lu";
 import SpinnerMini from "@/app/components/SpinnerMini";
 import { estedad } from "@/app/_fonts/fonts";
@@ -180,33 +186,40 @@ export default function UserInvoicesModalClient({
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="user-invoices-title"
-                className={`${estedad.className} relative flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-night-700/10 bg-white shadow-2xl animate-[popIn_250ms_cubic-bezier(0.16,1,0.3,1)] dark:border-cream-50/10 dark:bg-night-800`}
+                className={`${estedad.className} relative flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-sm border border-amber-800/30 bg-cream-50 shadow-2xl animate-[popIn_250ms_cubic-bezier(0.16,1,0.3,1)] dark:border-night-700 dark:bg-night-800`}
             >
                 {/* دکمه بستن */}
                 <button
                     onClick={onClose}
-                    className="absolute left-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full text-night-700/60 transition hover:bg-night-700/5 dark:text-cream-50/60 dark:hover:bg-cream-50/10"
+                    className="absolute left-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full border border-amber-800/30 bg-amber-800/15 text-night-700/70 transition hover:bg-amber-800/25 dark:border-night-700 dark:bg-night-700 dark:text-cream-50/70 dark:hover:bg-night-700/70"
                     aria-label="بستن"
                 >
                     <LuX className="h-4 w-4" />
                 </button>
 
                 {/* هدر */}
-                <div className="border-b border-night-700/10 px-6 pb-4 pt-6 dark:border-cream-50/10">
-                    <h2
-                        id="user-invoices-title"
-                        className={`${almarai.className} text-2xl font-bold text-night-900 dark:text-cream-50`}
-                    >
-                        فاکتورهای کاربر
-                    </h2>
-                    <p className="flex items-center gap-2 mt-1 text-sm text-night-700/70 dark:text-cream-50/60">
-                        <FaUser />
-                        {fullName || "کاربر"}
-                    </p>
+                <div className="flex items-center gap-3 border-b border-cream-300 bg-amber-800/10 px-4 pb-4 pt-5 sm:px-6 dark:border-night-700 dark:bg-night-900/30">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sky-100 text-sky-700 sm:h-12 sm:w-12 dark:bg-sky-500/20 dark:text-sky-300">
+                        <FaFileInvoice className="h-5 w-5" />
+                    </span>
+                    <div className="min-w-0 pl-10">
+                        <h2
+                            id="user-invoices-title"
+                            className={`${almarai.className} text-xl font-bold text-night-900 sm:text-2xl dark:text-cream-50`}
+                        >
+                            فاکتورهای کاربر
+                        </h2>
+                        <p className="mt-0.5 flex items-center gap-2 text-sm text-night-700/70 dark:text-cream-50/60">
+                            <FaUser className="shrink-0" />
+                            <span className="truncate">
+                                {fullName || "کاربر"}
+                            </span>
+                        </p>
+                    </div>
                 </div>
 
                 {/* بدنه */}
-                <div className="overflow-y-auto px-6 py-5">
+                <div className="overflow-y-auto px-4 py-5 sm:px-6">
                     {loading && (
                         <div className="flex flex-col items-center justify-center gap-3 py-16 text-night-700/70 dark:text-cream-50/70">
                             <SpinnerMini />
@@ -242,20 +255,36 @@ export default function UserInvoicesModalClient({
                                 return (
                                     <details
                                         key={inv.id}
-                                        className="rounded-xl border border-night-700/10 bg-amber-800/10  dark:bg-night-700 p-3 open:bg-amber-800/5 dark:open:bg-night-700/50 dark:border-cream-50/10"
+                                        className="group rounded-sm border border-amber-800/30 bg-amber-800/5 dark:border-cream-50/10 dark:bg-night-700/50"
                                     >
-                                        <summary className="flex cursor-pointer items-center justify-between gap-2 text-sm text-night-800 dark:text-cream-50">
-                                            <span className="flex items-center gap-2">
-                                                <FaFileInvoice className="h-4 w-4 opacity-70" />
-                                                <span>
-                                                    {inv.issued_date} —{" "}
-                                                    {inv.issued_time}
-                                                </span>
+                                        {/* ───── هدر فاکتور ───── */}
+                                        <summary className="relative grid cursor-pointer list-none grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-3 px-4 py-3 text-night-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-500/60 sm:grid-cols-[auto_1fr_auto_auto] sm:gap-x-4 dark:text-cream-50 [&::-webkit-details-marker]:hidden">
+                                            {/* نوار رنگی وضعیت */}
+                                            <span
+                                                aria-hidden="true"
+                                                className={`absolute inset-y-0 start-0 w-0.5 ${
+                                                    remaining > 0
+                                                        ? "bg-rose-500/80 border border-rose-600"
+                                                        : "bg-emerald-600/80 border border-emerald-600"
+                                                }`}
+                                            />
+
+                                            {/* آیکون */}
+                                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sky-100 text-sky-700 border border-sky-700 dark:bg-sky-500/20 dark:text-sky-300">
+                                                <FaFileInvoice className="h-4 w-4" />
                                             </span>
 
-                                            <span className="flex items-center gap-2">
+                                            {/* تاریخ و ساعت */}
+                                            <span className="min-w-0 truncate text-sm">
+                                                {inv.issued_date} <br />
+                                                {inv.issued_time}
+                                            </span>
+
+                                            {/* وضعیت + منو (در موبایل می‌رود ردیف دوم) */}
+                                            <span className="order-last col-span-3 flex items-center justify-between gap-3 border-t border-cream-300/70 pt-3 sm:order-none sm:col-span-1 sm:justify-end sm:gap-4 sm:border-0 sm:pt-0 dark:border-night-700/70">
                                                 {remaining > 0 ? (
-                                                    <span className="border border-yellow-600 rounded-lg bg-amber-800/15 px-2 py-1 text-sm text-yellow-800 dark:bg-amber-800/20 dark:text-yellow-300">
+                                                    <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-600/40 bg-rose-500/10 px-2.5 py-1 text-[11px] font-medium text-rose-700 dark:border-rose-400/40 dark:bg-rose-500/15 dark:text-rose-300 rounded-sm">
+                                                        <FaRegCircle className="text-xs" />
                                                         مانده:{" "}
                                                         {toFaDigits(
                                                             Number(
@@ -266,7 +295,8 @@ export default function UserInvoicesModalClient({
                                                         )}
                                                     </span>
                                                 ) : (
-                                                    <span className="rounded-lg bg-emerald-100 px-2 py-1 text-[10px] text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300">
+                                                    <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-600/40 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-medium text-emerald-700 dark:border-emerald-400/40 dark:bg-emerald-500/15 dark:text-emerald-300 rounded-sm">
+                                                        <FaCheckCircle className="text-xs" />
                                                         تسویه شده
                                                     </span>
                                                 )}
@@ -281,71 +311,82 @@ export default function UserInvoicesModalClient({
                                                     }}
                                                 />
                                             </span>
+
+                                            {/* فلش */}
+                                            <span className="flex h-8 w-8 items-center justify-center rounded-full border border-amber-800/30 bg-amber-800/15 text-night-700/70 dark:border-night-700 dark:bg-night-700 dark:text-cream-50/70">
+                                                <FaChevronDown className="text-xs transition-transform duration-300 group-open:rotate-180 motion-reduce:transition-none" />
+                                            </span>
                                         </summary>
 
-                                        <div className="mt-3 overflow-x-auto">
-                                            <table className="w-full border-collapse text-xs">
-                                                <thead>
-                                                    <tr className="bg-amber-700 text-white dark:bg-cream-50/10 dark:text-cream-50/70">
-                                                        <th className="border border-night-700/10 p-2 text-right dark:border-cream-50/10">
-                                                            شرح
-                                                        </th>
-                                                        <th className="border border-night-700/10 p-2 dark:border-cream-50/10">
-                                                            قیمت (ریال)
-                                                        </th>
-                                                        <th className="border border-night-700/10 p-2 dark:border-cream-50/10">
-                                                            تخفیف (ریال)
-                                                        </th>
-                                                        <th className="border border-night-700/10 p-2 dark:border-cream-50/10">
-                                                            نهایی (ریال)
-                                                        </th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    {(
-                                                        inv.invoice_items ?? []
-                                                    ).map((it) => (
-                                                        <tr
-                                                            key={it.id}
-                                                            className="text-night-800 dark:text-cream-50"
-                                                        >
-                                                            <td className="border border-night-700/10 p-2 text-right dark:border-cream-50/10">
-                                                                {it.description}
-                                                            </td>
-                                                            <td className="border border-night-700/10 p-2 text-center dark:border-cream-50/10">
-                                                                {toFaDigits(
-                                                                    Number(
-                                                                        it.price ??
-                                                                            0,
-                                                                    ).toLocaleString(
-                                                                        "en-US",
-                                                                    ),
-                                                                )}
-                                                            </td>
-                                                            <td className="border border-night-700/10 p-2 text-center dark:border-cream-50/10">
-                                                                {toFaDigits(
-                                                                    Number(
-                                                                        it.discount ??
-                                                                            0,
-                                                                    ).toLocaleString(
-                                                                        "en-US",
-                                                                    ),
-                                                                )}
-                                                            </td>
-                                                            <td className="border border-night-700/10 p-2 text-center dark:border-cream-50/10">
-                                                                {toFaDigits(
-                                                                    Number(
-                                                                        it.final_price ??
-                                                                            0,
-                                                                    ).toLocaleString(
-                                                                        "en-US",
-                                                                    ),
-                                                                )}
-                                                            </td>
+                                        {/* ───── بخش بازشونده ───── */}
+                                        <div className="border-t border-cream-300 dark:border-night-700">
+                                            <div className="overflow-x-auto bg-amber-800/10 px-3 py-3 sm:px-4 dark:bg-night-900/50">
+                                                <table className="w-full border-collapse text-xs">
+                                                    <thead>
+                                                        <tr className="bg-amber-800/15 text-night-700/80 dark:bg-night-700 dark:text-cream-50/70">
+                                                            <th className="border border-amber-800/20 p-2 text-right dark:border-night-700">
+                                                                شرح
+                                                            </th>
+                                                            <th className="border border-amber-800/20 p-2 dark:border-night-700">
+                                                                قیمت (ریال)
+                                                            </th>
+                                                            <th className="border border-amber-800/20 p-2 dark:border-night-700">
+                                                                تخفیف (ریال)
+                                                            </th>
+                                                            <th className="border border-amber-800/20 p-2 dark:border-night-700">
+                                                                نهایی (ریال)
+                                                            </th>
                                                         </tr>
-                                                    ))}
-                                                </tbody>
-                                            </table>
+                                                    </thead>
+                                                    <tbody>
+                                                        {(
+                                                            inv.invoice_items ??
+                                                            []
+                                                        ).map((it) => (
+                                                            <tr
+                                                                key={it.id}
+                                                                className="text-night-800 dark:text-cream-50"
+                                                            >
+                                                                <td className="border border-amber-800/20 p-2 text-right dark:border-night-700">
+                                                                    {
+                                                                        it.description
+                                                                    }
+                                                                </td>
+                                                                <td className="border border-amber-800/20 p-2 text-center dark:border-night-700">
+                                                                    {toFaDigits(
+                                                                        Number(
+                                                                            it.price ??
+                                                                                0,
+                                                                        ).toLocaleString(
+                                                                            "en-US",
+                                                                        ),
+                                                                    )}
+                                                                </td>
+                                                                <td className="border border-amber-800/20 p-2 text-center dark:border-night-700">
+                                                                    {toFaDigits(
+                                                                        Number(
+                                                                            it.discount ??
+                                                                                0,
+                                                                        ).toLocaleString(
+                                                                            "en-US",
+                                                                        ),
+                                                                    )}
+                                                                </td>
+                                                                <td className="border border-amber-800/20 p-2 text-center dark:border-night-700">
+                                                                    {toFaDigits(
+                                                                        Number(
+                                                                            it.final_price ??
+                                                                                0,
+                                                                        ).toLocaleString(
+                                                                            "en-US",
+                                                                        ),
+                                                                    )}
+                                                                </td>
+                                                            </tr>
+                                                        ))}
+                                                    </tbody>
+                                                </table>
+                                            </div>
                                         </div>
                                     </details>
                                 );
@@ -370,19 +411,19 @@ export default function UserInvoicesModalClient({
                         role="alertdialog"
                         aria-modal="true"
                         aria-labelledby="delete-invoice-title"
-                        className={`${estedad.className} relative w-full max-w-sm rounded-2xl border border-night-700/10 bg-white p-6 shadow-2xl animate-[popIn_250ms_cubic-bezier(0.16,1,0.3,1)] dark:border-cream-50/10 dark:bg-night-800`}
+                        className={`${estedad.className} relative w-full max-w-sm rounded-sm border border-amber-800/30 bg-cream-50 p-6 shadow-2xl animate-[popIn_250ms_cubic-bezier(0.16,1,0.3,1)] dark:border-night-700 dark:bg-night-800`}
                     >
                         <button
                             onClick={() => !deleting && setConfirmInvoice(null)}
                             disabled={deleting}
-                            className="absolute left-3 top-3 flex h-8 w-8 items-center justify-center rounded-full text-night-700/60 transition hover:bg-night-700/5 disabled:opacity-40 dark:text-cream-50/60 dark:hover:bg-cream-50/10"
+                            className="absolute left-3 top-3 flex h-8 w-8 items-center justify-center rounded-full border border-amber-800/30 bg-amber-800/15 text-night-700/70 transition hover:bg-amber-800/25 disabled:opacity-40 dark:border-night-700 dark:bg-night-700 dark:text-cream-50/70 dark:hover:bg-night-700/70"
                             aria-label="بستن"
                         >
                             <LuX className="h-4 w-4" />
                         </button>
 
-                        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-red-50 dark:bg-red-900/30">
-                            <LuTrash2 className="h-6 w-6 text-red-600 dark:text-red-400" />
+                        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-rose-600/40 bg-rose-500/10 dark:border-rose-400/40 dark:bg-rose-500/15">
+                            <LuTrash2 className="h-6 w-6 text-rose-700 dark:text-rose-300" />
                         </div>
 
                         <h2
@@ -413,21 +454,18 @@ export default function UserInvoicesModalClient({
                                     setDeleteError(null);
                                 }}
                                 disabled={deleting}
-                                className="w-full rounded-lg border border-night-700/15 py-2.5 text-sm font-medium text-night-700 transition hover:bg-night-700/5 disabled:opacity-50 dark:border-cream-50/15 dark:text-cream-50 dark:hover:bg-cream-50/5"
+                                className="w-full rounded-sm border border-amber-800/30 bg-amber-800/10 py-2.5 text-sm font-medium text-night-700 transition hover:bg-amber-800/20 disabled:opacity-50 dark:border-night-700 dark:bg-night-800 dark:text-cream-50 dark:hover:bg-night-700"
                             >
                                 انصراف
                             </button>
                             <button
                                 onClick={handleConfirmDelete}
                                 disabled={deleting}
-                                className="hover:cursor-pointer flex w-full items-center justify-center gap-2 rounded-lg 
-                                bg-red-800/20 hover:bg-red-800/25 disabled:bg-red-800/10
-                                border border-red-300/20 dark:border-red-300/40 text-red-600 dark:text-red-300  
-                                py-2.5 text-sm font-medium transition  "
+                                className="flex w-full items-center justify-center gap-2 rounded-sm border border-rose-600/40 bg-rose-500/10 py-2.5 text-sm font-medium text-rose-700 transition hover:cursor-pointer hover:bg-rose-500/20 disabled:bg-rose-500/5 dark:border-rose-400/40 dark:bg-rose-500/15 dark:text-rose-300 dark:hover:bg-rose-500/25"
                             >
                                 {deleting ? (
                                     <>
-                                        <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+                                        <span className="h-4 w-4 animate-spin rounded-full border-2 border-rose-600/30 border-t-rose-700 dark:border-rose-300/30 dark:border-t-rose-300" />
                                         در حال حذف
                                     </>
                                 ) : (

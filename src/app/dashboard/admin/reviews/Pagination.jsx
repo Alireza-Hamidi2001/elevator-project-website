@@ -22,7 +22,8 @@ export default function Pagination({ currentPage, totalPages }) {
             <button
                 onClick={() => changePage(currentPage - 1)}
                 disabled={currentPage === 1}
-                className="p-2.5 rounded-xl border border-night-700/10 dark:border-cream-50/10 hover:bg-night-700/5 dark:hover:bg-cream-50/5 disabled:opacity-30 transition-all"
+                className="p-2.5 rounded-xl border border-amber-800/30 bg-amber-800/15 dark:bg-night-700
+                text-night-700/70 dark:text-cream-50/70 disabled:opacity-30 transition-all"
             >
                 <FaChevronRight className="w-4 h-4" />
             </button>
@@ -33,7 +34,8 @@ export default function Pagination({ currentPage, totalPages }) {
             <button
                 onClick={() => changePage(currentPage + 1)}
                 disabled={currentPage === totalPages}
-                className="p-2.5 rounded-xl border border-night-700/10 dark:border-cream-50/10 hover:bg-night-700/5 dark:hover:bg-cream-50/5 disabled:opacity-30 transition-all"
+                className="p-2.5 rounded-xl border border-amber-800/30 bg-amber-800/15 dark:bg-night-700
+                text-night-700/70 dark:text-cream-50/70 disabled:opacity-30 transition-all"
             >
                 <FaChevronLeft className="w-4 h-4" />
             </button>

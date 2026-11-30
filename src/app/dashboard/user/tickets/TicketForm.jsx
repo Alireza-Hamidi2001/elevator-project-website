@@ -5,11 +5,13 @@ import { useState, useActionState, useEffect } from "react";
 import SubjectCombobox from "./SubjectCombobox";
 import { submitTicketAction } from "./actions";
 import { toast } from "@/app/components/toast";
+import { LuMessageSquareText } from "react-icons/lu";
+import { FaRegMessage } from "react-icons/fa6";
 
 function TicketFormInner({ onSuccess }) {
-    // حالا subject همون مقدار انگلیسی رو نگه می‌داره
     const [subject, setSubject] = useState("");
     const [message, setMessage] = useState("");
+    const [localCategoryError, setLocalCategoryError] = useState(false); // 👈 state جدید برای خطای محلی
 
     const [state, formAction, pending] = useActionState(submitTicketAction, {
         ok: null,
@@ -29,27 +31,50 @@ function TicketFormInner({ onSuccess }) {
         }
     }, [state.ts, state.ok, state.message, onSuccess]);
 
+    // خطای سمت سرور
     const errors = state.errors || {};
+
+    // 👈 تابع جدید برای مدیریت ارسال فرم
+    function handleSubmit(e) {
+        // اگر موضوع انتخاب نشده بود، جلوی ارسال را بگیر
+        if (!subject) {
+            e.preventDefault(); // جلوگیری از ارسال به سرور
+            setLocalCategoryError(true);
+            toast.error("لطفاً موضوع تیکت را انتخاب کنید.");
+            return;
+        }
+
+        // اگر موضوع انتخاب شده بود، خطا را پاک کن و اجازه بده فرم ارسال شود
+        setLocalCategoryError(false);
+    }
 
     return (
         <form
             action={formAction}
-            className="flex flex-col gap-4 bg-white dark:bg-night-800 p-6 rounded-xl border border-cream-200 dark:border-night-700"
+            onSubmit={handleSubmit} // 👈 onSubmit اضافه شد
+            className="flex flex-col gap-4 bg-amber-800/5 dark:bg-night-800 p-6 rounded-sm border border-amber-800/30  dark:border-night-700"
         >
             {/* موضوع (همون دسته‌بندی) */}
             <div className="flex flex-col gap-1">
-                <label className="text-sm font-medium text-night-700 dark:text-cream-50">
+                <label className="flex items-center gap-1 text-sm font-medium text-night-700 dark:text-cream-50">
+                    <LuMessageSquareText />
                     موضوع تیکت
                 </label>
                 <SubjectCombobox
-                    name="category" // 👈 اسم فیلد رو category می‌ذاریم که توی اکشن خونده بشه
+                    name="category"
                     value={subject}
-                    onChange={setSubject}
-                    error={errors.category}
+                    onChange={(val) => {
+                        setSubject(val);
+                        setLocalCategoryError(false); // 👈 با انتخاب، خطا پاک شود
+                    }}
+                    // 👈 خطای محلی یا خطای سرور، هرکدام true بود، استایل قرمز بگیرد
+                    error={localCategoryError || errors.category}
                 />
-                {errors.category && (
-                    <span className="text-xs text-red-500">
-                        {errors.category}
+                {(localCategoryError || errors.category) && (
+                    <span className="text-xs text-red-500 dark:text-red-400">
+                        {localCategoryError
+                            ? "لطفاً موضوع تیکت را انتخاب کنید."
+                            : errors.category}
                     </span>
                 )}
             </div>
@@ -58,8 +83,9 @@ function TicketFormInner({ onSuccess }) {
             <div className="flex flex-col gap-1">
                 <label
                     htmlFor="message"
-                    className="text-sm font-medium text-night-700 dark:text-cream-50"
+                    className="flex items-center gap-1 text-sm font-medium text-night-700 dark:text-cream-50"
                 >
+                    <FaRegMessage />
                     متن پیام
                 </label>
                 <textarea
@@ -69,10 +95,10 @@ function TicketFormInner({ onSuccess }) {
                     onChange={(e) => setMessage(e.target.value)}
                     rows={5}
                     placeholder="مشکل یا درخواست خود را توضیح دهید..."
-                    className="border border-night-700/10 dark:border-cream-50/10 rounded-md px-3 py-2 outline-none focus:ring-1 focus:ring-blue-500/50 resize-none"
+                    className="bg-cream-50 dark:bg-night-700 ring-1 ring-black/20 dark:ring-white/20 rounded-md px-3 py-2 outline-none focus:ring-1 focus:ring-blue-500/50 resize-none"
                 />
                 {errors.message && (
-                    <span className="text-xs text-red-500">
+                    <span className="text-xs text-red-500 dark:text-red-400">
                         {errors.message}
                     </span>
                 )}
@@ -81,7 +107,7 @@ function TicketFormInner({ onSuccess }) {
             <button
                 type="submit"
                 disabled={pending}
-                className="bg-blue-600 hover:bg-blue-700 disabled:bg-blue-600/60 text-white rounded-md py-2 transition flex items-center justify-center gap-2"
+                className="bg-blue-600 hover:bg-blue-700 disabled:bg-blue-600/60 disabled:cursor-not-allowed text-white rounded-md py-2 transition flex items-center justify-center gap-2"
             >
                 {pending ? "در حال ارسال..." : "ثبت تیکت"}
             </button>

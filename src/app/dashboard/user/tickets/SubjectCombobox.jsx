@@ -53,17 +53,13 @@ export default function SubjectCombobox({ name, value, onChange, error }) {
             <button
                 type="button"
                 onClick={() => setIsOpen((prev) => !prev)}
-                className={`w-full flex items-center justify-between px-3 py-2 text-sm rounded-md border transition-all duration-300 outline-none focus:ring-1 
+                className={`w-full bg-cream-50 dark:bg-night-700 flex items-center justify-between px-3 py-2 text-sm rounded-md border transition-all duration-300 outline-none 
                     ${
                         error
-                            ? "border-red-500 focus:ring-red-500/50"
-                            : "border-night-700/10 dark:border-cream-50/10 focus:ring-blue-500/50 hover:border-night-700/30 dark:hover:border-cream-50/30"
+                            ? "border-red-500 dark:border-red-400 ring-1 ring-red-500/50 focus:ring-2 focus:ring-red-500/50" // 👈 استایل قرمز واضح
+                            : "border-night-700/10 dark:border-cream-50/10 ring-1 ring-black/20 focus:ring-1 focus:ring-blue-500/50 hover:border-night-700/30 dark:hover:border-cream-50/30" // حالت عادی
                     }
-                    ${
-                        isOpen
-                            ? "bg-cream-50 dark:bg-night-800 ring-2 ring-blue-500/20"
-                            : "bg-transparent"
-                    }
+                    ${isOpen ? "ring-2 ring-blue-500/20" : ""}
                     text-night-700 dark:text-cream-50
                 `}
             >
@@ -71,7 +67,7 @@ export default function SubjectCombobox({ name, value, onChange, error }) {
                     className={
                         selectedOption
                             ? ""
-                            : "text-night-700/40 dark:text-cream-50/40"
+                            : "text-night-700/60 dark:text-cream-50/60"
                     }
                 >
                     {selectedOption
@@ -89,7 +85,7 @@ export default function SubjectCombobox({ name, value, onChange, error }) {
 
             {/* لیست بازشونده */}
             <div
-                className={`absolute z-50 w-full mt-1.5 bg-white dark:bg-night-800 border border-night-700/10 dark:border-cream-50/10 rounded-lg shadow-xl overflow-hidden transition-all duration-200 ease-out origin-top
+                className={`absolute z-50 w-full mt-1.5 bg-white dark:bg-night-700 border border-night-700/40 dark:border-cream-50/10 rounded-lg shadow-xl overflow-hidden transition-all duration-200 ease-out origin-top
                     ${
                         isOpen
                             ? "opacity-100 scale-y-100 translate-y-0 visible"
@@ -110,7 +106,7 @@ export default function SubjectCombobox({ name, value, onChange, error }) {
                                     ${
                                         value === subject.value
                                             ? "bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 font-medium"
-                                            : "text-night-700 dark:text-cream-50 hover:bg-cream-100 dark:hover:bg-night-700"
+                                            : "text-night-700 dark:text-cream-50 hover:cursor-pointer hover:bg-cream-200 dark:hover:bg-night-800"
                                     }
                                 `}
                             >

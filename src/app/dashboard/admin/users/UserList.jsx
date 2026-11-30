@@ -161,7 +161,7 @@ export default async function UserList({ searchParams }) {
                                     {/* کاربر */}
                                     <td className="px-5 py-3.5">
                                         <div className="flex items-center gap-3">
-                                            <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-blue-50 text-sm font-bold text-blue-600 ring-1 ring-blue-100 dark:bg-blue-900/30 dark:text-blue-300 dark:ring-blue-900/40">
+                                            <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-blue-50 text-sm font-bold text-blue-600 ring-1 border-sky-600 ring-blue-100 dark:bg-blue-900/30 dark:text-blue-300 dark:ring-blue-900/40">
                                                 {user.avatar_url ? (
                                                     // eslint-disable-next-line @next/next/no-img-element
                                                     <img
@@ -242,8 +242,8 @@ export default async function UserList({ searchParams }) {
                                         <span
                                             className={`rounded-full px-2.5 py-1 text-xs ${
                                                 user.role === "admin"
-                                                    ? "bg-amber-800/10 text-amber-800 dark:bg-amber-800/20 dark:text-amber-200"
-                                                    : "bg-night-700/5 text-night-700 dark:bg-cream-50/10 dark:text-cream-50"
+                                                    ? "border border-amber-800/50 bg-amber-800/10 text-amber-800 dark:bg-amber-800/20 dark:text-amber-200"
+                                                    : "border border-night-700/50 bg-night-700/5 text-night-700 dark:bg-cream-50/10 dark:text-cream-50"
                                             }`}
                                         >
                                             {user.role === "admin"
@@ -257,15 +257,15 @@ export default async function UserList({ searchParams }) {
                                         <span
                                             className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${
                                                 user.is_active
-                                                    ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-800/20 dark:text-emerald-300"
-                                                    : "bg-red-50 text-red-700 dark:bg-red-500/15 dark:text-red-300"
+                                                    ? "border border-emerald-700 bg-emerald-50 text-emerald-700 dark:bg-emerald-800/20 dark:text-emerald-300"
+                                                    : "border border-red-700 bg-red-50 text-red-700 dark:bg-red-500/15 dark:text-red-300"
                                             }`}
                                         >
                                             <span
                                                 className={`h-1.5 w-1.5 rounded-full ${
                                                     user.is_active
-                                                        ? "bg-emerald-800"
-                                                        : "bg-red-500"
+                                                        ? "bg-emerald-600 animate-pulse"
+                                                        : "bg-red-500  animate-pulse"
                                                 }`}
                                             />
                                             {user.is_active

@@ -59,7 +59,7 @@ export default function UserInvoicesList({ invoices, profile }) {
                             />
 
                             {/* آیکون */}
-                            <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-sky-100 text-sky-700 sm:h-12 sm:w-12 dark:bg-sky-500/20 dark:text-sky-300">
+                            <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-sky-100 text-sky-700 border border-sky-700 sm:h-12 sm:w-12 dark:bg-sky-500/20 dark:text-sky-300">
                                 <FaFileInvoice className="h-5 w-5" />
                             </span>
 
@@ -67,8 +67,7 @@ export default function UserInvoicesList({ invoices, profile }) {
                             <span
                                 className={`min-w-0 truncate text-sm font-semibold text-night-900 dark:text-cream-50 ${estedad.className}`}
                             >
-                                {inv.issued_date} <br />{" "}
-                                {inv.issued_time}
+                                {inv.issued_date} <br /> {inv.issued_time}
                             </span>
 
                             {/* مبلغ + پرینت (در موبایل می‌رود ردیف دوم) */}
@@ -90,7 +89,7 @@ export default function UserInvoicesList({ invoices, profile }) {
                                         e.stopPropagation();
                                         printInvoice(inv, profile);
                                     }}
-                                    className={`inline-flex items-center gap-1.5 rounded-sm border border-blue-600 bg-blue-600/10 px-3 py-1.5 text-sm font-medium text-blue-600 transition hover:bg-blue-600/20 dark:text-blue-400 ${estedad.className}`}
+                                    className={`inline-flex items-center gap-1.5 rounded-sm border border-blue-600 bg-blue-600/10 px-3 py-1.5 text-sm font-medium text-blue-700 transition hover:bg-blue-600/20 dark:text-blue-400 ${estedad.className}`}
                                 >
                                     <FaPrint className="h-3.5 w-3.5" />
                                     پرینت

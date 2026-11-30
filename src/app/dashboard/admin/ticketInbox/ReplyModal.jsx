@@ -82,7 +82,7 @@ export default function ReplyModal({ ticket, open, onClose }) {
                     <button
                         type="submit"
                         disabled={pending}
-                        className="bg-blue-600 hover:bg-blue-700 disabled:bg-blue-600/60 text-white rounded-md py-2 transition flex items-center justify-center gap-2"
+                        className="self-end mt-2 bg-gradient-to-r from-blue-600 to-blue-700 disabled:bg-blue-600/60 disabled:cursor-not-allowed hover:from-blue-700 hover:to-blue-800 disabled:opacity-60 text-white rounded-lg py-3 font-medium shadow-md shadow-blue-500/20 transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5"
                     >
                         {pending ? (
                             <p className="flex items-center gap-2">
