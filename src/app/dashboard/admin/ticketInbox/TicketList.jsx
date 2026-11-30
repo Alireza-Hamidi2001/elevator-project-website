@@ -127,7 +127,7 @@ export default async function TicketList({ searchParams }) {
                             />
 
                             {/* آواتار */}
-                            <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-sky-100 font-bold text-sky-700 sm:h-12 sm:w-12 dark:bg-sky-500/20 dark:text-sky-300 border border-sky-700">
+                            <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-sky-100 font-bold text-sky-700 sm:h-12 sm:w-12 dark:bg-sky-500/20 dark:text-sky-300 border border-sky-700/50">
                                 {ticket.profiles?.avatar_url ? (
                                     <img
                                         src={ticket.profiles.avatar_url}

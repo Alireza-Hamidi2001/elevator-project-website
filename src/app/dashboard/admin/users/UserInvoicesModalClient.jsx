@@ -199,7 +199,7 @@ export default function UserInvoicesModalClient({
 
                 {/* هدر */}
                 <div className="flex items-center gap-3 border-b border-cream-300 bg-amber-800/10 px-4 pb-4 pt-5 sm:px-6 dark:border-night-700 dark:bg-night-900/30">
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sky-100 text-sky-700 sm:h-12 sm:w-12 dark:bg-sky-500/20 dark:text-sky-300">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sky-100 text-sky-700 sm:h-12 sm:w-12 border border-sky-600/50 dark:bg-sky-500/20 dark:text-sky-300">
                         <FaFileInvoice className="h-5 w-5" />
                     </span>
                     <div className="min-w-0 pl-10">
@@ -270,7 +270,7 @@ export default function UserInvoicesModalClient({
                                             />
 
                                             {/* آیکون */}
-                                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sky-100 text-sky-700 border border-sky-700 dark:bg-sky-500/20 dark:text-sky-300">
+                                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sky-100 text-sky-700 border border-sky-700/50 dark:bg-sky-500/20 dark:text-sky-300">
                                                 <FaFileInvoice className="h-4 w-4" />
                                             </span>
 

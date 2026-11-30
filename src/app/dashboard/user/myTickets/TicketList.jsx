@@ -120,7 +120,7 @@ export default async function TicketList({ searchParams }) {
                             />
 
                             {/* آیکون */}
-                            <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-sky-100 text-sky-700 sm:h-12 sm:w-12 dark:bg-sky-500/20 dark:text-sky-300">
+                            <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-sky-100 text-sky-700 border border-sky-700/50 sm:h-12 sm:w-12 dark:bg-sky-500/20 dark:text-sky-300">
                                 <BiSolidMessageRounded className="text-xl" />
                             </span>
 

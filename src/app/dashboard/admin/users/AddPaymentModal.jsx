@@ -9,11 +9,20 @@ import SpinnerMini from "@/app/components/SpinnerMini";
 import { almarai, estedad } from "@/app/_fonts/fonts";
 import { createClient } from "@/lib/supabase/client";
 import { toast } from "@/app/components/toast";
+import CustomSelect from "@/app/components/CustomSelect"; // 👈 اضافه شد
 
 const FA_DIGITS = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
 const toFaDigits = (input) =>
     String(input).replace(/[0-9]/g, (d) => FA_DIGITS[Number(d)]);
 const fmtMoney = (n) => toFaDigits(Number(n || 0).toLocaleString("en-US"));
+
+// 👈 گزینه‌های روش پرداخت
+const PAYMENT_METHODS = [
+    { value: "cash", label: "نقد" },
+    { value: "card", label: "کارت به کارت" },
+    { value: "cheque", label: "چک" },
+    { value: "transfer", label: "حواله" },
+];
 
 function getNowParts() {
     const now = new Date();
@@ -33,7 +42,6 @@ export default function AddPaymentModal({
 
     return createPortal(
         <AddPaymentForm
-            // ✅ با هر بار باز شدن، فرم remount می‌شود → state تازه، بدون effect
             key="add-payment"
             onClose={onClose}
             invoices={invoices}
@@ -44,7 +52,7 @@ export default function AddPaymentModal({
 }
 
 function AddPaymentForm({ onClose, invoices, onSuccess }) {
-    // فاکتورهای دارای مانده — در render محاسبه می‌شود
+    // فاکتورهای دارای مانده
     const availableInvoices = invoices.filter((inv) => {
         const paid = (inv.payments || []).reduce(
             (s, p) => s + Number(p.amount || 0),
@@ -53,11 +61,24 @@ function AddPaymentForm({ onClose, invoices, onSuccess }) {
         return Number(inv.grand_total) - paid > 0;
     });
 
-    // ✅ مقدار اولیه از availableInvoices[0] — lazy initializer
+    // 👈 تبدیل فاکتورها به گزینه‌های دراپ‌داون
+    const invoiceOptions = availableInvoices.map((inv) => {
+        const paid = (inv.payments || []).reduce(
+            (s, p) => s + Number(p.amount || 0),
+            0,
+        );
+        const remaining = Number(inv.grand_total) - paid;
+        return {
+            value: inv.id,
+            label: `فاکتور ${inv.issued_date} - مانده: ${fmtMoney(
+                remaining,
+            )} ریال`,
+        };
+    });
+
     const [selectedInvoiceId, setSelectedInvoiceId] = useState(
-        () => availableInvoices[0]?.id ?? null,
+        () => availableInvoices[0]?.id ?? "",
     );
-    // ✅ تاریخ و ساعت — lazy initializer (فقط یک بار در mount)
     const [paymentDate, setPaymentDate] = useState(() => getNowParts().date);
     const [paymentTime, setPaymentTime] = useState(() => getNowParts().time);
     const [amount, setAmount] = useState("");
@@ -65,12 +86,11 @@ function AddPaymentForm({ onClose, invoices, onSuccess }) {
     const [note, setNote] = useState("");
     const [saving, setSaving] = useState(false);
 
-    // ✅ مقدار مؤثر انتخاب — اگر انتخاب کاربر هنوز معتبر است همان، وگرنه اولی
     const effectiveId =
         selectedInvoiceId &&
         availableInvoices.some((i) => i.id === selectedInvoiceId)
             ? selectedInvoiceId
-            : availableInvoices[0]?.id ?? null;
+            : availableInvoices[0]?.id ?? "";
 
     const selectedInvoice = availableInvoices.find(
         (inv) => inv.id === effectiveId,
@@ -157,35 +177,17 @@ function AddPaymentForm({ onClose, invoices, onSuccess }) {
                     onSubmit={handleSubmit}
                     className="space-y-4"
                 >
+                    {/* 👈 دراپ‌داون فاکتور */}
                     <div>
                         <label className="mb-1 block text-sm text-night-700/70 dark:text-cream-50/70">
                             انتخاب فاکتور
                         </label>
-                        <select
-                            value={effectiveId ?? ""}
-                            onChange={(e) =>
-                                setSelectedInvoiceId(e.target.value)
-                            }
-                            className="w-full rounded-xl border border-night-700/15 bg-white px-3 py-2 text-sm text-night-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 dark:border-cream-50/15 dark:bg-night-900 dark:text-cream-50"
-                        >
-                            {availableInvoices.map((inv) => {
-                                const paid = (inv.payments || []).reduce(
-                                    (s, p) => s + Number(p.amount || 0),
-                                    0,
-                                );
-                                const remaining =
-                                    Number(inv.grand_total) - paid;
-                                return (
-                                    <option
-                                        key={inv.id}
-                                        value={inv.id}
-                                    >
-                                        فاکتور {inv.issued_date} - مانده:{" "}
-                                        {fmtMoney(remaining)} ریال
-                                    </option>
-                                );
-                            })}
-                        </select>
+                        <CustomSelect
+                            value={effectiveId}
+                            onChange={setSelectedInvoiceId}
+                            options={invoiceOptions}
+                            placeholder="انتخاب فاکتور..."
+                        />
                     </div>
 
                     <div>
@@ -229,20 +231,17 @@ function AddPaymentForm({ onClose, invoices, onSuccess }) {
                         </div>
                     </div>
 
+                    {/* 👈 دراپ‌داون روش پرداخت */}
                     <div>
                         <label className="mb-1 block text-sm text-night-700/70 dark:text-cream-50/70">
                             روش پرداخت
                         </label>
-                        <select
+                        <CustomSelect
                             value={method}
-                            onChange={(e) => setMethod(e.target.value)}
-                            className="w-full rounded-xl border border-night-700/15 bg-white px-3 py-2 text-sm text-night-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 dark:border-cream-50/15 dark:bg-night-900 dark:text-cream-50"
-                        >
-                            <option value="cash">نقد</option>
-                            <option value="card">کارت به کارت</option>
-                            <option value="cheque">چک</option>
-                            <option value="transfer">حواله</option>
-                        </select>
+                            onChange={setMethod}
+                            options={PAYMENT_METHODS}
+                            placeholder="انتخاب روش پرداخت..."
+                        />
                     </div>
 
                     <div>

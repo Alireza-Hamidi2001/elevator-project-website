@@ -47,7 +47,7 @@ export default async function ReviewList() {
             <div
                 className={`${estedad.className} flex flex-col items-center justify-center p-12 text-center rounded-sm border border-amber-800/30 dark:border-night-700 bg-amber-800/5 dark:bg-night-800 shadow-sm`}
             >
-                <div className="w-16 h-16 rounded-full bg-sky-100 text-sky-700 border border-sky-700 flex items-center justify-center mb-4  dark:text-cream-50/50">
+                <div className="w-16 h-16 rounded-full bg-sky-100 text-sky-700 border border-sky-700/50 flex items-center justify-center mb-4  dark:text-cream-50/50">
                     <FaRegStar className="w-8 h-8" />
                 </div>
                 <h3 className="text-lg font-bold text-night-900 dark:text-cream-50 mb-2">

@@ -10,7 +10,7 @@ import { almarai } from "@/app/_fonts/fonts";
 const LIMIT = 10;
 
 const LIST_COLUMNS =
-    "id, first_name, last_name, job_title, role, is_active, avatar_url, created_at, contract_start_date, contract_end_date";
+    "id, first_name, last_name, phone, job_title, role, is_active, avatar_url, created_at, contract_start_date, contract_end_date";
 
 // هدر: وسط‌چین، بدون بولد، رنگ متن کاملاً پررنگ (بدون opacity)
 const TH =
