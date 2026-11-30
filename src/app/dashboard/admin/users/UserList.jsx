@@ -1,6 +1,6 @@
 // app/dashboard/admin/users/UserList.jsx
 import { createClient } from "@/lib/supabase/server";
-import { FaUsers } from "react-icons/fa";
+import { FaStar, FaUsers } from "react-icons/fa";
 import UserActionsMenu from "./UserActionsMenu";
 import Pagination from "./Pagination";
 import PersianNumber from "@/app/components/PersianNumber";
@@ -108,7 +108,7 @@ export default async function UserList({ searchParams }) {
 
     return (
         <div className="space-y-4">
-            <p className="w-fit rounded-full px-3 py-1 text-sm bg-amber-800/10 dark:bg-amber-800/30 text-amber-600 dark:text-amber-400">
+            <p className="w-fit rounded-full px-3 py-1 text-sm border border-amber-800/50 bg-amber-800/10 dark:bg-amber-800/30 text-amber-600 dark:text-amber-400">
                 مجموع {total.toLocaleString("fa-IR")} کاربر
             </p>
 
@@ -183,7 +183,8 @@ export default async function UserList({ searchParams }) {
                                                         {fullName}
                                                     </span>
                                                     {isCurrentUser && (
-                                                        <span className="rounded-md bg-blue-50 px-1.5 py-0.5 text-[11px] font-medium text-blue-600 dark:bg-blue-900/30 dark:text-blue-300">
+                                                        <span className="flex items-center gap-1 rounded-md bg-blue-50 px-1.5 py-0.5 text-[11px] font-medium border border-blue-600/50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-300">
+                                                            <FaStar />
                                                             شما
                                                         </span>
                                                     )}
@@ -257,8 +258,8 @@ export default async function UserList({ searchParams }) {
                                         <span
                                             className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${
                                                 user.is_active
-                                                    ? "border border-emerald-700 bg-emerald-50 text-emerald-700 dark:bg-emerald-800/20 dark:text-emerald-300"
-                                                    : "border border-red-700 bg-red-50 text-red-700 dark:bg-red-500/15 dark:text-red-300"
+                                                    ? "border border-emerald-700/50 bg-emerald-50 text-emerald-700 dark:bg-emerald-800/20 dark:text-emerald-300"
+                                                    : "border border-red-700/50 bg-red-50 text-red-700 dark:bg-red-500/15 dark:text-red-300"
                                             }`}
                                         >
                                             <span
