@@ -18,6 +18,10 @@ const toFaDigits = (input) =>
     String(input).replace(/[0-9]/g, (d) => FA_DIGITS[Number(d)]);
 const fmtMoney = (n) => toFaDigits(Number(n || 0).toLocaleString("en-US"));
 
+const BOX =
+    "border border-amber-800/30 bg-amber-800/5 dark:border-night-700 dark:bg-night-800";
+
+
 export default function UserFinancialModal({ user, open, onClose }) {
     const [loading, setLoading] = useState(true);
     const [data, setData] = useState({
@@ -125,7 +129,7 @@ export default function UserFinancialModal({ user, open, onClose }) {
             >
                 <button
                     onClick={onClose}
-                    className="absolute left-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full text-night-700/60 transition hover:bg-night-700/5 dark:text-cream-50/60 dark:hover:bg-cream-50/10"
+                    className={`absolute left-4 top-4 z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full ${BOX} text-night-700/70 transition-all duration-300 hover:rotate-90 hover:border-red-500/50 hover:text-red-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:rotate-0 dark:text-cream-50/70 dark:hover:text-red-400`}
                 >
                     <LuX className="h-4 w-4" />
                 </button>

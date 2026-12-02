@@ -327,7 +327,7 @@ export default function EditProfileForm({ initialData }) {
             <button
                 type="submit"
                 disabled={pending || isBusy}
-                className="disabled:opacity-60 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-600/60 disabled:cursor-not-allowed text-white rounded-md py-2.5 mt-2 flex items-center justify-center gap-2"
+                className="disabled:opacity-50 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-600/60 disabled:cursor-not-allowed text-white rounded-md py-2.5 mt-2 flex items-center justify-center gap-2"
             >
                 {pending ? (
                     <p className="flex items-center gap-2">

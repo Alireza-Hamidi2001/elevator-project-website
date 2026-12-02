@@ -17,6 +17,9 @@ import {
     FaUser,
 } from "react-icons/fa";
 import { IoIosWarning } from "react-icons/io";
+import { LuX } from "react-icons/lu";
+const BOX =
+    "border border-amber-800/30 bg-amber-800/5 dark:border-night-700 dark:bg-night-800";
 
 const commonDescriptions = [
     "طرح یک نقره‌ای",
@@ -225,10 +228,10 @@ function InvoiceForm({ user, onClose }) {
                 role="dialog"
                 aria-modal="true"
                 aria-label={`صدور فاکتور برای ${fullName}`}
-                className={`${estedad.className} flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-night-700/10 bg-white shadow-2xl animate-[popIn_250ms_cubic-bezier(0.16,1,0.3,1)] motion-reduce:animate-none dark:border-cream-50/10 dark:bg-night-800`}
+                className={`${estedad.className} flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-night-700/10 bg-white shadow-2xl animate-[popIn_250ms_cubic-bezier(0.16,1,0.3,1)] motion-reduce:animate-none dark:border-cream-50/10 dark:bg-night-800`}
             >
                 {/* هدر */}
-                <div className="flex items-center justify-between border-b border-night-700/10 px-5 py-3 dark:border-cream-50/10">
+                <div className="relative flex items-center justify-between border-b border-night-700/10 p-5 dark:border-cream-50/10">
                     <h2
                         className={`${almarai.className} text-2xl font-semibold text-night-900 dark:text-cream-50`}
                     >
@@ -239,9 +242,9 @@ function InvoiceForm({ user, onClose }) {
                         onClick={onClose}
                         disabled={saving}
                         aria-label="بستن"
-                        className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-night-700/60 transition hover:bg-night-700/5 hover:text-night-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-60 dark:text-cream-50/60 dark:hover:bg-cream-50/10 dark:hover:text-cream-50"
+                        className={`absolute left-4 top-4 z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full ${BOX} text-night-700/70 transition-all duration-300 hover:rotate-90 hover:border-red-500/50 hover:text-red-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:rotate-0 dark:text-cream-50/70 dark:hover:text-red-400`}
                     >
-                        <FaTimes className="h-4 w-4" />
+                        <LuX className="h-4 w-4" />
                     </button>
                 </div>
 
@@ -397,7 +400,7 @@ function InvoiceForm({ user, onClose }) {
                         type="button"
                         onClick={onClose}
                         disabled={saving}
-                        className="rounded-xl bg-night-700/5 px-4 py-2 text-sm font-medium text-night-800 transition hover:bg-night-700/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-60 dark:bg-cream-50/10 dark:text-cream-50 dark:hover:bg-cream-50/15 hover:cursor-pointer"
+                        className={`w-full cursor-pointer rounded-sm ${BOX} py-2.5 text-sm font-medium text-night-700 transition-all duration-300 hover:-translate-y-0.5 hover:border-amber-800/60 hover:shadow-lg hover:shadow-amber-800/10 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 dark:text-cream-50 dark:hover:border-amber-400/40 dark:hover:shadow-black/40`}
                     >
                         انصراف
                     </button>
@@ -405,7 +408,7 @@ function InvoiceForm({ user, onClose }) {
                         type="button"
                         onClick={handleSave}
                         disabled={saving || !isUserActive}
-                        className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-night-800 hover:cursor-pointer  dark:border-blue-300/40 border border-blue-600 text-blue-700 dark:text-blue-400 ${
+                        className={`flex w-full cursor-pointer items-center justify-center gap-2 rounded-sm border border-blue-300/30 bg-blue-800/15 py-2.5 text-sm font-medium text-blue-600 transition-all duration-300 hover:-translate-y-0.5 hover:bg-blue-800/25 hover:shadow-lg hover:shadow-blue-800/10 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 disabled:cursor-not-allowed disabled:bg-blue-800/10 disabled:hover:translate-y-0 dark:border-blue-300/40 dark:text-blue-300 ${
                             !isUserActive
                                 ? "cursor-not-allowed bg-blue-800/15 opacity-60"
                                 : " bg-blue-800/20 hover:bg-blue-800/25 focus-visible:ring-blue-300/20"

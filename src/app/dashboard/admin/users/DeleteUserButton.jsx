@@ -2,7 +2,7 @@
 "use client";
 
 import { useState } from "react";
-import DeleteUserModal from "./DeleteUserModal";
+import DeleteUserModal from "./userActionMenu/DeleteUserModal";
 import { FaTrash } from "react-icons/fa";
 
 export default function DeleteUserButton({ user }) {

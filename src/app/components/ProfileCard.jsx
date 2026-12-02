@@ -166,9 +166,6 @@ const PROGRESS_CSS = `
 }
 `;
 
-// ────────────────────────────────────────────────────────
-// کامپوننت اصلی
-// ────────────────────────────────────────────────────────
 export default function ProfileCard({ profile }) {
     const fullName =
         `${profile?.first_name ?? ""} ${profile?.last_name ?? ""}`.trim() ||

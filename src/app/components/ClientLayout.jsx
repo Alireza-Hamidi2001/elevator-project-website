@@ -2,7 +2,7 @@
 
 import Header from "./Header";
 import UpBtn from "./UpBtn";
-import ContactModal from "./ContactModal";
+import ContactModal from "./contactModal/ContactModal";
 
 export default function LayoutClient({ children }) {
     return (

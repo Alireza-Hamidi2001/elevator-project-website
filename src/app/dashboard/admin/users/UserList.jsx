@@ -1,7 +1,7 @@
 // app/dashboard/admin/users/UserList.jsx
 import { createClient } from "@/lib/supabase/server";
 import { FaStar, FaUsers } from "react-icons/fa";
-import UserActionsMenu from "./UserActionsMenu";
+import UserActionsMenu from "./userActionMenu/UserActionsMenu";
 import Pagination from "./Pagination";
 import PersianNumber from "@/app/components/PersianNumber";
 import { estedad } from "@/app/_fonts/fonts";

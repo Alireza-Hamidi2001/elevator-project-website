@@ -20,10 +20,9 @@ import SpinnerMini from "@/app/components/SpinnerMini";
 import PersianNumber from "@/app/components/PersianNumber";
 import { estedad } from "@/app/_fonts/fonts";
 
-// ────────────────────────────────────────────────────────
-// ثابت‌ها و توابع کمکی
-// ────────────────────────────────────────────────────────
 const DAY_MS = 24 * 60 * 60 * 1000;
+const BOX =
+    "border border-amber-800/30 bg-amber-800/5 dark:border-night-700 dark:bg-night-800";
 
 const dateFormatter = new Intl.DateTimeFormat("fa-IR", {
     calendar: "persian",
@@ -474,7 +473,7 @@ function UserDetailsContent({ userId, onClose }) {
                 <button
                     type="button"
                     onClick={onClose}
-                    className="rounded-xl border border-night-700/15 bg-white px-6 py-2 text-sm font-medium text-night-900 shadow-sm transition hover:bg-cream-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-cream-50/15 dark:bg-night-900/60 dark:text-cream-50 dark:hover:bg-night-900"
+                    className={`w-fit px-5 cursor-pointer rounded-sm ${BOX} py-2.5 text-sm font-medium text-night-700 transition-all duration-300 hover:-translate-y-0.5 hover:border-amber-800/60 hover:shadow-lg hover:shadow-amber-800/10 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 dark:text-cream-50 dark:hover:border-amber-400/40 dark:hover:shadow-black/40`}
                 >
                     بستن
                 </button>

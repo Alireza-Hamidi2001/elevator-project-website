@@ -121,8 +121,6 @@ export async function deleteUserAction(userId) {
         return { error: "امکان حذف حساب سایر مدیران وجود ندارد." };
     }
 
-    // ۴. حذف کاربر (برای حذف کامل، باید از auth.admin استفاده کنیم)
-    // نکته: چون RLS روی دیتابیس فعاله، برای حذف کاربر از auth.users به Service Role نیاز داریم
     const { supabaseAdmin } = await import("@/lib/supabase/admin");
     
     const { error } = await supabaseAdmin.auth.admin.deleteUser(userId);

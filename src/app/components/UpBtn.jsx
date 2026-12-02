@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { FaAngleUp, FaHeadset } from "react-icons/fa";
-import ContactModal from "./ContactModal";
+import ContactModal from "./contactModal/ContactModal";
 import ResumeFile from "./ResumeFile";
 import FloatingButton from "./FloatingButton";
 
