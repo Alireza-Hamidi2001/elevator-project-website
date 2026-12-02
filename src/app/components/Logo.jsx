@@ -1,7 +1,5 @@
 // app/components/Logo.jsx
 import Image from "next/image";
-import logo_white from "./../public/Abadis-raw-white.png";
-import logo_black from "./../public/Abadis-raw-black.png";
 import Link from "next/link";
 
 function Logo() {
@@ -12,13 +10,17 @@ function Logo() {
         >
             <Image
                 alt="لوگو"
-                src={logo_black}
+                src="/Abadis-raw-black.png" 
+                width={64} 
+                height={64} 
                 className="p-2 dark:hidden"
                 priority
             />
             <Image
                 alt="لوگو"
-                src={logo_white}
+                src="/Abadis-raw-white.png"
+                width={64}
+                height={64}
                 className="p-2 hidden dark:block"
                 priority
             />

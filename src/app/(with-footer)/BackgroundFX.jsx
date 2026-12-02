@@ -1,6 +1,4 @@
 import Image from "next/image";
-import logo from "./../public/Abadis-raw-white.png";
-
 export default function BackgroundFX() {
     return (
         <div
@@ -8,13 +6,13 @@ export default function BackgroundFX() {
             className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
         >
             {/* گرادیان متحرک */}
-            <div className="absolute inset-0 bg-gradient-to-br from-indigo-200/40 via-transparent to-amber-200/40 dark:from-indigo-900/30 dark:to-amber-900/20 animate-gradient" />
+            <div className="absolute inset-0 bg-linear-to-br from-indigo-200/40 via-transparent to-amber-200/40 dark:from-indigo-900/30 dark:to-amber-900/20 animate-gradient" />
 
             <div className="logo w-56 h-56 lg:w-80 lg:h-80 2xl:w-96 2xl:h-96">
                 <Image
                     fill
                     alt="logo background huge fix"
-                    src={logo}
+                    src="/public/Abadis-raw-white.png"
                     className="object-cover"
                 />
             </div>

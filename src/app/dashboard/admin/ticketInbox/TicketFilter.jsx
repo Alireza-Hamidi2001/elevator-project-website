@@ -69,7 +69,7 @@ export default function TicketFilter() {
                         onClick={() => updateParams("category", c.value)}
                         className={`px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
                             currentCategory === c.value
-                                ? "bg-amber-800/20 border border-amber-800 text-amber-800 shadow-sm"
+                                ? "bg-amber-800/20 border border-amber-700 text-amber-700 dark:border-amber-600 dark:text-amber-600 shadow-sm"
                                 : "border border-amber-800/20 dark:border-night-700 bg-cream-50 dark:bg-night-800 text-night-700 dark:text-cream-50 hover:cursor-pointer hover:bg-amber-800/25 dark:hover:bg-night-700"
                         }`}
                     >

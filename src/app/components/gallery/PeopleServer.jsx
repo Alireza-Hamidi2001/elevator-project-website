@@ -1,8 +1,8 @@
 // app/page.jsx
 
 import PeopleGallery from "./PeopleClient";
-import user_1 from "@/app/public/user-1.png";
-import user_2 from "@/app/public/user-2.png";
+import user_1 from "@public/user-1.png";
+import user_2 from "@public/user-2.png";
 
 const person_about = [
     {

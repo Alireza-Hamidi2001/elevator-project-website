@@ -55,7 +55,7 @@ export default function ReplyModal({ ticket, open, onClose }) {
                     پاسخ به تیکت
                 </h3>
 
-                <div className="mb-4 p-3 bg-cream-50 dark:bg-night-900 rounded-lg text-sm text-night-700/70 dark:text-cream-50/60">
+                <div className="mb-4 p-3 bg-amber-800/5 dark:bg-night-900 rounded-lg text-sm text-night-700/70 dark:text-cream-50/60 border border-amber-800/30 dark:border-night-700">
                     <p className="font-medium text-night-900 dark:text-cream-50 mb-1">
                         {ticket.subject}
                     </p>
@@ -77,12 +77,12 @@ export default function ReplyModal({ ticket, open, onClose }) {
                         onChange={(e) => setMessage(e.target.value)}
                         rows={5}
                         placeholder="پاسخ خود را بنویسید..."
-                        className="w-full border border-night-700/10 dark:border-cream-50/10 rounded-md px-3 py-2 outline-none focus:ring-1 focus:ring-blue-500/50 resize-none bg-transparent"
+                        className="w-full bg-amber-800/5 dark:bg-night-900  dark:border-night-700  text-sm text-night-700/70 dark:text-cream-50/60 border border-amber-800/30 rounded-md px-3 py-2 outline-none focus:ring-1 focus:ring-amber-800/60 resize-none"
                     />
                     <button
                         type="submit"
                         disabled={pending}
-                        className="self-end mt-2 bg-gradient-to-r from-blue-600 to-blue-700 disabled:bg-blue-600/60 disabled:cursor-not-allowed hover:from-blue-700 hover:to-blue-800 disabled:opacity-60 text-white rounded-lg py-3 font-medium shadow-md shadow-blue-500/20 transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5"
+                        className="px-4 self-end mt-2 bg-blue-600/20 text-blue-700 border border-blue-600 disabled:bg-blue-600/10 disabled:cursor-not-allowed hover:bg-blue-600/25 disabled:opacity-60 text-sm rounded-lg py-3 hover:cursor-pointer shadow-md shadow-blue-500/20 transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5"
                     >
                         {pending ? (
                             <p className="flex items-center gap-2">
@@ -90,9 +90,9 @@ export default function ReplyModal({ ticket, open, onClose }) {
                                 درحال ارسال
                             </p>
                         ) : (
-                            <>
+                            <p className="flex items-center gap-2">
                                 <LuSend /> ارسال پاسخ و بستن تیکت
-                            </>
+                            </p>
                         )}
                     </button>
                 </form>

@@ -1,8 +1,8 @@
 // app/page.jsx
-import esclator from "./../../../app/public/esclator.png";
-import elevator from "./../../../app/public/image-1.png";
-import parking from "./../../../app/public/parking-systems.png";
-import wallBox from "./../../../app/public/wallBox.png";
+import esclator from "@public/esclator.png";
+import elevator from "@public/image-1.png";
+import parking from "@public/parking-systems.png";
+import wallBox from "@public/wallBox.png";
 import Gallery from "./GalleryClient";
 
 const slides = [

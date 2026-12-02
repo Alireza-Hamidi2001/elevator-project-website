@@ -1,8 +1,8 @@
-import building from "@/app/public/building.png";
-import support_team from "@/app/public/support-team.png";
-import { FaMapMarkerAlt, FaCheckCircle } from "react-icons/fa";
-import { almarai, parastoo, estedad } from "../../_fonts/fonts";
 import { contactInfo } from "@/app/_data/ContactVariables";
+import building from "@public/building.png";
+import support_team from "@public/support-team.png";
+import { FaCheckCircle, FaMapMarkerAlt } from "react-icons/fa";
+import { almarai, estedad } from "../../_fonts/fonts";
 
 export const metadata = {
     title: "ارتباط با ما",

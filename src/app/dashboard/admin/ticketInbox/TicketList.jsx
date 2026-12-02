@@ -11,14 +11,15 @@ import {
     FaRegClock,
     FaRegCommentDots,
     FaRegComments,
+    FaRegUser,
     FaUser,
     FaUserShield,
 } from "react-icons/fa";
 import ReplyTicketButton from "./ReplyTicketButton";
 import Pagination from "../reviews/Pagination";
-import PersianNumber from "@/app/components/PersianNumber"; // 👈 اضافه شد
+import PersianNumber from "@/app/components/PersianNumber";
+import { getCategoryLabel } from "@/app/constants/ticketCategories"; // 👈
 
-// تاریخ (روز) و ساعت به‌صورت جدا، تا زیر هم با آیکون نمایش داده شوند
 function formatDay(dateString) {
     return new Intl.DateTimeFormat("fa-IR", {
         calendar: "persian",
@@ -84,7 +85,6 @@ export default async function TicketList({ searchParams }) {
         .order("created_at", { ascending: false })
         .range(from, to);
 
-    // اعمال فیلترها
     if (statusFilter !== "all") query = query.eq("status", statusFilter);
     if (categoryFilter !== "all") query = query.eq("category", categoryFilter);
 
@@ -107,7 +107,6 @@ export default async function TicketList({ searchParams }) {
                 const phone = ticket.profiles?.phone;
                 const initial = ticket.profiles?.first_name?.charAt(0) || "?";
 
-                // مرتب‌سازی پیام‌ها از قدیمی به جدید
                 const messages = (ticket.ticket_messages || []).sort(
                     (a, b) => new Date(a.created_at) - new Date(b.created_at),
                 );
@@ -118,15 +117,12 @@ export default async function TicketList({ searchParams }) {
                         dir="rtl"
                         className="group overflow-hidden rounded-sm border border-amber-800/30 bg-amber-800/5 dark:border-night-700 dark:bg-night-800"
                     >
-                        {/* ───── هدر: همیشه نمایش داده می‌شود، با کلیک چت باز می‌شود ───── */}
-                        <summary className="relative grid cursor-pointer list-none grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-3 px-4 py-3.5 transition-colors  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-500/60 sm:grid-cols-[auto_1fr_auto_auto] sm:gap-x-4 sm:px-5  [&::-webkit-details-marker]:hidden">
-                            {/* نوار رنگی وضعیت */}
+                        <summary className="relative grid cursor-pointer list-none grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-3 px-4 py-3.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-500/60 sm:grid-cols-[auto_1fr_auto_auto] sm:gap-x-4 sm:px-5 [&::-webkit-details-marker]:hidden">
                             <span
                                 aria-hidden="true"
                                 className={`absolute inset-y-0 start-0 w-0.5 ${status.stripe}`}
                             />
 
-                            {/* آواتار */}
                             <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-sky-100 font-bold text-sky-700 sm:h-12 sm:w-12 dark:bg-sky-500/20 dark:text-sky-300 border border-sky-700/50">
                                 {ticket.profiles?.avatar_url ? (
                                     <img
@@ -139,20 +135,19 @@ export default async function TicketList({ searchParams }) {
                                 )}
                             </span>
 
-                            {/* نام و موضوع */}
                             <span className="block min-w-0">
-                                <span className="block truncate text-base font-semibold text-night-900 dark:text-cream-50">
+                                <span className="flex items-center gap-2  truncate text-base text-night-900 dark:text-cream-50">
+                                    <FaRegUser className="text-xs" />
                                     {senderName}
                                 </span>
                                 <span className="mt-0.5 flex items-center gap-1.5 text-xs text-night-700/70 dark:text-cream-50/60">
                                     <FaRegCommentDots className="shrink-0" />
                                     <span className="truncate">
-                                        {ticket.subject}
+                                        {getCategoryLabel(ticket.category)}
                                     </span>
                                 </span>
                             </span>
 
-                            {/* وضعیت + تاریخ و ساعت (در موبایل می‌رود ردیف دوم) */}
                             <span className="order-last col-span-3 flex items-center justify-between gap-4 border-t border-cream-300/70 pt-3 sm:order-none sm:col-span-1 sm:justify-end sm:gap-5 sm:border-0 sm:pt-0 dark:border-night-700/70">
                                 <span
                                     className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium ${status.classes}`}
@@ -172,23 +167,19 @@ export default async function TicketList({ searchParams }) {
                                 </span>
                             </span>
 
-                            {/* فلش */}
-                            <span className="border border-amber-800/30 flex h-8 w-8 items-center justify-center rounded-full bg-amber-800/15 text-night-700/70 dark:bg-night-700 dark:text-cream-50/70">
+                            <span className="border border-amber-800/30 dark:border-white/20 flex h-8 w-8 items-center justify-center rounded-full bg-amber-800/15 text-night-700/70 dark:bg-night-700 dark:text-cream-50/70">
                                 <FaChevronDown className="text-xs transition-transform duration-300 group-open:rotate-180 motion-reduce:transition-none" />
                             </span>
                         </summary>
 
-                        {/* ───── بخش بازشونده ───── */}
                         <div className="border-t border-cream-300 dark:border-night-700">
-                            {/* موضوع و اطلاعات تماس */}
                             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 bg-amber-800/10 px-4 py-3 text-xs text-night-700/80 sm:px-5 dark:bg-night-900/30 dark:text-cream-50/70">
                                 <h3
                                     className={`${almarai.className} text-sm font-bold text-night-900 dark:text-cream-50`}
                                 >
-                                    {ticket.subject}
+                                    {getCategoryLabel(ticket.category)}
                                 </h3>
 
-                                {/* 👈 شماره تلفن کاربر */}
                                 <span className="inline-flex items-center gap-1.5">
                                     <FaPhoneAlt className="text-[11px]" />
                                     {phone ? (
@@ -215,7 +206,6 @@ export default async function TicketList({ searchParams }) {
                                 </span>
                             </div>
 
-                            {/* مکالمه (Thread) به سبک تلگرام */}
                             <div className="flex flex-col gap-1 bg-amber-800/10 px-3 py-4 sm:px-5 dark:bg-night-900/50">
                                 {messages.map((msg, i) => {
                                     const isAdminMessage =
@@ -243,7 +233,6 @@ export default async function TicketList({ searchParams }) {
                                             key={msg.id}
                                             className="contents"
                                         >
-                                            {/* جداکننده‌ی روز */}
                                             {newDay && (
                                                 <div className="my-2 flex justify-center">
                                                     <span className="inline-flex items-center gap-1.5 rounded-full border border-cream-300 bg-cream-50 px-3 py-1 text-[11px] text-night-700/80 dark:border-night-700 dark:bg-night-800 dark:text-cream-50/70">
@@ -253,7 +242,6 @@ export default async function TicketList({ searchParams }) {
                                                 </div>
                                             )}
 
-                                            {/* مدیر سمت راست، کاربر سمت چپ (مثل تلگرام) */}
                                             <div
                                                 className={`flex max-w-[88%] flex-col sm:max-w-[75%] ${
                                                     isAdminMessage
@@ -265,7 +253,6 @@ export default async function TicketList({ searchParams }) {
                                                         : ""
                                                 }`}
                                             >
-                                                {/* حباب پیام */}
                                                 <div
                                                     className={`rounded-2xl border px-3 pb-1.5 pt-2 text-sm leading-7 text-night-900 dark:text-cream-50 ${
                                                         isAdminMessage
@@ -279,7 +266,6 @@ export default async function TicketList({ searchParams }) {
                                                             : ""
                                                     }`}
                                                 >
-                                                    {/* نام فرستنده */}
                                                     {firstInGroup && (
                                                         <span
                                                             className={`mb-0.5 flex items-center gap-1.5 text-xs font-semibold ${
@@ -306,7 +292,6 @@ export default async function TicketList({ searchParams }) {
                                                         {msg.body}
                                                     </p>
 
-                                                    {/* زمان ارسال */}
                                                     <span className="mt-0.5 flex items-center justify-end gap-1 text-[10.5px] text-night-700/60 dark:text-cream-50/50">
                                                         <FaRegClock className="text-[9px]" />
                                                         {formatTime(
@@ -320,13 +305,14 @@ export default async function TicketList({ searchParams }) {
                                 })}
                             </div>
 
-                            {/* فوتر: دکمه پاسخ */}
                             <div className="flex justify-end border-t border-cream-300 px-4 py-3 sm:px-5 dark:border-night-700">
                                 {ticket.status !== "closed" ? (
                                     <ReplyTicketButton
                                         ticket={{
                                             id: ticket.id,
-                                            subject: ticket.subject,
+                                            subject: getCategoryLabel(
+                                                ticket.category,
+                                            ),
                                             message:
                                                 messages[messages.length - 1]
                                                     ?.body,

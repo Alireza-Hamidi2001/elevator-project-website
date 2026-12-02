@@ -14,7 +14,7 @@ import Address from "../../components/Address";
 import { features_about } from "../../components/Variables";
 import GalleryServer from "../../components/gallery/GalleryServer";
 import PeopleServer from "../../components/gallery/PeopleServer";
-import image_1 from "./../../../app/public/image-1.png";
+import image_1 from "@public/image-1.png";
 import Testimonials from "@/app/components/_testimonials/Testimonials";
 import { MdEmail } from "react-icons/md";
 import { IoCall } from "react-icons/io5";

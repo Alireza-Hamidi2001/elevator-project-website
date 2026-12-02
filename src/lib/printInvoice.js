@@ -1,5 +1,4 @@
 // lib/printInvoice.js
-import logo from "./../app/public/Abadis-raw-black.png";
 
 /* ------------------------------------------------------------------ */
 /*  تنظیمات ثابت شرکت                                                  */
@@ -224,10 +223,10 @@ function buildHtml(invoice, customer, options, logoUrl) {
                 ${
                     COMPANY.cardNumber
                         ? field(
-                              "شماره کارت",
-                              ltr(formatCard(COMPANY.cardNumber)),
-                              "bold",
-                          )
+                                "شماره کارت",
+                                ltr(formatCard(COMPANY.cardNumber)),
+                                "bold",
+                            )
                         : ""
                 }
                 ${
@@ -238,9 +237,9 @@ function buildHtml(invoice, customer, options, logoUrl) {
                 ${
                     COMPANY.sheba
                         ? field(
-                              "شماره شبا",
-                              ltr(toFaDigits(escapeHtml(COMPANY.sheba))),
-                          )
+                                "شماره شبا",
+                                ltr(toFaDigits(escapeHtml(COMPANY.sheba))),
+                            )
                         : ""
                 }
             </div>
@@ -679,7 +678,8 @@ function waitUntilReady(doc, timeoutMs = 4000) {
 }
 
 export async function printInvoice(invoice, customer, options = {}) {
-    const logoUrl = new URL(logo?.src ?? logo, window.location.origin).href;
+    // 👈 آدرس مطلق از public (روت پروژه)
+    const logoUrl = `${window.location.origin}/Abadis-raw-black.png`;
     const html = buildHtml(invoice, customer, options, logoUrl);
 
     const iframe = document.createElement("iframe");

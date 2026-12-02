@@ -30,10 +30,16 @@ function formatDate(dateString) {
 }
 
 // منطق قبلی: فقط برای کاربر عادی و وقتی تاریخ پایان قرارداد وجود دارد
-// (progress فقط برای نمایش نوار پیشرفت اضافه شده است)
+// progress / totalDays / elapsedDays فقط برای نمایش نوار پیشرفت هستند
 function getContractInfo(profile) {
     if (profile?.role !== "user" || !profile?.contract_end_date) {
-        return { remainingDays: null, status: null, progress: null };
+        return {
+            remainingDays: null,
+            status: null,
+            progress: null,
+            totalDays: null,
+            elapsedDays: null,
+        };
     }
 
     const today = new Date();
@@ -48,6 +54,9 @@ function getContractInfo(profile) {
     else if (remainingDays <= 30) status = "warning";
 
     let progress = null;
+    let totalDays = null;
+    let elapsedDays = null;
+
     if (profile.contract_start_date) {
         const startDate = new Date(profile.contract_start_date);
         startDate.setHours(0, 0, 0, 0);
@@ -57,26 +66,105 @@ function getContractInfo(profile) {
                 100,
                 Math.max(0, ((today - startDate) / total) * 100),
             );
+            totalDays = Math.round(total / DAY_MS);
+            elapsedDays = Math.min(
+                totalDays,
+                Math.max(0, Math.round((today - startDate) / DAY_MS)),
+            );
         }
     }
 
-    return { remainingDays, status, progress };
+    return { remainingDays, status, progress, totalDays, elapsedDays };
 }
 
+// کلاس‌ها باید کامل و ثابت نوشته شوند تا Tailwind آن‌ها را تشخیص دهد
 const CONTRACT_TONES = {
     expired: {
         badge: "bg-red-50 text-red-600 dark:bg-red-500/15 dark:text-red-300",
-        bar: "bg-red-500",
+        text: "text-red-600 dark:text-red-300",
+        fill: "bg-linear-to-l from-red-400 to-red-600 shadow-red-500/30",
+        thumb: "border-red-500",
+        ping: "bg-red-400/60",
     },
     warning: {
         badge: "bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300",
-        bar: "bg-amber-500",
+        text: "text-amber-700 dark:text-amber-300",
+        fill: "bg-linear-to-l from-amber-300 to-amber-500 shadow-amber-500/30",
+        thumb: "border-amber-500",
+        ping: "bg-amber-400/60",
     },
     ok: {
         badge: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300",
-        bar: "bg-emerald-500",
+        text: "text-emerald-700 dark:text-emerald-300",
+        fill: "bg-linear-to-l from-emerald-300 to-emerald-500 shadow-emerald-500/30",
+        thumb: "border-emerald-500",
+        ping: "bg-emerald-400/60",
     },
 };
+
+// انیمیشن‌های نوار پیشرفت (بدون نیاز به "use client" یا تغییر globals.css)
+// ۱) پر شدن نوار  ۲) شمارش درصد (با عدد فارسی)  ۳) ظاهر شدن نشانگر  ۴) درخشش ملایم
+const PROGRESS_CSS = `
+@property --contract-pct {
+    syntax: "<integer>";
+    inherits: false;
+    initial-value: 0;
+}
+
+@keyframes contract-fill {
+    from { width: 0; }
+    to   { width: var(--contract-progress); }
+}
+@keyframes contract-count {
+    from { --contract-pct: 0; }
+    to   { --contract-pct: var(--contract-target); }
+}
+@keyframes contract-pop {
+    from { scale: 0; }
+    to   { scale: 1; }
+}
+@keyframes contract-shimmer-ltr {
+    0%       { transform: translateX(-100%); }
+    45%,100% { transform: translateX(250%); }
+}
+@keyframes contract-shimmer-rtl {
+    0%       { transform: translateX(100%); }
+    45%,100% { transform: translateX(-250%); }
+}
+
+.contract-fill {
+    width: var(--contract-progress);
+    animation: contract-fill 1.4s cubic-bezier(.22, 1, .36, 1) .15s both;
+}
+.contract-count {
+    --contract-pct: var(--contract-target);
+    counter-reset: contract-n var(--contract-pct);
+    animation: contract-count 1.4s cubic-bezier(.22, 1, .36, 1) .15s both;
+}
+.contract-count::after {
+    content: counter(contract-n, persian);
+}
+.contract-thumb {
+    animation: contract-pop .45s cubic-bezier(.34, 1.56, .64, 1) 1.2s both;
+}
+.contract-shimmer {
+    animation: contract-shimmer-ltr 4.5s ease-in-out 1.8s infinite both;
+}
+[dir="rtl"] .contract-shimmer {
+    animation-name: contract-shimmer-rtl;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .contract-fill,
+    .contract-count,
+    .contract-thumb {
+        animation: none;
+    }
+    .contract-shimmer {
+        display: none;
+    }
+}
+`;
 
 // ────────────────────────────────────────────────────────
 // کامپوننت اصلی
@@ -90,7 +178,13 @@ export default function ProfileCard({ profile }) {
     const isUser = profile?.role === "user";
     const isActive = profile?.is_active !== false;
 
-    const { remainingDays, status, progress } = getContractInfo(profile);
+    const { remainingDays, status, progress, totalDays, elapsedDays } =
+        getContractInfo(profile);
+
+    const tone = status ? CONTRACT_TONES[status] : null;
+    const percent = progress !== null ? Math.round(progress) : null;
+    // برای قراردادهای منقضی‌شده، انیمیشن‌های «زنده» (درخشش و پالس) نمایش داده نمی‌شود
+    const isRunning = status !== null && status !== "expired";
 
     const infoItems = [
         {
@@ -206,13 +300,13 @@ export default function ProfileCard({ profile }) {
                         return (
                             <div
                                 key={item.label}
-                                className={`group flex items-start gap-3 rounded-2xl border border-night-700/5 bg-cream-50 p-3.5 dark:border-cream-50/5 dark:bg-night-900 ${
+                                className={`group flex items-start gap-3 p-3.5 rounded-xl border border-amber-800/30 dark:border-night-700 bg-amber-800/5 dark:bg-night-900 ${
                                     item.fullWidth ? "sm:col-span-2" : ""
                                 }`}
                             >
                                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-amber-600 shadow-sm dark:bg-night-800 dark:text-amber-400">
                                     <Icon
-                                        className="group-hover:rotate-20 group-hover:scale-125 animation-all duration-200 h-4 w-4"
+                                        className="group-hover:rotate-20 group-hover:scale-125 transition-all duration-200 h-4 w-4"
                                         aria-hidden="true"
                                     />
                                 </div>
@@ -252,7 +346,7 @@ export default function ProfileCard({ profile }) {
 
                 {/* قرارداد (فقط برای کاربر عادی) */}
                 {isUser && (
-                    <section className="mt-4 rounded-2xl border border-night-700/5 bg-cream-50/60 p-4 sm:p-5 dark:border-cream-50/5 dark:bg-night-900/50">
+                    <section className="mt-4 rounded-xl border border-amber-800/30 bg-amber-800/5 p-4 sm:p-5 dark:border-night-700 dark:bg-night-900">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                             <h3 className="flex items-center gap-2 text-sm font-semibold text-night-900 dark:text-cream-50">
                                 <FaCalendarAlt
@@ -264,7 +358,7 @@ export default function ProfileCard({ profile }) {
 
                             {status && (
                                 <span
-                                    className={`rounded-full px-3 py-1 text-xs font-medium ${CONTRACT_TONES[status].badge}`}
+                                    className={`rounded-full px-3 py-1 text-xs font-medium ${tone.badge}`}
                                 >
                                     {status === "expired" ? (
                                         "قرارداد منقضی شده است"
@@ -281,22 +375,90 @@ export default function ProfileCard({ profile }) {
                         </div>
 
                         {progress !== null && (
-                            <div
-                                role="progressbar"
-                                aria-valuemin={0}
-                                aria-valuemax={100}
-                                aria-valuenow={Math.round(progress)}
-                                aria-label="پیشرفت زمان قرارداد"
-                                className="mt-4 h-2 overflow-hidden rounded-full bg-night-700/10 dark:bg-cream-50/10"
-                            >
-                                <div
-                                    className={`h-full rounded-full ${CONTRACT_TONES[status].bar}`}
-                                    style={{ width: `${progress}%` }}
+                            <div className="mt-5">
+                                <style
+                                    dangerouslySetInnerHTML={{
+                                        __html: PROGRESS_CSS,
+                                    }}
                                 />
+
+                                {/* درصد پیشرفت + روزهای سپری‌شده */}
+                                <div className="flex items-end justify-between gap-3">
+                                    <div
+                                        aria-hidden="true"
+                                        className={`flex items-baseline gap-1 font-bold ${tone.text}`}
+                                    >
+                                        <span
+                                            className="contract-count text-3xl leading-none"
+                                            style={{
+                                                "--contract-target": percent,
+                                            }}
+                                        />
+                                        <span className="text-lg leading-none">
+                                            ٪
+                                        </span>
+                                        <span className="ms-1 text-xs font-medium text-night-700/55 dark:text-cream-50/55">
+                                            سپری‌شده
+                                        </span>
+                                    </div>
+
+                                    {totalDays !== null && (
+                                        <p className="text-xs text-night-700/55 dark:text-cream-50/55">
+                                            <PersianNumber
+                                                value={elapsedDays}
+                                            />{" "}
+                                            از{" "}
+                                            <PersianNumber value={totalDays} />{" "}
+                                            روز
+                                        </p>
+                                    )}
+                                </div>
+
+                                {/* نوار پیشرفت */}
+                                <div
+                                    role="progressbar"
+                                    aria-valuemin={0}
+                                    aria-valuemax={100}
+                                    aria-valuenow={percent}
+                                    aria-label="پیشرفت زمان قرارداد"
+                                    className="relative mt-4 h-3 rounded-full bg-night-700/10 dark:bg-cream-50/10"
+                                >
+                                    <div
+                                        className={`contract-fill absolute inset-y-0 start-0 rounded-full shadow-md ${tone.fill}`}
+                                        style={{
+                                            "--contract-progress": `${progress}%`,
+                                        }}
+                                    >
+                                        {/* درخشش ملایم */}
+                                        {isRunning && (
+                                            <span
+                                                aria-hidden="true"
+                                                className="absolute inset-0 overflow-hidden rounded-full"
+                                            >
+                                                <span className="contract-shimmer absolute inset-y-0 start-0 w-2/5 bg-linear-to-r from-transparent via-white/60 to-transparent" />
+                                            </span>
+                                        )}
+
+                                        {/* نشانگر «امروز» */}
+                                        <span
+                                            aria-hidden="true"
+                                            className="contract-thumb absolute end-0 top-1/2 h-5 w-5 -translate-y-1/2 ltr:translate-x-1/2 rtl:-translate-x-1/2"
+                                        >
+                                            {isRunning && (
+                                                <span
+                                                    className={`absolute inset-0 animate-ping rounded-full motion-reduce:hidden ${tone.ping}`}
+                                                />
+                                            )}
+                                            <span
+                                                className={`absolute inset-0 rounded-full border-[3px] bg-white shadow-md dark:bg-night-900 ${tone.thumb}`}
+                                            />
+                                        </span>
+                                    </div>
+                                </div>
                             </div>
                         )}
 
-                        <div className="mt-3 flex items-start justify-between gap-4">
+                        <div className="mt-4 flex items-start justify-between gap-4">
                             <div>
                                 <p className="text-xs text-night-700/55 dark:text-cream-50/55">
                                     شروع قرارداد
@@ -305,7 +467,7 @@ export default function ProfileCard({ profile }) {
                                     {formatDate(profile?.contract_start_date)}
                                 </p>
                             </div>
-                            <div>
+                            <div className="text-end">
                                 <p className="text-xs text-night-700/55 dark:text-cream-50/55">
                                     پایان قرارداد
                                 </p>
