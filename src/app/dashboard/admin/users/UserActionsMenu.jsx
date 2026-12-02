@@ -215,7 +215,7 @@ export default function UserActionsMenu({ user, isCurrentUser }) {
                         }}
                         className={`${
                             estedad.className
-                        } z-[110] rounded-2xl border border-night-700/10 bg-white/95 p-1.5 shadow-2xl shadow-night-950/20 backdrop-blur-xl transition duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none dark:border-cream-50/10 dark:bg-night-800/95 ${
+                        } z-[110] rounded-xl border border-amber-800/30 dark:border-night-700 bg-amber-800/5 dark:bg-night-800 p-1.5 shadow-2xl shadow-night-950/20 backdrop-blur-xl transition duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${
                             visible
                                 ? "scale-100 opacity-100"
                                 : "scale-90 opacity-0"
