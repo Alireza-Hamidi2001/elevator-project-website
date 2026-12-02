@@ -11,6 +11,18 @@ const nextConfig = {
             },
         ],
     },
+    async headers() {
+        return [
+            {
+                source: "/resume-abadis.pdf",
+                headers: [
+                    {
+                        key: "Content-Disposition",
+                        value: 'attachment; filename="resume-abadis.pdf"',
+                    },
+                ],
+            },
+        ];
+    },
 };
-
 export default nextConfig;
