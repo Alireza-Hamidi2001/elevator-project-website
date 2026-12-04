@@ -8,6 +8,7 @@ import {
 } from "react-icons/fa";
 import { estedad } from "../_fonts/fonts";
 import PersianNumber from "./PersianNumber";
+import AdminDashboard from "./AdminDashboard";
 import Link from "next/link";
 import { MdHome } from "react-icons/md";
 
@@ -166,7 +167,8 @@ const PROGRESS_CSS = `
 }
 `;
 
-export default function ProfileCard({ profile }) {
+// adminStats فقط برای ادمین از page.js پاس داده می‌شود (برای کاربر عادی null است)
+export default function ProfileCard({ profile, adminStats = null }) {
     const fullName =
         `${profile?.first_name ?? ""} ${profile?.last_name ?? ""}`.trim() ||
         "نام و نام خانوادگی";
@@ -288,58 +290,71 @@ export default function ProfileCard({ profile }) {
 
                 <div className="my-6 h-px w-full bg-linear-to-l from-transparent via-night-700/10 to-transparent dark:via-cream-50/10" />
 
-                {/* اطلاعات */}
-                <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    {infoItems.map((item) => {
-                        const Icon = item.icon;
-                        const hasValue = Boolean(item.value);
+                {isAdmin ? (
+                    /* داشبورد آماری (فقط برای مدیر) */
+                    adminStats ? (
+                        <AdminDashboard stats={adminStats} />
+                    ) : (
+                        <p className="rounded-xl border border-amber-800/30 bg-amber-800/5 p-4 text-center text-sm text-night-700/60 dark:border-night-700 dark:bg-night-900 dark:text-cream-50/60">
+                            بارگذاری آمار ممکن نشد.
+                        </p>
+                    )
+                ) : (
+                    /* اطلاعات (کاربر عادی) */
+                    <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        {infoItems.map((item) => {
+                            const Icon = item.icon;
+                            const hasValue = Boolean(item.value);
 
-                        return (
-                            <div
-                                key={item.label}
-                                className={`group flex items-start gap-3 p-3.5 rounded-xl border border-amber-800/30 dark:border-night-700 bg-amber-800/5 dark:bg-night-900 ${
-                                    item.fullWidth ? "sm:col-span-2" : ""
-                                }`}
-                            >
-                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-amber-600 shadow-sm dark:bg-night-800 dark:text-amber-400">
-                                    <Icon
-                                        className="group-hover:rotate-20 group-hover:scale-125 transition-all duration-200 h-4 w-4"
-                                        aria-hidden="true"
-                                    />
+                            return (
+                                <div
+                                    key={item.label}
+                                    className={`group flex items-start gap-3 p-3.5 rounded-xl border border-amber-800/30 dark:border-night-700 bg-amber-800/5 dark:bg-night-900 ${
+                                        item.fullWidth ? "sm:col-span-2" : ""
+                                    }`}
+                                >
+                                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-amber-600 shadow-sm dark:bg-night-800 dark:text-amber-400">
+                                        <Icon
+                                            className="group-hover:rotate-20 group-hover:scale-125 transition-all duration-200 h-4 w-4"
+                                            aria-hidden="true"
+                                        />
+                                    </div>
+                                    <div className="min-w-0 flex-1">
+                                        <dt className="text-xs text-night-700/55 dark:text-cream-50/55">
+                                            {item.label}
+                                        </dt>
+                                        <dd
+                                            dir={
+                                                item.ltr && hasValue
+                                                    ? "ltr"
+                                                    : undefined
+                                            }
+                                            className={`mt-1 break-words text-sm font-medium leading-6 ${
+                                                item.ltr && hasValue
+                                                    ? "text-right"
+                                                    : ""
+                                            } ${
+                                                hasValue
+                                                    ? "text-night-900 dark:text-cream-50"
+                                                    : "text-night-700/40 dark:text-cream-50/40"
+                                            }`}
+                                        >
+                                            {!hasValue ? (
+                                                "—"
+                                            ) : item.numeric ? (
+                                                <PersianNumber
+                                                    value={item.value}
+                                                />
+                                            ) : (
+                                                item.value
+                                            )}
+                                        </dd>
+                                    </div>
                                 </div>
-                                <div className="min-w-0 flex-1">
-                                    <dt className="text-xs text-night-700/55 dark:text-cream-50/55">
-                                        {item.label}
-                                    </dt>
-                                    <dd
-                                        dir={
-                                            item.ltr && hasValue
-                                                ? "ltr"
-                                                : undefined
-                                        }
-                                        className={`mt-1 break-words text-sm font-medium leading-6 ${
-                                            item.ltr && hasValue
-                                                ? "text-right"
-                                                : ""
-                                        } ${
-                                            hasValue
-                                                ? "text-night-900 dark:text-cream-50"
-                                                : "text-night-700/40 dark:text-cream-50/40"
-                                        }`}
-                                    >
-                                        {!hasValue ? (
-                                            "—"
-                                        ) : item.numeric ? (
-                                            <PersianNumber value={item.value} />
-                                        ) : (
-                                            item.value
-                                        )}
-                                    </dd>
-                                </div>
-                            </div>
-                        );
-                    })}
-                </dl>
+                            );
+                        })}
+                    </dl>
+                )}
 
                 {/* قرارداد (فقط برای کاربر عادی) */}
                 {isUser && (
