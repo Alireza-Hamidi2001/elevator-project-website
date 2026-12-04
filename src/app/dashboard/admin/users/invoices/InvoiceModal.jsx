@@ -408,7 +408,7 @@ function InvoiceForm({ user, onClose }) {
                         type="button"
                         onClick={handleSave}
                         disabled={saving || !isUserActive}
-                        className={`flex w-full cursor-pointer items-center justify-center gap-2 rounded-sm border border-blue-300/30 bg-blue-800/15 py-2.5 text-sm font-medium text-blue-600 transition-all duration-300 hover:-translate-y-0.5 hover:bg-blue-800/25 hover:shadow-lg hover:shadow-blue-800/10 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 disabled:cursor-not-allowed disabled:bg-blue-800/10 disabled:hover:translate-y-0 dark:border-blue-300/40 dark:text-blue-300 ${
+                        className={`flex w-full cursor-pointer items-center justify-center gap-2 rounded-sm border border-blue-300/30 bg-blue-800/15 py-2.5 text-sm font-medium text-blue-600 transition-all duration-300 hover:-translate-y-0.5 hover:bg-blue-800/25 hover:shadow-lg hover:shadow-blue-800/10 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0 dark:border-blue-300/40 dark:text-blue-300 ${
                             !isUserActive
                                 ? "cursor-not-allowed bg-blue-800/15 opacity-60"
                                 : " bg-blue-800/20 hover:bg-blue-800/25 focus-visible:ring-blue-300/20"

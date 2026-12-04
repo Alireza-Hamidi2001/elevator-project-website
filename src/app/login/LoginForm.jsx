@@ -85,7 +85,7 @@ export default function LoginForm() {
                 <button
                     type="submit"
                     disabled={pending}
-                    className="mt-2 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 disabled:opacity-60 text-white rounded-lg py-3 font-medium shadow-md shadow-blue-500/20 transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5"
+                    className="mt-2 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 disabled:opacity-60 disabled:hover:cursor-not-allowed text-white rounded-lg py-3 font-medium shadow-md shadow-blue-500/20 transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5"
                 >
                     {pending ? (
                         <p className="flex items-center justify-center gap-2">

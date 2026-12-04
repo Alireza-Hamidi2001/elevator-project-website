@@ -69,7 +69,7 @@ function getContractState(startValue, endValue) {
         tone: isWarning
             ? "text-yellow-600 dark:text-yellow-400 font-bold"
             : "text-emerald-600 dark:text-emerald-400",
-        label: isWarning ? "رو به پایان" : "فعال",
+        label: isWarning ? "رو به پایان" : "عادی",
         note: `${daysLeft.toLocaleString("fa-IR")} روز مانده`,
     };
 }
@@ -241,7 +241,7 @@ export default async function UserList({ searchParams }) {
                                     {/* نقش */}
                                     <td className="whitespace-nowrap px-5 py-3.5">
                                         <span
-                                            className={`rounded-full px-2.5 py-1 text-xs ${
+                                            className={`w-fit mx-auto flex justify-center rounded-full px-2.5 py-1 text-xs ${
                                                 user.role === "admin"
                                                     ? "border border-amber-800/50 bg-amber-800/10 text-amber-800 dark:bg-amber-800/20 dark:text-amber-200"
                                                     : "border border-night-700/50 bg-night-700/5 text-night-700 dark:bg-cream-50/10 dark:text-cream-50"
@@ -254,9 +254,9 @@ export default async function UserList({ searchParams }) {
                                     </td>
 
                                     {/* وضعیت حساب */}
-                                    <td className="whitespace-nowrap px-5 py-3.5">
-                                        <span
-                                            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${
+                                    <td className="self-center justify-center px-5 py-3.5">
+                                        <div
+                                            className={`w-fit mx-auto flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${
                                                 user.is_active
                                                     ? "border border-emerald-700/50 bg-emerald-50 text-emerald-700 dark:bg-emerald-800/20 dark:text-emerald-300"
                                                     : "border border-red-700/50 bg-red-50 text-red-700 dark:bg-red-500/15 dark:text-red-300"
@@ -272,7 +272,7 @@ export default async function UserList({ searchParams }) {
                                             {user.is_active
                                                 ? "فعال"
                                                 : "غیرفعال"}
-                                        </span>
+                                        </div>
                                     </td>
 
                                     {/* عملیات */}

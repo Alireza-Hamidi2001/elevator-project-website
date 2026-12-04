@@ -1,0 +1,1 @@
+export const CONTRACT_WARNING_DAYS = 15;

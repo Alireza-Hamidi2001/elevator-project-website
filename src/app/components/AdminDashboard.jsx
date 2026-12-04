@@ -1,10 +1,23 @@
 "use client";
 
+import { CONTRACT_WARNING_DAYS } from "@/lib/contract";
+import { useSearchParams } from "next/navigation";
 import { useSyncExternalStore } from "react";
+import {
+    FaCheckCircle,
+    FaFileContract,
+    FaHourglassHalf,
+    FaRegUser,
+    FaTicketAlt,
+    FaUsers
+} from "react-icons/fa";
 import {
     Area,
     AreaChart,
+    Bar,
+    BarChart,
     CartesianGrid,
+    Cell,
     Pie,
     PieChart,
     ResponsiveContainer,
@@ -12,63 +25,103 @@ import {
     XAxis,
     YAxis,
 } from "recharts";
-import {
-    FaUsers,
-    FaHourglassHalf,
-    FaFileContract,
-    FaTicketAlt,
-} from "react-icons/fa";
+import { almarai } from "../_fonts/fonts";
+import FinanceFilter from "./FinanceFilter";
 
 // ────────────────────────────────────────────────────────
 // ثابت‌ها و توابع کمکی
 // ────────────────────────────────────────────────────────
-const CURRENCY = "تومان"; // اگر واحد پول پروژه ریال است، اینجا عوض کنید
-const WINDOW_DAYS = 90; // نوار هر کاربر: ۹۰ روز مانده = نوار کامل
+const CURRENCY = "ریال";
 
 const nf = new Intl.NumberFormat("fa-IR");
+const nfYear = new Intl.NumberFormat("fa-IR", { useGrouping: false });
 const nfCompact = new Intl.NumberFormat("fa-IR", {
     notation: "compact",
     maximumFractionDigits: 1,
 });
 
+const formatMoney = (v) => `${nf.format(v)} ${CURRENCY}`;
+
 // رنگ‌ها (hex برای SVG) + کلاس‌های کامل Tailwind (برای نوارها)
 const STATUS = {
     ok: {
-        label: "معتبر",
+        label: "عادی",
         color: "#10b981",
-        text: "text-emerald-700 dark:text-emerald-300",
         fill: "bg-linear-to-l from-emerald-300 to-emerald-500",
     },
     warning: {
         label: "رو به پایان",
         color: "#f59e0b",
-        text: "text-amber-700 dark:text-amber-300",
         fill: "bg-linear-to-l from-amber-300 to-amber-500",
     },
     expired: {
         label: "منقضی‌شده",
         color: "#ef4444",
-        text: "text-red-600 dark:text-red-300",
         fill: "bg-linear-to-l from-red-400 to-red-600",
     },
     none: {
         label: "بدون تاریخ پایان",
         color: "#94a3b8",
-        text: "text-night-700/60 dark:text-cream-50/60",
         fill: "bg-night-700/30 dark:bg-cream-50/30",
     },
 };
 
 const SERIES = {
-    invoiced: { label: "فاکتور صادرشده", color: "#3b82f6", dot: "bg-blue-500" },
-    paid: { label: "دریافتی", color: "#10b981", dot: "bg-emerald-500" },
+    totalAmount: {
+        label: "مبلغ فاکتورها",
+        color: "#3b82f6",
+        dot: "bg-blue-500",
+    },
+    paidAmount: {
+        label: "پرداخت‌شده",
+        color: "#10b981",
+        dot: "bg-emerald-500",
+    },
 };
+const REMAINING = { label: "مانده", color: "#f59e0b" };
 
-function daysLabel({ days, status }) {
-    if (status === "expired")
-        return `${nf.format(Math.abs(days))} روز از انقضا گذشته`;
-    if (days === 0) return "امروز پایان می‌یابد";
-    return `${nf.format(days)} روز مانده`;
+const EMPTY_SUMMARY = { invoiceCount: 0, totalAmount: 0, paidAmount: 0 };
+
+// جمع آمار یک ماه یا کل سال
+function summarize(months, selected) {
+    if (selected === "annual") {
+        return months.reduce(
+            (acc, m) => ({
+                invoiceCount: acc.invoiceCount + m.invoiceCount,
+                totalAmount: acc.totalAmount + m.totalAmount,
+                paidAmount: acc.paidAmount + m.paidAmount,
+            }),
+            EMPTY_SUMMARY,
+        );
+    }
+    return months.find((m) => String(m.index) === selected) ?? EMPTY_SUMMARY;
+}
+
+// وضعیت نهایی: تسویه / مانده / اضافه‌پرداخت
+function settlement({ invoiceCount, totalAmount, paidAmount }) {
+    if (invoiceCount === 0) {
+        return {
+            label: "فاکتوری صادر نشده",
+            className: "text-night-700/55 dark:text-cream-50/55",
+        };
+    }
+    const diff = Math.round(totalAmount - paidAmount);
+    if (diff === 0) {
+        return {
+            label: "تسویه",
+            className: "text-emerald-700 dark:text-emerald-300",
+        };
+    }
+    if (diff > 0) {
+        return {
+            label: `مانده: ${formatMoney(diff)}`,
+            className: "text-amber-700 dark:text-amber-300",
+        };
+    }
+    return {
+        label: `اضافه‌پرداخت: ${formatMoney(-diff)}`,
+        className: "text-blue-700 dark:text-blue-300",
+    };
 }
 
 // احترام به prefers-reduced-motion برای انیمیشن‌های Recharts
@@ -127,17 +180,25 @@ const DASH_CSS = `
 const CARD =
     "rounded-xl border border-amber-800/30 bg-amber-800/5 dark:border-night-700 dark:bg-night-900";
 const MUTED = "text-night-700/55 dark:text-cream-50/55";
+const AXIS_TICK = { fill: "currentColor", fontSize: 11 };
 
-function ChartCard({ title, subtitle, className = "", children }) {
+function ChartCard({ title, subtitle, action, className = "", children }) {
     return (
-        <section className={`${CARD} p-4 sm:p-5 ${className}`}>
-            <header className="mb-4">
-                <h3 className="text-sm font-semibold text-night-900 dark:text-cream-50">
-                    {title}
-                </h3>
-                {subtitle && (
-                    <p className={`mt-0.5 text-xs ${MUTED}`}>{subtitle}</p>
-                )}
+        <section className={`${CARD} p-4 sm:p-5 ${className} `}>
+            <header className="mb-4 flex flex-wrap items-start justify-between gap-3">
+                <div>
+                    <h3
+                        className={`${almarai.className} text-lg text-night-900 dark:text-cream-50`}
+                    >
+                        &bull; {title}
+                    </h3>
+                    {subtitle && (
+                        <p className={`mt-0.5 text-xs ${MUTED}`}>
+                            {subtitle}
+                        </p>
+                    )}
+                </div>
+                {action}
             </header>
             {children}
         </section>
@@ -170,7 +231,25 @@ function KpiCard({ icon: Icon, label, value, iconClass }) {
     );
 }
 
-function ChartTooltip({ active, payload, label, unit }) {
+function SummaryStat({ label, value, unit, valueClass = "" }) {
+    return (
+        <div className="rounded-lg border border-amber-800/20 bg-white/60 p-3 dark:border-night-700 dark:bg-night-800/60">
+            <p className={`text-xs ${MUTED}`}>{label}</p>
+            <p
+                className={`mt-1.5 break-words text-sm font-bold leading-6 text-night-900 dark:text-cream-50 ${valueClass}`}
+            >
+                {value}
+                {unit && (
+                    <span className="ms-1 text-xs font-medium opacity-70">
+                        {unit}
+                    </span>
+                )}
+            </p>
+        </div>
+    );
+}
+
+function ChartTooltip({ active, payload, label, unit, showNames = true }) {
     if (!active || !payload?.length) return null;
 
     return (
@@ -192,7 +271,7 @@ function ChartTooltip({ active, payload, label, unit }) {
                         className="h-2 w-2 shrink-0 rounded-full"
                         style={{ background: p.payload?.fill ?? p.color }}
                     />
-                    <span>{p.name}</span>
+                    {showNames && <span>{p.name}</span>}
                     <span className="ms-auto ps-3 font-semibold text-night-900 dark:text-cream-50">
                         {nf.format(p.value)}
                         {unit ? ` ${unit}` : ""}
@@ -214,12 +293,308 @@ function EmptyState({ children }) {
 }
 
 // ────────────────────────────────────────────────────────
+// قراردادهای نیازمند توجه (فقط ≤ CONTRACT_WARNING_DAYS یا منقضی)
+// ────────────────────────────────────────────────────────
+function AttentionList({ items, total }) {
+    if (total === 0) {
+        return (
+            <div className="flex h-48 flex-col items-center justify-center gap-2 text-center">
+                <FaCheckCircle
+                    className="h-6 w-6 text-emerald-500"
+                    aria-hidden="true"
+                />
+                <p className={`max-w-xs text-sm leading-6 ${MUTED}`}>
+                    قرارداد هیچ کاربری در {nf.format(CONTRACT_WARNING_DAYS)} روز
+                    آینده به پایان نمی‌رسد و قرارداد منقضی‌شده‌ای هم وجود ندارد.
+                </p>
+            </div>
+        );
+    }
+
+    return (
+        <>
+            <ul className="space-y-3">
+                {items.map((u, i) =>
+                    u.status === "expired" ? (
+                        <li
+                            key={u.id}
+                            className="rounded-lg border border-red-500/30 bg-red-500/5 p-3 dark:border-red-400/25 dark:bg-red-500/10"
+                        >
+                            <div className="flex items-center justify-between gap-3 text-sm">
+                                <span className="flex items-center gap-1 truncate font-medium text-night-900 dark:text-cream-50">
+                                    <FaRegUser />
+                                    {u.name}
+                                </span>
+                                <span className="shrink-0 text-xs font-semibold text-red-600 dark:text-red-300">
+                                    قرارداد {nf.format(Math.abs(u.days))} روز
+                                    پیش منقضی شده است
+                                </span>
+                            </div>
+                            <p className="mt-1.5 text-xs text-red-600/90 dark:text-red-300/90">
+                                نسبت به تمدید اقدام کنید
+                            </p>
+                        </li>
+                    ) : (
+                        <li
+                            key={u.id}
+                            className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 dark:border-amber-400/25 dark:bg-amber-500/10"
+                        >
+                            <div className="flex items-center justify-between gap-3 text-sm">
+                                <span className="flex items-center gap-1 truncate font-medium text-night-900 dark:text-cream-50">
+                                    <FaRegUser />
+                                    {u.name}
+                                </span>
+                                <span className="shrink-0 text-xs text-amber-700 dark:text-amber-300">
+                                    {u.days === 0
+                                        ? "امروز پایان می‌یابد"
+                                        : `${nf.format(u.days)} روز مانده`}
+                                </span>
+                            </div>
+                            <div
+                                role="progressbar"
+                                aria-label={`مدت باقی‌مانده قرارداد ${u.name}`}
+                                aria-valuemin={0}
+                                aria-valuemax={CONTRACT_WARNING_DAYS}
+                                aria-valuenow={u.days}
+                                className="relative mt-2.5 h-2 rounded-full bg-night-700/10 dark:bg-cream-50/10"
+                            >
+                                <div
+                                    className={`dash-bar absolute inset-y-0 start-0 rounded-full ${STATUS.warning.fill}`}
+                                    style={{
+                                        "--dash-w": `${Math.max(
+                                            6,
+                                            Math.min(
+                                                100,
+                                                (u.days /
+                                                    CONTRACT_WARNING_DAYS) *
+                                                    100,
+                                            ),
+                                        )}%`,
+                                        "--i": i,
+                                    }}
+                                />
+                            </div>
+                        </li>
+                    ),
+                )}
+            </ul>
+
+            {total > items.length && (
+                <p className={`mt-3 text-center text-xs ${MUTED}`}>
+                    و {nf.format(total - items.length)} قرارداد دیگر نیز نیاز به
+                    توجه دارد.
+                </p>
+            )}
+        </>
+    );
+}
+
+// ────────────────────────────────────────────────────────
+// نمودارهای مالی
+// ────────────────────────────────────────────────────────
+// گزارش سالانه: نمودار ناحیه‌ای ۱۲ ماه
+function AnnualChart({ months, animate }) {
+    return (
+        <>
+            <div className="mb-3 flex flex-wrap gap-x-6 gap-y-1 text-xs text-night-700/70 dark:text-cream-50/70">
+                {Object.entries(SERIES).map(([key, s]) => (
+                    <span
+                        key={key}
+                        className="flex items-center gap-2"
+                    >
+                        <span className={`h-2.5 w-2.5 rounded-full ${s.dot}`} />
+                        {s.label}
+                    </span>
+                ))}
+            </div>
+
+            <div className="h-64 text-night-700/60 dark:text-cream-50/60">
+                <ResponsiveContainer
+                    width="100%"
+                    height="100%"
+                >
+                    <AreaChart
+                        data={months}
+                        margin={{ top: 8, right: 4, left: 4, bottom: 0 }}
+                    >
+                        <defs>
+                            {Object.entries(SERIES).map(([key, s]) => (
+                                <linearGradient
+                                    key={key}
+                                    id={`grad-${key}`}
+                                    x1="0"
+                                    y1="0"
+                                    x2="0"
+                                    y2="1"
+                                >
+                                    <stop
+                                        offset="0%"
+                                        stopColor={s.color}
+                                        stopOpacity={0.35}
+                                    />
+                                    <stop
+                                        offset="100%"
+                                        stopColor={s.color}
+                                        stopOpacity={0}
+                                    />
+                                </linearGradient>
+                            ))}
+                        </defs>
+
+                        <CartesianGrid
+                            vertical={false}
+                            stroke="currentColor"
+                            strokeOpacity={0.12}
+                        />
+                        {/* RTL: فروردین سمت راست */}
+                        <XAxis
+                            dataKey="label"
+                            reversed
+                            interval={0}
+                            tickLine={false}
+                            axisLine={false}
+                            tick={{ ...AXIS_TICK, fontSize: 10 }}
+                        />
+                        <YAxis
+                            orientation="right"
+                            width={76}
+                            tickLine={false}
+                            axisLine={false}
+                            tick={AXIS_TICK}
+                            tickFormatter={(v) => nfCompact.format(v)}
+                        />
+                        <Tooltip
+                            content={<ChartTooltip unit={CURRENCY} />}
+                            cursor={{
+                                stroke: "currentColor",
+                                strokeOpacity: 0.25,
+                            }}
+                        />
+
+                        <Area
+                            type="monotone"
+                            dataKey="totalAmount"
+                            name={SERIES.totalAmount.label}
+                            stroke={SERIES.totalAmount.color}
+                            strokeWidth={2.5}
+                            fill="url(#grad-totalAmount)"
+                            isAnimationActive={animate}
+                            animationBegin={300}
+                            animationDuration={1400}
+                            animationEasing="ease-out"
+                        />
+                        <Area
+                            type="monotone"
+                            dataKey="paidAmount"
+                            name={SERIES.paidAmount.label}
+                            stroke={SERIES.paidAmount.color}
+                            strokeWidth={2.5}
+                            fill="url(#grad-paidAmount)"
+                            isAnimationActive={animate}
+                            animationBegin={500}
+                            animationDuration={1400}
+                            animationEasing="ease-out"
+                        />
+                    </AreaChart>
+                </ResponsiveContainer>
+            </div>
+        </>
+    );
+}
+
+// گزارش یک ماه: نمودار میله‌ای (مبلغ فاکتورها / پرداخت‌شده / مانده)
+function MonthChart({ summary, animate }) {
+    const data = [
+        {
+            name: SERIES.totalAmount.label,
+            value: summary.totalAmount,
+            fill: SERIES.totalAmount.color,
+        },
+        {
+            name: SERIES.paidAmount.label,
+            value: summary.paidAmount,
+            fill: SERIES.paidAmount.color,
+        },
+        {
+            name: REMAINING.label,
+            value: Math.max(
+                0,
+                Math.round(summary.totalAmount - summary.paidAmount),
+            ),
+            fill: REMAINING.color,
+        },
+    ];
+
+    return (
+        <div className="h-64 text-night-700/60 dark:text-cream-50/60">
+            <ResponsiveContainer
+                width="100%"
+                height="100%"
+            >
+                <BarChart
+                    data={data}
+                    margin={{ top: 8, right: 4, left: 4, bottom: 0 }}
+                >
+                    <CartesianGrid
+                        vertical={false}
+                        stroke="currentColor"
+                        strokeOpacity={0.12}
+                    />
+                    <XAxis
+                        dataKey="name"
+                        reversed
+                        tickLine={false}
+                        axisLine={false}
+                        tick={{ ...AXIS_TICK, fontSize: 12 }}
+                    />
+                    <YAxis
+                        orientation="right"
+                        width={76}
+                        tickLine={false}
+                        axisLine={false}
+                        tick={AXIS_TICK}
+                        tickFormatter={(v) => nfCompact.format(v)}
+                    />
+                    <Tooltip
+                        content={
+                            <ChartTooltip
+                                unit={CURRENCY}
+                                showNames={false}
+                            />
+                        }
+                        cursor={{ fill: "currentColor", fillOpacity: 0.06 }}
+                    />
+                    <Bar
+                        dataKey="value"
+                        radius={[8, 8, 0, 0]}
+                        maxBarSize={72}
+                        isAnimationActive={animate}
+                        animationBegin={200}
+                        animationDuration={1100}
+                        animationEasing="ease-out"
+                    >
+                        {data.map((d) => (
+                            <Cell
+                                key={d.name}
+                                fill={d.fill}
+                            />
+                        ))}
+                    </Bar>
+                </BarChart>
+            </ResponsiveContainer>
+        </div>
+    );
+}
+
+// ────────────────────────────────────────────────────────
 // کامپوننت اصلی
 // ────────────────────────────────────────────────────────
 export default function AdminDashboard({ stats }) {
     const animate = !usePrefersReducedMotion();
-    const { kpis, contractStatus, attention, monthly } = stats;
+    const searchParams = useSearchParams();
+    const { kpis, contractStatus, attention, attentionTotal, finance } = stats;
 
+    // ── دونات ──
     const pieData = contractStatus.map(({ key, value }) => ({
         key,
         name: STATUS[key].label,
@@ -228,11 +603,29 @@ export default function AdminDashboard({ stats }) {
     }));
     const pieTotal = pieData.reduce((sum, d) => sum + d.value, 0);
 
-    const totalInvoiced = monthly.reduce((s, m) => s + m.invoiced, 0);
-    const totalPaid = monthly.reduce((s, m) => s + m.paid, 0);
-    const hasMonthly = totalInvoiced > 0 || totalPaid > 0;
+    // ── فیلتر مالی (از URL؛ مقدار نامعتبر → پیش‌فرض سرور) ──
+    const yearParam = Number(searchParams.get("year"));
+    const selectedYear = finance.years.includes(yearParam)
+        ? yearParam
+        : finance.year;
 
-    const axisTick = { fill: "currentColor", fontSize: 12 };
+    const monthParam = searchParams.get("month");
+    const selectedMonth =
+        monthParam === "annual" ||
+        finance.months.some((m) => String(m.index) === monthParam)
+            ? monthParam
+            : finance.defaultMonth;
+
+    const isAnnual = selectedMonth === "annual";
+    const monthInfo = finance.months.find(
+        (m) => String(m.index) === selectedMonth,
+    );
+    const summary = summarize(finance.months, selectedMonth);
+    const final = settlement(summary);
+
+    const financeTitle = isAnnual
+        ? `گزارش مالی سالانه ${nfYear.format(finance.year)}`
+        : `گزارش مالی ${monthInfo?.label ?? ""} ${nfYear.format(finance.year)}`;
 
     return (
         <div className="space-y-4">
@@ -270,7 +663,9 @@ export default function AdminDashboard({ stats }) {
                 {/* دونات: وضعیت قراردادها */}
                 <ChartCard
                     title="وضعیت قراردادها"
-                    subtitle="کاربران فعال · «رو به پایان» یعنی ۳۰ روز یا کمتر"
+                    subtitle={`کاربران فعال · «رو به پایان» یعنی ${nf.format(
+                        CONTRACT_WARNING_DAYS,
+                    )} روز یا کمتر`}
                     className="lg:col-span-2"
                 >
                     {pieTotal === 0 ? (
@@ -344,202 +739,73 @@ export default function AdminDashboard({ stats }) {
                     )}
                 </ChartCard>
 
-                {/* ناحیه‌ای: فاکتور و دریافتی ۶ ماه اخیر */}
+                {/* قراردادهای نیازمند توجه */}
                 <ChartCard
-                    title="فاکتور و دریافتی ۶ ماه اخیر"
-                    subtitle="به تفکیک ماه شمسی"
+                    title="قراردادهای نیازمند توجه"
+                    subtitle={`کاربرانی که ${nf.format(
+                        CONTRACT_WARNING_DAYS,
+                    )} روز یا کمتر به پایان قراردادشان مانده یا قرارداد منقضی‌شده دارند`}
                     className="lg:col-span-3"
                 >
-                    {!hasMonthly ? (
-                        <EmptyState>
-                            در ۶ ماه اخیر فاکتور یا پرداختی ثبت نشده است.
-                        </EmptyState>
-                    ) : (
-                        <>
-                            <div className="mb-3 flex flex-wrap gap-x-6 gap-y-1 text-xs text-night-700/70 dark:text-cream-50/70">
-                                {[
-                                    ["invoiced", totalInvoiced],
-                                    ["paid", totalPaid],
-                                ].map(([key, total]) => (
-                                    <span
-                                        key={key}
-                                        className="flex items-center gap-2"
-                                    >
-                                        <span
-                                            className={`h-2.5 w-2.5 rounded-full ${SERIES[key].dot}`}
-                                        />
-                                        {SERIES[key].label}
-                                        <b className="font-semibold text-night-900 dark:text-cream-50">
-                                            {nf.format(total)} {CURRENCY}
-                                        </b>
-                                    </span>
-                                ))}
-                            </div>
-
-                            <div className="h-60 text-night-700/60 dark:text-cream-50/60">
-                                <ResponsiveContainer
-                                    width="100%"
-                                    height="100%"
-                                >
-                                    <AreaChart
-                                        data={monthly}
-                                        margin={{
-                                            top: 8,
-                                            right: 4,
-                                            left: 4,
-                                            bottom: 0,
-                                        }}
-                                    >
-                                        <defs>
-                                            {Object.entries(SERIES).map(
-                                                ([key, s]) => (
-                                                    <linearGradient
-                                                        key={key}
-                                                        id={`grad-${key}`}
-                                                        x1="0"
-                                                        y1="0"
-                                                        x2="0"
-                                                        y2="1"
-                                                    >
-                                                        <stop
-                                                            offset="0%"
-                                                            stopColor={s.color}
-                                                            stopOpacity={0.35}
-                                                        />
-                                                        <stop
-                                                            offset="100%"
-                                                            stopColor={s.color}
-                                                            stopOpacity={0}
-                                                        />
-                                                    </linearGradient>
-                                                ),
-                                            )}
-                                        </defs>
-
-                                        <CartesianGrid
-                                            vertical={false}
-                                            stroke="currentColor"
-                                            strokeOpacity={0.12}
-                                        />
-                                        {/* RTL: قدیمی‌ترین ماه سمت راست */}
-                                        <XAxis
-                                            dataKey="month"
-                                            reversed
-                                            tickLine={false}
-                                            axisLine={false}
-                                            tick={axisTick}
-                                        />
-                                        <YAxis
-                                            orientation="right"
-                                            width={64}
-                                            tickLine={false}
-                                            axisLine={false}
-                                            tick={axisTick}
-                                            tickFormatter={(v) =>
-                                                nfCompact.format(v)
-                                            }
-                                        />
-                                        <Tooltip
-                                            content={
-                                                <ChartTooltip unit={CURRENCY} />
-                                            }
-                                            cursor={{
-                                                stroke: "currentColor",
-                                                strokeOpacity: 0.25,
-                                            }}
-                                        />
-
-                                        <Area
-                                            type="monotone"
-                                            dataKey="invoiced"
-                                            name={SERIES.invoiced.label}
-                                            stroke={SERIES.invoiced.color}
-                                            strokeWidth={2.5}
-                                            fill="url(#grad-invoiced)"
-                                            isAnimationActive={animate}
-                                            animationBegin={400}
-                                            animationDuration={1400}
-                                            animationEasing="ease-out"
-                                        />
-                                        <Area
-                                            type="monotone"
-                                            dataKey="paid"
-                                            name={SERIES.paid.label}
-                                            stroke={SERIES.paid.color}
-                                            strokeWidth={2.5}
-                                            fill="url(#grad-paid)"
-                                            isAnimationActive={animate}
-                                            animationBegin={600}
-                                            animationDuration={1400}
-                                            animationEasing="ease-out"
-                                        />
-                                    </AreaChart>
-                                </ResponsiveContainer>
-                            </div>
-                        </>
-                    )}
+                    <AttentionList
+                        items={attention}
+                        total={attentionTotal}
+                    />
                 </ChartCard>
             </div>
 
-            {/* نزدیک‌ترین پایان قرارداد */}
+            {/* گزارش مالی */}
             <ChartCard
-                title="قراردادهای نیازمند توجه"
-                subtitle="کاربرانی که قراردادشان زودتر تمام می‌شود یا شده است · هرچه نوار کوتاه‌تر، فوری‌تر"
+                title={financeTitle}
+                subtitle="مبالغ به ریال · پرداخت‌ها به ماه صدور فاکتور نسبت داده می‌شوند"
+                action={
+                    <FinanceFilter
+                        year={selectedYear}
+                        years={finance.years}
+                        month={selectedMonth}
+                        months={finance.months}
+                    />
+                }
             >
-                {attention.length === 0 ? (
-                    <EmptyState>
-                        قرارداد ثبت‌شده‌ای برای نمایش وجود ندارد.
-                    </EmptyState>
-                ) : (
-                    <ul className="grid grid-cols-1 gap-x-8 gap-y-5 md:grid-cols-2">
-                        {attention.map((u, i) => {
-                            const s = STATUS[u.status];
-                            const width =
-                                u.status === "expired"
-                                    ? 0
-                                    : Math.max(
-                                          4,
-                                          Math.min(
-                                              100,
-                                              (u.days / WINDOW_DAYS) * 100,
-                                          ),
-                                      );
+                <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+                    <SummaryStat
+                        label="تعداد فاکتورهای صادرشده"
+                        value={nf.format(summary.invoiceCount)}
+                        unit="فاکتور"
+                    />
+                    <SummaryStat
+                        label="مبلغ کل فاکتورها"
+                        value={nf.format(summary.totalAmount)}
+                        unit={CURRENCY}
+                    />
+                    <SummaryStat
+                        label="مجموع پرداخت‌شده"
+                        value={nf.format(summary.paidAmount)}
+                        unit={CURRENCY}
+                    />
+                    <SummaryStat
+                        label="وضعیت نهایی"
+                        value={final.label}
+                        valueClass={final.className}
+                    />
+                </div>
 
-                            return (
-                                <li key={u.id}>
-                                    <div className="flex items-center justify-between gap-3 text-sm">
-                                        <span className="truncate font-medium text-night-900 dark:text-cream-50">
-                                            {u.name}
-                                        </span>
-                                        <span
-                                            className={`shrink-0 text-xs font-medium ${s.text}`}
-                                        >
-                                            {daysLabel(u)}
-                                        </span>
-                                    </div>
-                                    <div
-                                        role="progressbar"
-                                        aria-label={`مدت باقی‌مانده قرارداد ${u.name}`}
-                                        aria-valuemin={0}
-                                        aria-valuemax={WINDOW_DAYS}
-                                        aria-valuenow={Math.max(
-                                            0,
-                                            Math.min(WINDOW_DAYS, u.days),
-                                        )}
-                                        className="relative mt-2 h-2 rounded-full bg-night-700/10 dark:bg-cream-50/10"
-                                    >
-                                        <div
-                                            className={`dash-bar absolute inset-y-0 start-0 rounded-full ${s.fill}`}
-                                            style={{
-                                                "--dash-w": `${width}%`,
-                                                "--i": i,
-                                            }}
-                                        />
-                                    </div>
-                                </li>
-                            );
-                        })}
-                    </ul>
+                {summary.invoiceCount === 0 ? (
+                    <EmptyState>
+                        {isAnnual
+                            ? "در این سال فاکتوری صادر نشده است."
+                            : "در این ماه فاکتوری صادر نشده است."}
+                    </EmptyState>
+                ) : isAnnual ? (
+                    <AnnualChart
+                        months={finance.months}
+                        animate={animate}
+                    />
+                ) : (
+                    <MonthChart
+                        summary={summary}
+                        animate={animate}
+                    />
                 )}
             </ChartCard>
         </div>

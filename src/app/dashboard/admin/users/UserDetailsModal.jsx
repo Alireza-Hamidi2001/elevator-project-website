@@ -153,7 +153,7 @@ function ModalWrapper({ children, onClose }) {
                     type="button"
                     onClick={onClose}
                     aria-label="بستن"
-                    className="absolute left-4 top-4 z-20 rounded-full bg-white/60 p-2 text-night-700/70 backdrop-blur-sm transition hover:bg-white hover:text-night-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:bg-night-900/50 dark:text-cream-50/70 dark:hover:bg-night-900 dark:hover:text-cream-50"
+                    className={`absolute left-4 top-4 z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full ${BOX} text-night-700/70 transition-all duration-300 hover:rotate-90 hover:border-red-500/50 hover:text-red-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:rotate-0 dark:text-cream-50/70 dark:hover:text-red-400`}
                 >
                     <FaTimes className="h-4 w-4" />
                 </button>
