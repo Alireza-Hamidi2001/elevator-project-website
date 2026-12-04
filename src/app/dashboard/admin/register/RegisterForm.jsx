@@ -18,10 +18,12 @@ function SubmitButton() {
         <button
             type="submit"
             disabled={pending}
-            className="bg-blue-600 hover:bg-blue-700 disabled:opacity-30 disabled:cursor-not-allowed text-white rounded-xl py-2.5 mt-2 transition-all duration-300 hover:shadow-lg flex items-center justify-center gap-2 text-[1.2rem] sm:text-[1.4rem] hover:cursor-pointer"
+            className={`px-4 py-1.5 rounded-sm text-xs sm:text-sm font-medium text-blue-500 border border-blue-600/30 bg-blue-600/15 shadow-sm hover:-translate-y-0.5 ${
+                pending && "grayscale-100 hover:translate-y-0"
+            } transition-all duration-200`}
         >
             {pending ? (
-                <p className="hover:cursor-pointer flex items-center gap-2 text-[1rem]">
+                <p className="hover:cursor-not-allowed flex items-center justify-center gap-2 text-[1rem]">
                     <SpinnerMini />
                     در حال ثبت
                 </p>

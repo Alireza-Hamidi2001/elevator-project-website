@@ -9,7 +9,7 @@ import { CONTRACT_WARNING_DAYS } from "@/lib/contract";
 // ثابت‌ها
 // ────────────────────────────────────────────────────────
 const DAY_MS = 1000 * 60 * 60 * 24;
-const ATTENTION_LIMIT = 6; // حداکثر تعداد ردیف در «قراردادهای نیازمند توجه»
+const ATTENTION_LIMIT = 4; // حداکثر تعداد ردیف در «قراردادهای نیازمند توجه»
 const MIN_YEAR = 1380; // کمترین سال قابل انتخاب در فیلتر
 
 const PERSIAN_MONTHS = [

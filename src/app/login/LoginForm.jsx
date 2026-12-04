@@ -85,15 +85,19 @@ export default function LoginForm() {
                 <button
                     type="submit"
                     disabled={pending}
-                    className="mt-2 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 disabled:opacity-60 disabled:hover:cursor-not-allowed text-white rounded-lg py-3 font-medium shadow-md shadow-blue-500/20 transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5"
+                    className={`px-4 py-1.5 rounded-sm text-xs sm:text-sm font-medium text-blue-500 border border-blue-600/30 bg-blue-600/15 shadow-sm hover:-translate-y-0.5 ${
+                        pending && "grayscale-100 hover:translate-y-0"
+                    } transition-all duration-200`}
                 >
                     {pending ? (
-                        <p className="flex items-center justify-center gap-2">
+                        <p className="hover:cursor-not-allowed flex items-center justify-center gap-2 text-[1rem]">
                             <SpinnerMini />
-                            درحال ورود
+                            در حال ورود
                         </p>
                     ) : (
-                        <p>ورود به حساب</p>
+                        <p className="hover:cursor-pointer text-[1rem]">
+                            ورود به حساب
+                        </p>
                     )}
                 </button>
             </form>

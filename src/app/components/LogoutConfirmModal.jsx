@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { LuLogOut, LuX, LuShieldCheck } from "react-icons/lu";
 import { almarai, estedad } from "../_fonts/fonts";
+import SpinnerMini from "./SpinnerMini";
 
 const BOX =
     "border border-amber-800/30 bg-amber-800/5 dark:border-night-700 dark:bg-night-800";
@@ -62,16 +63,6 @@ export default function LogoutConfirmModal({
                 aria-describedby="logout-desc"
                 className={`${estedad.className} relative w-full max-w-lg animate-[popIn_250ms_cubic-bezier(0.16,1,0.3,1)] overflow-hidden rounded-xl border border-amber-800/30 bg-white shadow-2xl shadow-night-950/25 dark:border-night-700 dark:bg-night-900 dark:shadow-black/60`}
             >
-                {/* درخشش ملایم بالای کارت */}
-                <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-linear-to-b from-amber-800/10 via-amber-800/5 to-transparent dark:from-amber-400/10 dark:via-amber-400/5"
-                />
-                <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -top-12 left-1/2 h-32 w-48 -translate-x-1/2 rounded-full bg-amber-300/30 blur-3xl dark:bg-amber-500/10"
-                />
-
                 {/* دکمه بستن */}
                 <button
                     onClick={() => !pending && onClose()}
@@ -88,15 +79,11 @@ export default function LogoutConfirmModal({
                 <div className="relative px-6 pb-6 pt-9 sm:px-8">
                     {/* آیکون */}
                     <div className="relative mx-auto w-fit">
-                        <span
-                            aria-hidden="true"
-                            className="absolute inset-0 rounded-2xl bg-red-500/20 blur-xl motion-safe:animate-pulse"
-                        />
                         <div
                             className={`relative flex h-16 w-16 items-center justify-center rounded-2xl ${BOX}`}
                         >
                             <LuLogOut
-                                className="h-7 w-7 text-red-600 dark:text-red-400"
+                                className="h-7 w-7 text-night-700/70 dark:text-cream-50/70"
                                 aria-hidden="true"
                             />
                         </div>
@@ -147,18 +134,19 @@ export default function LogoutConfirmModal({
                         <button
                             onClick={onConfirm}
                             disabled={pending}
-                            className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-sm border border-red-300/30 bg-red-800/15 py-2.5 text-sm font-medium text-red-600 transition-all duration-300 hover:-translate-y-0.5 hover:bg-red-800/25 hover:shadow-lg hover:shadow-red-800/10 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500 disabled:cursor-not-allowed disabled:bg-red-800/10 disabled:hover:translate-y-0 dark:border-red-300/40 dark:text-red-300"
+                            className={`px-4 py-1.5 rounded-sm text-xs sm:text-sm font-medium text-red-500 border border-red-600/30 bg-red-600/15 shadow-sm hover:-translate-y-0.5 ${
+                                pending && "grayscale-100 hover:translate-y-0"
+                            } transition-all duration-200`}
                         >
                             {pending ? (
-                                <>
-                                    <span
-                                        aria-hidden="true"
-                                        className="h-4 w-4 animate-spin rounded-full border-2 border-current/30 border-t-current"
-                                    />
-                                    در حال خروج
-                                </>
+                                <p className="hover:cursor-not-allowed flex items-center justify-center gap-2 text-[1rem]">
+                                    <SpinnerMini />
+                                    درحال خروج
+                                </p>
                             ) : (
-                                "بله، خارج شو"
+                                <p className="hover:cursor-pointer text-[1rem]">
+                                    خروج
+                                </p>
                             )}
                         </button>
                     </div>

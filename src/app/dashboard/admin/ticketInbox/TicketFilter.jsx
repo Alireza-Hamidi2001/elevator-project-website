@@ -49,7 +49,7 @@ export default function TicketFilter() {
                         onClick={() => updateParams("status", s.value)}
                         className={`px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
                             currentStatus === s.value
-                                ? "text-blue-600 border border-blue-600 bg-blue-600/20 shadow-sm"
+                                ? "text-blue-500 border border-blue-500 bg-blue-600/20 shadow-sm"
                                 : "border border-amber-800/20  hover:cursor-pointer   dark:border-night-700 bg-cream-50 dark:bg-night-800 text-night-700  hover:border-blue-600 dark:text-cream-50 hover:bg-blue-600/20  dark:hover:bg-night-700"
                         }`}
                     >

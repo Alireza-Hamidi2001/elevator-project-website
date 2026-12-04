@@ -408,30 +408,24 @@ function InvoiceForm({ user, onClose }) {
                         type="button"
                         onClick={handleSave}
                         disabled={saving || !isUserActive}
-                        className={`flex w-full cursor-pointer items-center justify-center gap-2 rounded-sm border border-blue-300/30 bg-blue-800/15 py-2.5 text-sm font-medium text-blue-600 transition-all duration-300 hover:-translate-y-0.5 hover:bg-blue-800/25 hover:shadow-lg hover:shadow-blue-800/10 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0 dark:border-blue-300/40 dark:text-blue-300 ${
-                            !isUserActive
-                                ? "cursor-not-allowed bg-blue-800/15 opacity-60"
-                                : " bg-blue-800/20 hover:bg-blue-800/25 focus-visible:ring-blue-300/20"
-                        }`}
+                        className={`w-full px-4 py-1.5 rounded-sm text-xs sm:text-sm font-medium text-blue-500 border border-blue-600/30 bg-blue-600/15 shadow-sm hover:-translate-y-0.5 ${
+                            saving && "grayscale-100 hover:translate-y-0"
+                        } transition-all duration-200`}
                     >
                         {saving ? (
-                            <SpinnerMini />
+                            <p className="hover:cursor-not-allowed flex items-center justify-center gap-2 text-[1rem]">
+                                <SpinnerMini />
+                                درحال ثبت
+                            </p>
                         ) : (
-                            <FaSave className="h-3.5 w-3.5" />
+                            <p className="flex items-center gap-2 justify-center hover:cursor-pointer text-[1rem]">
+                                <FaSave className="h-3.5 w-3.5" />
+                                ثبت فاکتور
+                            </p>
                         )}
-                        ثبت فاکتور
                     </button>
                 </div>
             </div>
         </div>
     );
 }
-
-/*
-
-hover:cursor-pointer flex w-full items-center justify-center gap-2 rounded-lg 
-                                bg-red-800/20 hover:bg-red-800/25 disabled:bg-red-800/10
-                                border border-red-300/20 dark:border-red-300/40 text-red-600 dark:text-red-300  
-                                py-2.5 text-sm font-medium transition  
-
-*/

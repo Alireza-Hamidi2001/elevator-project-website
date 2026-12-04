@@ -44,7 +44,7 @@ export default function InvoiceCard({ invoice, onPrint, onDelete }) {
                     className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${BOX}`}
                 >
                     <FaFileInvoice
-                        className="h-4 w-4 text-amber-600 dark:text-amber-400"
+                        className="h-4 w-4 text-night-700/70 dark:text-cream-50/70"
                         aria-hidden="true"
                     />
                 </span>

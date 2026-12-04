@@ -213,20 +213,7 @@ export default function ProfileCard({ profile, adminStats = null }) {
             className={`${estedad.className} overflow-hidden rounded-3xl border border-cream-200 bg-white shadow-sm dark:border-night-700 dark:bg-night-800`}
         >
             {/* بنر */}
-            <div className="relative h-28 overflow-hidden bg-linear-to-l from-violet-200 via-pink-100 to-sky-200 sm:h-36 dark:from-violet-900/50 dark:via-fuchsia-900/30 dark:to-sky-900/50">
-                <div
-                    aria-hidden="true"
-                    className="absolute -top-10 right-8 h-32 w-52 rounded-full bg-white/70 blur-2xl dark:bg-white/10"
-                />
-                <div
-                    aria-hidden="true"
-                    className="absolute -bottom-12 left-1/3 h-28 w-60 rounded-full bg-white/60 blur-2xl dark:bg-white/10"
-                />
-                <div
-                    aria-hidden="true"
-                    className="absolute -top-6 left-6 h-24 w-40 rounded-full bg-pink-200/70 blur-2xl dark:bg-fuchsia-400/20"
-                />
-
+            <div className="relative h-26 overflow-hidden">
                 <Link
                     href="/"
                     className="absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-white/70 px-3 py-1.5 text-xs font-medium text-night-800 backdrop-blur-sm transition hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:hidden dark:bg-night-900/50 dark:text-cream-50 dark:hover:bg-night-900"
@@ -243,7 +230,7 @@ export default function ProfileCard({ profile, adminStats = null }) {
                 {/* آواتار + نام */}
                 <div className="relative -mt-12 flex flex-col items-center gap-4 sm:-mt-14 sm:flex-row sm:items-end sm:gap-5">
                     <div className="relative shrink-0">
-                        <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full bg-linear-to-br from-blue-500 to-blue-600 text-3xl font-bold text-white shadow-lg shadow-blue-500/25 ring-4 ring-white sm:h-28 sm:w-28 dark:ring-night-800">
+                        <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full text-3xl font-bold text-white shadow-lg shadow-blue-500/25 ring-4 ring-white sm:h-28 sm:w-28 dark:ring-night-800">
                             {profile?.avatar_url ? (
                                 // eslint-disable-next-line @next/next/no-img-element
                                 <img
@@ -259,14 +246,16 @@ export default function ProfileCard({ profile, adminStats = null }) {
                         </div>
                         <span
                             title={isActive ? "فعال" : "غیرفعال"}
-                            className={`absolute bottom-1 left-1 h-5 w-5 rounded-full border-[3px] border-white dark:border-night-800 ${
-                                isActive ? "bg-emerald-400" : "bg-red-400"
+                            className={`absolute bottom-1 left-1 h-6 w-6 rounded-full border-[3px] border-white dark:border-night-800 ${
+                                isActive ? "bg-green-400" : "bg-red-400"
                             }`}
                         />
                     </div>
 
                     <div className="flex min-w-0 flex-col items-center gap-2 text-center sm:items-start sm:pb-1 sm:text-right">
-                        <h2 className="text-xl font-bold text-night-900 sm:text-2xl dark:text-cream-50">
+                        <h2
+                            className={`${estedad.className} text-xl font-bold text-night-900 sm:text-3xl dark:text-cream-50`}
+                        >
                             {fullName}
                         </h2>
                         <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">

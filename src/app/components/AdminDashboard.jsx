@@ -25,12 +25,9 @@ import {
     XAxis,
     YAxis,
 } from "recharts";
-import { almarai } from "../_fonts/fonts";
+import { estedad } from "../_fonts/fonts";
 import FinanceFilter from "./FinanceFilter";
 
-// ────────────────────────────────────────────────────────
-// ثابت‌ها و توابع کمکی
-// ────────────────────────────────────────────────────────
 const CURRENCY = "ریال";
 
 const nf = new Intl.NumberFormat("fa-IR");
@@ -52,7 +49,7 @@ const STATUS = {
     warning: {
         label: "رو به پایان",
         color: "#f59e0b",
-        fill: "bg-linear-to-l from-amber-300 to-amber-500",
+        fill: "bg-amber-500",
     },
     expired: {
         label: "منقضی‌شده",
@@ -174,9 +171,6 @@ const DASH_CSS = `
 }
 `;
 
-// ────────────────────────────────────────────────────────
-// اجزای کوچک
-// ────────────────────────────────────────────────────────
 const CARD =
     "rounded-xl border border-amber-800/30 bg-amber-800/5 dark:border-night-700 dark:bg-night-900";
 const MUTED = "text-night-700/55 dark:text-cream-50/55";
@@ -188,7 +182,7 @@ function ChartCard({ title, subtitle, action, className = "", children }) {
             <header className="mb-4 flex flex-wrap items-start justify-between gap-3">
                 <div>
                     <h3
-                        className={`${almarai.className} text-lg text-night-900 dark:text-cream-50`}
+                        className={`${estedad.className} text-lg text-night-900 dark:text-cream-50`}
                     >
                         &bull; {title}
                     </h3>
@@ -209,10 +203,10 @@ function KpiCard({ icon: Icon, label, value, iconClass }) {
     return (
         <div className={`${CARD} flex items-center gap-3 p-4`}>
             <div
-                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm dark:bg-night-800 ${iconClass}`}
+                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm dark:bg-night-800 text-night-700/70 dark:text-cream-50/70 ${iconClass}`}
             >
                 <Icon
-                    className="h-4 w-4"
+                    className="h-5 w-5"
                     aria-hidden="true"
                 />
             </div>
@@ -337,12 +331,12 @@ function AttentionList({ items, total }) {
                     ) : (
                         <li
                             key={u.id}
-                            className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 dark:border-amber-400/25 dark:bg-amber-500/10"
+                            className="rounded-lg border border-amber-800/20 bg-white/60 p-3 dark:border-night-700 dark:bg-night-800/60"
                         >
                             <div className="flex items-center justify-between gap-3 text-sm">
                                 <span className="flex items-center gap-1 truncate font-medium text-night-900 dark:text-cream-50">
-                                    <FaRegUser />
-                                    {u.name}
+
+                                    &mdash; {u.name}
                                 </span>
                                 <span className="shrink-0 text-xs text-amber-700 dark:text-amber-300">
                                     {u.days === 0
@@ -356,7 +350,7 @@ function AttentionList({ items, total }) {
                                 aria-valuemin={0}
                                 aria-valuemax={CONTRACT_WARNING_DAYS}
                                 aria-valuenow={u.days}
-                                className="relative mt-2.5 h-2 rounded-full bg-night-700/10 dark:bg-cream-50/10"
+                                className="relative mt-2.5 h-1.5 rounded-full bg-night-700/10 dark:bg-cream-50/10"
                             >
                                 <div
                                     className={`dash-bar absolute inset-y-0 start-0 rounded-full ${STATUS.warning.fill}`}
@@ -637,25 +631,25 @@ export default function AdminDashboard({ stats }) {
                     icon={FaUsers}
                     label="کل کاربران"
                     value={kpis.totalUsers}
-                    iconClass="text-blue-600 dark:text-blue-300"
+                    // iconClass="text-blue-600 dark:text-blue-300"
                 />
                 <KpiCard
                     icon={FaHourglassHalf}
                     label="قرارداد رو به پایان"
                     value={kpis.expiringSoon}
-                    iconClass="text-amber-600 dark:text-amber-300"
+                    // iconClass="text-amber-600 dark:text-amber-300"
                 />
                 <KpiCard
                     icon={FaFileContract}
                     label="قرارداد منقضی‌شده"
                     value={kpis.expired}
-                    iconClass="text-red-600 dark:text-red-300"
+                    // iconClass="text-red-600 dark:text-red-300"
                 />
                 <KpiCard
                     icon={FaTicketAlt}
                     label="تیکت باز"
                     value={kpis.openTickets}
-                    iconClass="text-violet-600 dark:text-violet-300"
+                    // iconClass="text-violet-600 dark:text-violet-300"
                 />
             </div>
 

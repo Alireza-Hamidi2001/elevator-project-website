@@ -174,7 +174,7 @@ export default function UserInvoicesModalClient({
                 aria-labelledby="user-invoices-title"
                 className={`${estedad.className} relative flex max-h-[90dvh] w-full max-w-3xl animate-[popIn_250ms_cubic-bezier(0.16,1,0.3,1)] flex-col overflow-hidden rounded-xl border border-amber-800/30 bg-white shadow-2xl shadow-night-950/25 dark:border-night-700 dark:bg-night-900 dark:shadow-black/60`}
             >
-                {/* درخشش ملایم بالای کارت */}
+                {/* درخشش ملایم بالای کارت
                 <div
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-linear-to-b from-amber-800/10 via-amber-800/5 to-transparent dark:from-amber-400/10 dark:via-amber-400/5"
@@ -182,7 +182,7 @@ export default function UserInvoicesModalClient({
                 <div
                     aria-hidden="true"
                     className="pointer-events-none absolute -top-12 left-1/2 h-32 w-48 -translate-x-1/2 rounded-full bg-amber-300/30 blur-3xl dark:bg-amber-500/10"
-                />
+                /> */}
 
                 {/* دکمه بستن */}
                 <button
@@ -199,15 +199,15 @@ export default function UserInvoicesModalClient({
                 {/* هدر */}
                 <div className="relative flex items-center gap-4 px-6 pb-5 pt-6 sm:px-8">
                     <div className="relative shrink-0">
-                        <span
+                        {/* <span
                             aria-hidden="true"
                             className="absolute inset-0 rounded-2xl bg-amber-500/20 blur-xl motion-safe:animate-pulse"
-                        />
+                        /> */}
                         <div
                             className={`relative flex h-14 w-14 items-center justify-center rounded-2xl ${BOX}`}
                         >
                             <FaFileInvoice
-                                className="h-6 w-6 text-amber-600 dark:text-amber-400"
+                                className="h-6 w-6 text-night-700/70 dark:text-cream-50/70"
                                 aria-hidden="true"
                             />
                         </div>
@@ -221,12 +221,8 @@ export default function UserInvoicesModalClient({
                             فاکتورهای کاربر
                         </h2>
                         <p className="mt-1 flex items-center gap-2 text-sm leading-6 text-night-700/70 dark:text-cream-50/60">
-                            <FaUser
-                                className="shrink-0"
-                                aria-hidden="true"
-                            />
                             <span className="truncate">
-                                {fullName || "کاربر"}
+                                &bull; {fullName || "کاربر"}
                             </span>
                         </p>
                     </div>
