@@ -28,7 +28,6 @@ import {
 import { estedad } from "../_fonts/fonts";
 import FinanceFilter from "./FinanceFilter";
 import { IoIosWarning } from "react-icons/io";
-import { VscWarningCompact } from "react-icons/vsc";
 
 const CURRENCY = "ریال";
 
@@ -192,7 +191,7 @@ function ChartCard({ title, subtitle, action, className = "", children }) {
                         <p
                             className={`flex items-center gap-1 mt-0.5 text-xs text-yellow-700 dark:text-yellow-300`}
                         >
-                            <VscWarningCompact className="text-lg" />
+                            <IoIosWarning className="text-lg" />
                             {subtitle}
                         </p>
                     )}
@@ -465,7 +464,7 @@ function AnnualChart({ months, animate }) {
                             content={<ChartTooltip unit={CURRENCY} />}
                             cursor={{
                                 stroke: "currentColor",
-                                strokeOpacity: 0.25,
+                                strokeOpacity: 1,
                             }}
                         />
 
@@ -635,25 +634,21 @@ export default function AdminDashboard({ stats }) {
                     icon={FaUsers}
                     label="کل کاربران"
                     value={kpis.totalUsers}
-                    // iconClass="text-blue-600 dark:text-blue-300"
                 />
                 <KpiCard
                     icon={FaHourglassHalf}
                     label="قرارداد رو به پایان"
                     value={kpis.expiringSoon}
-                    // iconClass="text-amber-600 dark:text-amber-300"
                 />
                 <KpiCard
                     icon={FaFileContract}
                     label="قرارداد منقضی‌شده"
                     value={kpis.expired}
-                    // iconClass="text-red-600 dark:text-red-300"
                 />
                 <KpiCard
                     icon={FaTicketAlt}
                     label="تیکت باز"
                     value={kpis.openTickets}
-                    // iconClass="text-violet-600 dark:text-violet-300"
                 />
             </div>
 

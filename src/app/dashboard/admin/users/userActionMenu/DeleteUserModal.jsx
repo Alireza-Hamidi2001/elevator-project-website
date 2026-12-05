@@ -93,16 +93,6 @@ export default function DeleteUserModal({
                 aria-describedby="delete-user-desc"
                 className={`${estedad.className} relative max-h-[92dvh] w-full max-w-lg animate-[popIn_250ms_cubic-bezier(0.16,1,0.3,1)] overflow-y-auto rounded-xl border border-amber-800/30 bg-white shadow-2xl shadow-night-950/25 dark:border-night-700 dark:bg-night-900 dark:shadow-black/60`}
             >
-                {/* درخشش ملایم بالای کارت */}
-                <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-linear-to-b from-amber-800/10 via-amber-800/5 to-transparent dark:from-amber-400/10 dark:via-amber-400/5"
-                />
-                <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -top-12 left-1/2 h-32 w-48 -translate-x-1/2 rounded-full bg-amber-300/30 blur-3xl dark:bg-amber-500/10"
-                />
-
                 {/* دکمه بستن */}
                 <button
                     type="button"
@@ -120,15 +110,11 @@ export default function DeleteUserModal({
                 <div className="relative px-6 pb-6 pt-9 sm:px-8">
                     {/* آیکون */}
                     <div className="relative mx-auto w-fit">
-                        <span
-                            aria-hidden="true"
-                            className="absolute inset-0 rounded-2xl bg-red-500/20 blur-xl motion-safe:animate-pulse"
-                        />
                         <div
                             className={`relative flex h-16 w-16 items-center justify-center rounded-2xl ${BOX}`}
                         >
                             <LuTrash2
-                                className="h-7 w-7 text-red-600 dark:text-red-400"
+                                className="h-7 w-7 text-night-700/70 dark:text-cream-50/70"
                                 aria-hidden="true"
                             />
                         </div>
@@ -148,19 +134,6 @@ export default function DeleteUserModal({
                         شما در حال حذف این کاربر هستید. این کار قابل بازگشت
                         نیست.
                     </p>
-
-                    {/* هشدار */}
-                    <div
-                        className={`mt-4 flex items-start gap-2.5 rounded-xl ${BOX} px-3.5 py-3`}
-                    >
-                        <FaExclamationTriangle
-                            className="mt-0.5 h-4 w-4 shrink-0 text-red-600 dark:text-red-400"
-                            aria-hidden="true"
-                        />
-                        <p className="text-xs leading-5 text-night-700/70 dark:text-cream-50/60">
-                            با حذف این کاربر، دسترسی او به پنل از بین می‌رود.
-                        </p>
-                    </div>
 
                     {/* تأیید با تایپ نام */}
                     <div className="mt-5">
@@ -189,10 +162,10 @@ export default function DeleteUserModal({
                                 spellCheck={false}
                                 placeholder="نام کاربر را بنویسید"
                                 aria-invalid={value !== "" && !isConfirmed}
-                                className={`w-full rounded-xl border bg-white py-2.5 pl-10 pr-3 text-sm text-night-900 outline-none transition placeholder:text-night-700/40 disabled:opacity-60 dark:bg-night-900 dark:text-cream-50 dark:placeholder:text-cream-50/30 ${
+                                className={`w-full rounded-xl border bg-white py-2.5 pl-10 pr-3 text-sm  outline-none transition placeholder:text-night-700/40 disabled:opacity-60 dark:bg-night-900 dark:placeholder:text-cream-50/30 ${
                                     isConfirmed
-                                        ? "border-emerald-500/60 focus:ring-2 focus:ring-emerald-500/30"
-                                        : "border-amber-800/30 focus:border-amber-800/60 focus:ring-2 focus:ring-amber-800/15 dark:border-night-700 dark:focus:border-amber-400/40 dark:focus:ring-amber-400/15"
+                                        ? "text-emerald-500 border-emerald-500/60 focus:ring-1 focus:ring-emerald-500/30"
+                                        : "text-red-400 border-red-800/30 focus:border-red-800/60 focus:ring-1 focus:ring-red-800/15 dark:border-night-700 dark:focus:border-red-400/40 dark:focus:ring-red-400/15"
                                 }`}
                             />
                             <span

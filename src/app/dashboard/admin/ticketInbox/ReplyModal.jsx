@@ -24,7 +24,7 @@ export default function ReplyModal({ ticket, open, onClose }) {
             if (state.ok) {
                 toast.success(state.message);
                 onClose();
-                router.refresh(); // آپدیت فوری لیست تیکت‌ها
+                router.refresh();
             } else {
                 toast.error(state.message);
             }

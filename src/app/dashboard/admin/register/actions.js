@@ -56,6 +56,7 @@ export async function registerAction(prevState, formData) {
         errors.contractStartDate = "تاریخ شروع قرارداد الزامی است.";
     if (!contractEndDate)
         errors.contractEndDate = "تاریخ پایان قرارداد الزامی است.";
+    if (!address) errors.address = "آدرس الزامی است.";
 
     if (Object.keys(errors).length > 0) {
         console.log("❌ VALIDATION ERRORS >>>", errors);

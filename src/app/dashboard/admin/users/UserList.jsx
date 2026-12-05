@@ -98,7 +98,7 @@ export default async function UserList({ searchParams }) {
     if (error) {
         return (
             <div
-                className={`w-full px-4 py-1.5 rounded-sm text-xs sm:text-sm font-medium text-red-500 border border-red-600/30 bg-red-600/15 shadow-sm `}
+                className={`w-full px-4 py-1.5 rounded-sm text-xs sm:text-sm font-medium text-red-500 border border-red-600/20 bg-red-600/10 shadow-sm `}
             >
                 خطا در دریافت اطلاعات کاربران.
                 لطفا صفحه را رفرش کنید و درصورت برطرف نشدن با پشتیبان تماس بگیرید .

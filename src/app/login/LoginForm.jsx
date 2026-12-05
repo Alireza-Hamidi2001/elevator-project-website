@@ -10,6 +10,7 @@ import { loginAction } from "./actions";
 import SpinnerMini from "../components/SpinnerMini";
 import { FaArrowRight } from "react-icons/fa";
 import { almarai } from "@/app/_fonts/fonts";
+import { FiLogIn } from "react-icons/fi";
 
 export default function LoginForm() {
     const [state, formAction, pending] = useActionState(loginAction, {
@@ -76,7 +77,7 @@ export default function LoginForm() {
                         maxLength={11}
                         dir="ltr"
                         placeholder="09123456789"
-                        className="text-right border border-night-700/10 dark:border-cream-50/10 rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 transition-all duration-300 bg-cream-50/50 dark:bg-night-900/50"
+                        className="text-right border rounded-lg px-4 py-3 outline-none focus:ring-1 transition-all duration-300 bg-cream-50/50 dark:bg-night-900/50 border-night-700/10 dark:border-cream-50/10 focus:ring-night-700/50 dark:focus:ring-cream-50/30"
                     />
                 </div>
 
@@ -95,7 +96,8 @@ export default function LoginForm() {
                             در حال ورود
                         </p>
                     ) : (
-                        <p className="hover:cursor-pointer text-[1rem]">
+                        <p className="flex items-center gap-1 justify-center hover:cursor-pointer text-[1rem]">
+                            <FiLogIn />
                             ورود به حساب
                         </p>
                     )}

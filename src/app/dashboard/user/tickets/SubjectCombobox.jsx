@@ -56,7 +56,7 @@ export default function SubjectCombobox({ name, value, onChange, error }) {
                 className={`w-full bg-cream-50 dark:bg-night-700 flex items-center justify-between px-3 py-2 text-sm rounded-md border transition-all duration-300 outline-none 
                     ${
                         error
-                            ? "border-red-500 dark:border-red-400 ring-1 ring-red-500/50 focus:ring-2 focus:ring-red-500/50" // 👈 استایل قرمز واضح
+                            ? "border-red-500 dark:border-red-400 ring-1 ring-red-500/50 focus:ring-2 focus:ring-red-500/50"
                             : "border-night-700/10 dark:border-cream-50/10 ring-1 ring-black/20 focus:ring-1 focus:ring-blue-500/50 hover:border-night-700/30 dark:hover:border-cream-50/30" // حالت عادی
                     }
                     ${isOpen ? "ring-2 ring-blue-500/20" : ""}

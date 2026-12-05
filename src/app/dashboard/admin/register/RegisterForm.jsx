@@ -83,8 +83,8 @@ function RegisterFormContent({ onSuccess }) {
     const baseInput =
         "border rounded-md px-3 py-2 outline-none focus:ring-1 transition-all duration-300";
     const normalBorder =
-        "border-night-700/10 dark:border-cream-50/10 focus:ring-blue-500/50";
-    const errorBorder = "border-red-500 focus:ring-red-500/50";
+        "border-night-700/10 dark:border-cream-50/10 focus:ring-night-700/50 dark:focus:ring-cream-50/30";
+    const errorBorder = "border-red-400 focus:ring-red-500/50";
 
     return (
         <form
@@ -123,7 +123,7 @@ function RegisterFormContent({ onSuccess }) {
                         }`}
                     />
                     {errors.firstName && (
-                        <span className="text-xs text-red-500">
+                        <span className="text-xs text-red-400">
                             {errors.firstName}
                         </span>
                     )}
@@ -148,7 +148,7 @@ function RegisterFormContent({ onSuccess }) {
                         }`}
                     />
                     {errors.lastName && (
-                        <span className="text-xs text-red-500">
+                        <span className="text-xs text-red-400">
                             {errors.lastName}
                         </span>
                     )}
@@ -190,7 +190,7 @@ function RegisterFormContent({ onSuccess }) {
                     }`}
                 />
                 {errors.nationalId && (
-                    <span className="text-xs text-red-500">
+                    <span className="text-xs text-red-400">
                         {errors.nationalId}
                     </span>
                 )}
@@ -221,7 +221,7 @@ function RegisterFormContent({ onSuccess }) {
                     }`}
                 />
                 {errors.phone && (
-                    <span className="text-xs text-red-500">{errors.phone}</span>
+                    <span className="text-xs text-red-400">{errors.phone}</span>
                 )}
             </div>
 
@@ -242,7 +242,7 @@ function RegisterFormContent({ onSuccess }) {
                     error={errors.role}
                 />
                 {errors.role && (
-                    <span className="text-xs text-red-500">{errors.role}</span>
+                    <span className="text-xs text-red-400">{errors.role}</span>
                 )}
             </div>
 
@@ -268,7 +268,7 @@ function RegisterFormContent({ onSuccess }) {
                     }`}
                 />
                 {errors.jobTitle && (
-                    <span className="text-xs text-red-500">
+                    <span className="text-xs text-red-400">
                         {errors.jobTitle}
                     </span>
                 )}
@@ -297,7 +297,7 @@ function RegisterFormContent({ onSuccess }) {
                     }`}
                 />
                 {errors.email && (
-                    <span className="text-xs text-red-500">{errors.email}</span>
+                    <span className="text-xs text-red-400">{errors.email}</span>
                 )}
             </div>
 
@@ -305,12 +305,10 @@ function RegisterFormContent({ onSuccess }) {
             <div className="flex flex-col gap-2">
                 <label
                     htmlFor="address"
-                    className="text-[1rem] font-medium"
+                    className="flex gap-1 text-[1rem] font-medium"
                 >
                     &bull; آدرس{" "}
-                    <span className="text-xs text-amber-600 dark:text-amber-300">
-                        (اختیاری)
-                    </span>
+                    <IoStarSharp className="w-2 h-2 text-amber-600 dark:text-amber-500" />
                 </label>
                 <textarea
                     id="address"
@@ -318,13 +316,14 @@ function RegisterFormContent({ onSuccess }) {
                     rows={3}
                     value={form.address}
                     onChange={(e) => update("address", e.target.value)}
-                    placeholder="آدرس کامل خود را وارد کنید..."
+                    placeholder="آدرس کامل خود را وارد کنید."
+                    
                     className={`placeholder:text-[0.8rem] resize-none ${baseInput} ${
                         errors.address ? errorBorder : normalBorder
                     }`}
                 />
                 {errors.address && (
-                    <span className="text-xs text-red-500">
+                    <span className="text-xs text-red-400">
                         {errors.address}
                     </span>
                 )}
@@ -349,7 +348,7 @@ function RegisterFormContent({ onSuccess }) {
                     error={errors.contractStartDate}
                 />
                 {errors.contractStartDate && (
-                    <span className="text-xs text-red-500">
+                    <span className="text-xs text-red-400">
                         {errors.contractStartDate}
                     </span>
                 )}
@@ -374,7 +373,7 @@ function RegisterFormContent({ onSuccess }) {
                     error={errors.contractEndDate}
                 />
                 {errors.contractEndDate && (
-                    <span className="text-xs text-red-500">
+                    <span className="text-xs text-red-400">
                         {errors.contractEndDate}
                     </span>
                 )}
