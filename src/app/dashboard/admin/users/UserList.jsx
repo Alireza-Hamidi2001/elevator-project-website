@@ -1,23 +1,19 @@
 // app/dashboard/admin/users/UserList.jsx
+import { almarai, estedad } from "@/app/_fonts/fonts";
+import { CONTRACT_TONE_CLASSES, getContractState } from "@/lib/contract";
 import { createClient } from "@/lib/supabase/server";
 import { FaStar, FaUsers } from "react-icons/fa";
-import UserActionsMenu from "./userActionMenu/UserActionsMenu";
 import Pagination from "./Pagination";
-import PersianNumber from "@/app/components/PersianNumber";
-import { estedad } from "@/app/_fonts/fonts";
-import { almarai } from "@/app/_fonts/fonts";
+import UserActionsMenu from "./userActionMenu/UserActionsMenu";
 
 const LIMIT = 10;
 
 const LIST_COLUMNS =
     "id, first_name, last_name, phone, job_title, role, is_active, avatar_url, created_at, contract_start_date, contract_end_date";
 
-// هدر: وسط‌چین، بدون بولد، رنگ متن کاملاً پررنگ (بدون opacity)
 const TH =
     "px-5 py-3.5 text-sm text-right border-l border-white/40 whitespace-nowrap";
 
-// 👈 توابع کمکی برای محاسبه وضعیت قرارداد
-const DAY_MS = 24 * 60 * 60 * 1000;
 const dateFormatter = new Intl.DateTimeFormat("fa-IR", {
     calendar: "persian",
     year: "numeric",
@@ -29,49 +25,6 @@ function formatDate(value) {
     if (!value) return null;
     const date = new Date(value);
     return Number.isNaN(date.getTime()) ? null : dateFormatter.format(date);
-}
-
-function getContractState(startValue, endValue) {
-    if (!startValue || !endValue) return null;
-
-    const start = new Date(startValue).getTime();
-    const end = new Date(endValue).getTime();
-    const now = Date.now();
-
-    if (Number.isNaN(start) || Number.isNaN(end) || end <= start) return null;
-
-    if (now < start) {
-        const days = Math.ceil((start - now) / DAY_MS);
-        return {
-            tone: "text-night-700/70 dark:text-cream-50/70",
-            label: "شروع نشده",
-            note: `${days.toLocaleString("fa-IR")} روز تا شروع`,
-        };
-    }
-
-    if (now > end) {
-        const days = Math.floor((now - end) / DAY_MS);
-        return {
-            tone: "text-red-600 dark:text-red-400",
-            label: "منقضی شده",
-            note:
-                days === 0
-                    ? "امروز تمام شد"
-                    : `${days.toLocaleString("fa-IR")} روز پیش`,
-        };
-    }
-
-    const daysLeft = Math.ceil((end - now) / DAY_MS);
-    // 👈 اگر کمتر از ۱۰ روز مانده بود، رنگ زرد
-    const isWarning = daysLeft <= 10;
-
-    return {
-        tone: isWarning
-            ? "text-yellow-600 dark:text-yellow-400 font-bold"
-            : "text-emerald-600 dark:text-emerald-400",
-        label: isWarning ? "رو به پایان" : "عادی",
-        note: `${daysLeft.toLocaleString("fa-IR")} روز مانده`,
-    };
 }
 
 export default async function UserList({ searchParams }) {
@@ -100,8 +53,8 @@ export default async function UserList({ searchParams }) {
             <div
                 className={`w-full px-4 py-1.5 rounded-sm text-xs sm:text-sm font-medium text-red-500 border border-red-600/20 bg-red-600/10 shadow-sm `}
             >
-                خطا در دریافت اطلاعات کاربران.
-                لطفا صفحه را رفرش کنید و درصورت برطرف نشدن با پشتیبان تماس بگیرید .
+                خطا در دریافت اطلاعات کاربران. لطفا صفحه را رفرش کنید و درصورت
+                برطرف نشدن با پشتیبان تماس بگیرید .
             </div>
         );
     }
@@ -137,7 +90,6 @@ export default async function UserList({ searchParams }) {
                         </tr>
                     </thead>
 
-                    {/* بدون خط جداکننده؛ فقط تفاوت رنگ بین ردیف‌های فرد و زوج */}
                     <tbody>
                         {users?.map((user, index) => {
                             const isCurrentUser = user.id === currentUser?.id;
@@ -146,6 +98,7 @@ export default async function UserList({ searchParams }) {
                                 user.last_name ?? ""
                             }`.trim();
 
+                            // استفاده از تابع مشترک
                             const contract = getContractState(
                                 user.contract_start_date,
                                 user.contract_end_date,
@@ -156,12 +109,10 @@ export default async function UserList({ searchParams }) {
                                     key={user.id}
                                     className="transition-colors odd:bg-white even:bg-amber-800/10 hover:bg-amber-800/20 dark:odd:bg-night-950/10 dark:even:bg-night-950/60 dark:hover:bg-night-800"
                                 >
-                                    {/* ردیف */}
                                     <td className="whitespace-nowrap px-5 py-3.5 text-center text-xs text-night-700/70 dark:text-cream-50/70">
                                         {rowNumber.toLocaleString("fa-IR")}
                                     </td>
 
-                                    {/* کاربر */}
                                     <td className="px-5 py-3.5">
                                         <div className="flex items-center gap-3">
                                             <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-blue-50 text-sm font-bold text-blue-600 ring-1 border-sky-600 ring-blue-100 dark:bg-blue-900/30 dark:text-blue-300 dark:ring-blue-900/40">
@@ -199,7 +150,6 @@ export default async function UserList({ searchParams }) {
                                         </div>
                                     </td>
 
-                                    {/* تاریخ قرارداد */}
                                     <td className="px-5 py-3.5">
                                         <div className="flex flex-col gap-1 text-xs">
                                             <span className="text-night-700/70 dark:text-cream-50/70">
@@ -221,12 +171,15 @@ export default async function UserList({ searchParams }) {
                                         </div>
                                     </td>
 
-                                    {/* وضعیت قرارداد */}
                                     <td className="hidden whitespace-nowrap px-5 py-3.5 lg:table-cell">
                                         {contract ? (
                                             <div className="flex flex-col gap-0.5">
                                                 <span
-                                                    className={`text-sm font-medium ${contract.tone}`}
+                                                    className={`text-sm font-medium ${
+                                                        CONTRACT_TONE_CLASSES[
+                                                            contract.tone
+                                                        ]
+                                                    }`}
                                                 >
                                                     {contract.label}
                                                 </span>
@@ -241,7 +194,6 @@ export default async function UserList({ searchParams }) {
                                         )}
                                     </td>
 
-                                    {/* نقش */}
                                     <td className="whitespace-nowrap px-5 py-3.5">
                                         <span
                                             className={`w-fit mx-auto flex justify-center rounded-full px-2.5 py-1 text-xs ${
@@ -256,7 +208,6 @@ export default async function UserList({ searchParams }) {
                                         </span>
                                     </td>
 
-                                    {/* وضعیت حساب */}
                                     <td className="self-center justify-center px-5 py-3.5">
                                         <div
                                             className={`w-fit mx-auto flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${
@@ -278,7 +229,6 @@ export default async function UserList({ searchParams }) {
                                         </div>
                                     </td>
 
-                                    {/* عملیات */}
                                     <td className="px-5 py-3.5 text-center">
                                         <UserActionsMenu
                                             user={user}

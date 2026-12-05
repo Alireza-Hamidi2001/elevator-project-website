@@ -1,3 +1,4 @@
+// app/components/ProfileCard.jsx
 import {
     FaUser,
     FaPhone,
@@ -11,12 +12,11 @@ import PersianNumber from "./PersianNumber";
 import AdminDashboard from "./AdminDashboard";
 import Link from "next/link";
 import { MdHome } from "react-icons/md";
+import { getContractState } from "@/lib/contract";
 
 // ────────────────────────────────────────────────────────
 // ثابت‌ها و توابع کمکی (بیرون از کامپوننت)
 // ────────────────────────────────────────────────────────
-const DAY_MS = 1000 * 60 * 60 * 24;
-
 const dateFormatter = new Intl.DateTimeFormat("fa-IR", {
     calendar: "persian",
     year: "numeric",
@@ -30,8 +30,7 @@ function formatDate(dateString) {
     return Number.isNaN(date.getTime()) ? "—" : dateFormatter.format(date);
 }
 
-// منطق قبلی: فقط برای کاربر عادی و وقتی تاریخ پایان قرارداد وجود دارد
-// progress / totalDays / elapsedDays فقط برای نمایش نوار پیشرفت هستند
+// تبدیل خروجی getContractState به اطلاعات مورد نیاز نوار پیشرفت
 function getContractInfo(profile) {
     if (profile?.role !== "user" || !profile?.contract_end_date) {
         return {
@@ -43,17 +42,20 @@ function getContractInfo(profile) {
         };
     }
 
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const endDate = new Date(profile.contract_end_date);
-    endDate.setHours(0, 0, 0, 0);
+    const contract = getContractState(
+        profile.contract_start_date,
+        profile.contract_end_date,
+    );
+    if (!contract)
+        return {
+            remainingDays: null,
+            status: null,
+            progress: null,
+            totalDays: null,
+            elapsedDays: null,
+        };
 
-    const remainingDays = Math.ceil((endDate - today) / DAY_MS);
-
-    let status = "ok";
-    if (remainingDays < 0) status = "expired";
-    else if (remainingDays <= 30) status = "warning";
-
+    // محاسبه پیشرفت برای نوار
     let progress = null;
     let totalDays = null;
     let elapsedDays = null;
@@ -61,21 +63,38 @@ function getContractInfo(profile) {
     if (profile.contract_start_date) {
         const startDate = new Date(profile.contract_start_date);
         startDate.setHours(0, 0, 0, 0);
+        const endDate = new Date(profile.contract_end_date);
+        endDate.setHours(0, 0, 0, 0);
         const total = endDate - startDate;
         if (total > 0) {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
             progress = Math.min(
                 100,
                 Math.max(0, ((today - startDate) / total) * 100),
             );
-            totalDays = Math.round(total / DAY_MS);
+            totalDays = Math.round(total / (1000 * 60 * 60 * 24));
             elapsedDays = Math.min(
                 totalDays,
-                Math.max(0, Math.round((today - startDate) / DAY_MS)),
+                Math.max(
+                    0,
+                    Math.round((today - startDate) / (1000 * 60 * 60 * 24)),
+                ),
             );
         }
     }
 
-    return { remainingDays, status, progress, totalDays, elapsedDays };
+    // نگاشت tone به status برای استفاده در CONTRACT_TONES
+    let status = contract.tone;
+    if (status === "started") status = "ok"; // "شروع نشده" را می‌توان جزو ok حساب کرد
+
+    return {
+        remainingDays: contract.remainingDays,
+        status,
+        progress,
+        totalDays,
+        elapsedDays,
+    };
 }
 
 // کلاس‌ها باید کامل و ثابت نوشته شوند تا Tailwind آن‌ها را تشخیص دهد
@@ -103,8 +122,6 @@ const CONTRACT_TONES = {
     },
 };
 
-// انیمیشن‌های نوار پیشرفت (بدون نیاز به "use client" یا تغییر globals.css)
-// ۱) پر شدن نوار  ۲) شمارش درصد (با عدد فارسی)  ۳) ظاهر شدن نشانگر  ۴) درخشش ملایم
 const PROGRESS_CSS = `
 @property --contract-pct {
     syntax: "<integer>";
@@ -167,7 +184,6 @@ const PROGRESS_CSS = `
 }
 `;
 
-// adminStats فقط برای ادمین از page.js پاس داده می‌شود (برای کاربر عادی null است)
 export default function ProfileCard({ profile, adminStats = null }) {
     const fullName =
         `${profile?.first_name ?? ""} ${profile?.last_name ?? ""}`.trim() ||
@@ -182,7 +198,6 @@ export default function ProfileCard({ profile, adminStats = null }) {
 
     const tone = status ? CONTRACT_TONES[status] : null;
     const percent = progress !== null ? Math.round(progress) : null;
-    // برای قراردادهای منقضی‌شده، انیمیشن‌های «زنده» (درخشش و پالس) نمایش داده نمی‌شود
     const isRunning = status !== null && status !== "expired";
 
     const infoItems = [
@@ -280,7 +295,6 @@ export default function ProfileCard({ profile, adminStats = null }) {
                 <div className="my-6 h-px w-full bg-linear-to-l from-transparent via-night-700/10 to-transparent dark:via-cream-50/10" />
 
                 {isAdmin ? (
-                    /* داشبورد آماری (فقط برای مدیر) */
                     adminStats ? (
                         <AdminDashboard stats={adminStats} />
                     ) : (
@@ -289,7 +303,6 @@ export default function ProfileCard({ profile, adminStats = null }) {
                         </p>
                     )
                 ) : (
-                    /* اطلاعات (کاربر عادی) */
                     <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         {infoItems.map((item) => {
                             const Icon = item.icon;
@@ -383,7 +396,6 @@ export default function ProfileCard({ profile, adminStats = null }) {
                                     }}
                                 />
 
-                                {/* درصد پیشرفت + روزهای سپری‌شده */}
                                 <div className="flex items-end justify-between gap-3">
                                     <div
                                         aria-hidden="true"
@@ -415,7 +427,6 @@ export default function ProfileCard({ profile, adminStats = null }) {
                                     )}
                                 </div>
 
-                                {/* نوار پیشرفت */}
                                 <div
                                     role="progressbar"
                                     aria-valuemin={0}
@@ -430,7 +441,6 @@ export default function ProfileCard({ profile, adminStats = null }) {
                                             "--contract-progress": `${progress}%`,
                                         }}
                                     >
-                                        {/* درخشش ملایم */}
                                         {isRunning && (
                                             <span
                                                 aria-hidden="true"
@@ -440,7 +450,6 @@ export default function ProfileCard({ profile, adminStats = null }) {
                                             </span>
                                         )}
 
-                                        {/* نشانگر «امروز» */}
                                         <span
                                             aria-hidden="true"
                                             className="contract-thumb absolute end-0 top-1/2 h-5 w-5 -translate-y-1/2 ltr:translate-x-1/2 rtl:-translate-x-1/2"

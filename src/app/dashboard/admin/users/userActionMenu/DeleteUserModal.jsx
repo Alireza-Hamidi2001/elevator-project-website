@@ -70,7 +70,10 @@ export default function DeleteUserModal({
 
     function handleSubmit(e) {
         e.preventDefault();
-        if (isConfirmed && !pending) onDelete();
+        if (isConfirmed && !pending) {
+            toast.success("کاربر مورد نظر با موفقیت حذف شد.");
+            onDelete();
+        }
     }
 
     return createPortal(

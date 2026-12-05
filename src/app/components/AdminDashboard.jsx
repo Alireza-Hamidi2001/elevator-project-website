@@ -137,8 +137,7 @@ function usePrefersReducedMotion() {
     );
 }
 
-// یک «لحظه‌ی ورود» هماهنگ: شمارش اعداد + پر شدن نوارها (نمودارها انیمیشن خودشان را دارند)
-// همان تکنیک شمارش ProfileCard (عدد فارسی با counter-style)
+// انیمیشن شمارش اعداد + پر شدن نوارها
 const DASH_CSS = `
 @property --dash-n {
     syntax: "<integer>";
@@ -290,9 +289,6 @@ function EmptyState({ children }) {
     );
 }
 
-// ────────────────────────────────────────────────────────
-// قراردادهای نیازمند توجه (فقط ≤ CONTRACT_WARNING_DAYS یا منقضی)
-// ────────────────────────────────────────────────────────
 function AttentionList({ items, total }) {
     if (total === 0) {
         return (
@@ -323,9 +319,11 @@ function AttentionList({ items, total }) {
                                     <FaRegUser />
                                     {u.name}
                                 </span>
-                                <span className="shrink-0 text-xs font-semibold text-red-600 dark:text-red-300">
-                                    قرارداد {nf.format(Math.abs(u.days))} روز
-                                    پیش منقضی شده است
+                                <span className="shrink-0 text-xs text-red-600 dark:text-red-300">
+                                    {nf.format(Math.abs(u.days) === 0)
+                                        ? "قرارداد در روزی که گذشت منقضی شد"
+                                        : ` قرارداد ${nf.format(Math.abs(u.days))} روز
+                                    پیش منقضی شده است`}
                                 </span>
                             </div>
                             <p className="mt-1.5 text-xs text-red-600/90 dark:text-red-300/90">
@@ -389,7 +387,6 @@ function AttentionList({ items, total }) {
 // ────────────────────────────────────────────────────────
 // نمودارهای مالی
 // ────────────────────────────────────────────────────────
-// گزارش سالانه: نمودار ناحیه‌ای ۱۲ ماه
 function AnnualChart({ months, animate }) {
     return (
         <>
@@ -443,7 +440,6 @@ function AnnualChart({ months, animate }) {
                             stroke="currentColor"
                             strokeOpacity={0.12}
                         />
-                        {/* RTL: فروردین سمت راست */}
                         <XAxis
                             dataKey="label"
                             reversed
@@ -499,7 +495,6 @@ function AnnualChart({ months, animate }) {
     );
 }
 
-// گزارش یک ماه: نمودار میله‌ای (مبلغ فاکتورها / پرداخت‌شده / مانده)
 function MonthChart({ summary, animate }) {
     const data = [
         {
@@ -600,7 +595,7 @@ export default function AdminDashboard({ stats }) {
     }));
     const pieTotal = pieData.reduce((sum, d) => sum + d.value, 0);
 
-    // ── فیلتر مالی (از URL؛ مقدار نامعتبر → پیش‌فرض سرور) ──
+    // ── فیلتر مالی ──
     const yearParam = Number(searchParams.get("year"));
     const selectedYear = finance.years.includes(yearParam)
         ? yearParam

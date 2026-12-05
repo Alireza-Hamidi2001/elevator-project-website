@@ -1,16 +1,16 @@
+// lib/adminStats.js
 import "server-only";
 
 import { getCurrentProfile } from "@/lib/profile";
-// ⚠️ مسیر/نام کلاینت سروری Supabase را مطابق پروژه‌ی خودتان تنظیم کنید
 import { createClient } from "@/lib/supabase/server";
-import { CONTRACT_WARNING_DAYS } from "@/lib/contract";
+import { getContractState } from "@/lib/contract"; // 👈 منبع واحد منطق
 
 // ────────────────────────────────────────────────────────
 // ثابت‌ها
 // ────────────────────────────────────────────────────────
 const DAY_MS = 1000 * 60 * 60 * 24;
-const ATTENTION_LIMIT = 4; // حداکثر تعداد ردیف در «قراردادهای نیازمند توجه»
-const MIN_YEAR = 1380; // کمترین سال قابل انتخاب در فیلتر
+const ATTENTION_LIMIT = 4;
+const MIN_YEAR = 1380;
 
 const PERSIAN_MONTHS = [
     "فروردین",
@@ -56,18 +56,14 @@ function tehranParts(date) {
     };
 }
 
-// لحظه‌ی شروع (ساعت ۰۰:۰۰ تهران) روز اول ماه m از سال شمسی y
 function persianMonthStart(y, m) {
-    // ۶ ماه اول ۳۱ روزه، ۵ ماه بعد ۳۰ روزه
     const offsetDays = m <= 7 ? (m - 1) * 31 : 6 * 31 + (m - 7) * 30;
-    // تخمین: ۱ فروردین ≈ ۲۱ مارس (ظهر). جستجوی ±۵ روز اختلاف کبیسه را جبران می‌کند
     const base = Date.UTC(y + 621, 2, 21, 12) + offsetDays * DAY_MS;
 
     for (let delta = -5; delta <= 5; delta++) {
         const t = base + delta * DAY_MS;
         const p = tehranParts(new Date(t));
         if (p.y === y && p.m === m && p.d === 1) {
-            // برگرداندن به ساعت ۰۰:۰۰ همان روز
             return new Date(t - ((p.h * 60 + p.mi) * 60 + p.s) * 1000);
         }
     }
@@ -75,29 +71,8 @@ function persianMonthStart(y, m) {
 }
 
 // ────────────────────────────────────────────────────────
-// منطق قرارداد (هم‌خوان با getContractInfo در ProfileCard)
-// ────────────────────────────────────────────────────────
-function daysUntil(dateString) {
-    const end = new Date(dateString);
-    end.setHours(0, 0, 0, 0);
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    return Math.ceil((end - today) / DAY_MS);
-}
-
-function statusOf(days) {
-    if (days === null) return "none";
-    if (days < 0) return "expired";
-    if (days <= CONTRACT_WARNING_DAYS) return "warning";
-    return "ok";
-}
-
-// ────────────────────────────────────────────────────────
 // تابع اصلی
 // ────────────────────────────────────────────────────────
-// ✅ نقش کاربر همین‌جا و از روی دیتابیس چک می‌شود؛ حتی اگر کسی این تابع را
-//    از جای دیگری صدا بزند، برای غیرادمین فقط null برمی‌گردد.
-// ✅ ورودی year از URL می‌آید؛ اینجا اعتبارسنجی می‌شود (هیچ‌چیز را باور نکنید)
 export async function getAdminStats({ year } = {}) {
     const me = await getCurrentProfile();
     if (me?.role !== "admin" || me?.is_active === false) return null;
@@ -129,14 +104,13 @@ export async function getAdminStats({ year } = {}) {
                 supabase
                     .from("profiles")
                     .select(
-                        "id, first_name, last_name, is_active, contract_end_date",
+                        "id, first_name, last_name, is_active, contract_start_date, contract_end_date",
                     )
                     .eq("role", "user"),
                 supabase
                     .from("tickets")
                     .select("id", { count: "exact", head: true })
                     .eq("status", "open"),
-                // تابع SQL: sql/admin_monthly_finance.sql
                 supabase.rpc("admin_monthly_finance", { p_bounds: bounds }),
                 supabase
                     .from("invoices")
@@ -156,10 +130,21 @@ export async function getAdminStats({ year } = {}) {
         const attentionAll = [];
 
         for (const u of users.filter((u) => u.is_active)) {
-            const days = u.contract_end_date
-                ? daysUntil(u.contract_end_date)
-                : null;
-            const status = statusOf(days);
+            // 👈 استفاده از getContractState (منبع واحد)
+            const contract = getContractState(
+                u.contract_start_date,
+                u.contract_end_date,
+            );
+
+            if (!contract) {
+                counts.none += 1;
+                continue;
+            }
+
+            // نگاشت tone به کلیدهای counts
+            let status = contract.tone;
+            if (status === "started") status = "ok"; // "شروع نشده" را جزو ok حساب می‌کنیم
+
             counts[status] += 1;
 
             // فقط منقضی‌شده‌ها و رو‌به‌پایان‌ها (≤ CONTRACT_WARNING_DAYS)
@@ -167,12 +152,12 @@ export async function getAdminStats({ year } = {}) {
                 attentionAll.push({
                     id: u.id,
                     name: `${u.first_name} ${u.last_name}`.trim(),
-                    days,
+                    days: contract.remainingDays,
                     status,
                 });
             }
         }
-        attentionAll.sort((a, b) => a.days - b.days); // فوری‌ترین اول
+        attentionAll.sort((a, b) => a.days - b.days);
 
         // ── گزارش مالی ۱۲ ماه سال انتخابی ──
         const rows = new Map(
@@ -189,7 +174,7 @@ export async function getAdminStats({ year } = {}) {
             };
         });
 
-        // سال‌های قابل انتخاب: از اولین فاکتور تا امسال
+        // سال‌های قابل انتخاب
         const firstInvoice = firstInvoiceRes.data?.[0]?.created_at;
         const firstYear = firstInvoice
             ? tehranParts(new Date(firstInvoice)).y
@@ -214,7 +199,6 @@ export async function getAdminStats({ year } = {}) {
             finance: {
                 year: selectedYear,
                 years,
-                // امسال: ماه جاری؛ سال‌های قبل: گزارش سالانه
                 defaultMonth:
                     selectedYear === currentYear ? String(now.m) : "annual",
                 months,
