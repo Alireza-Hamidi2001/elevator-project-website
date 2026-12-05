@@ -97,8 +97,11 @@ export default async function UserList({ searchParams }) {
 
     if (error) {
         return (
-            <div className="rounded-2xl bg-red-50 p-6 text-red-600 dark:bg-red-900/20 dark:text-red-400">
+            <div
+                className={`w-full px-4 py-1.5 rounded-sm text-xs sm:text-sm font-medium text-red-500 border border-red-600/30 bg-red-600/15 shadow-sm `}
+            >
                 خطا در دریافت اطلاعات کاربران.
+                لطفا صفحه را رفرش کنید و درصورت برطرف نشدن با پشتیبان تماس بگیرید .
             </div>
         );
     }

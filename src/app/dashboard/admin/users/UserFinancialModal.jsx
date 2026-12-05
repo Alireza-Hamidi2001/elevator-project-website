@@ -150,9 +150,9 @@ export default function UserFinancialModal({ user, open, onClose }) {
 
                 <div className="overflow-y-auto px-6 py-5">
                     {loading ? (
-                        <div className="flex flex-col items-center justify-center gap-3 py-16 text-night-700/70 dark:text-cream-50/70">
+                        <div className="flex items-center justify-center gap-3 py-16 text-night-700/70 dark:text-cream-50/70">
                             <SpinnerMini />
-                            <p className="text-sm">در حال محاسبه...</p>
+                            <p className="text-sm">درحال محاسبه کارنامه مالی</p>
                         </div>
                     ) : (
                         <div className="space-y-6">
@@ -173,7 +173,7 @@ export default function UserFinancialModal({ user, open, onClose }) {
                             <div className="flex justify-end">
                                 <button
                                     onClick={() => setPaymentModalOpen(true)}
-                                    className="group flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-medium text-emerald-800 dark:text-emerald-400 border border-emerald-800/10  dark:border-emerald-600/20 bg-emerald-600/10  hover:bg-emerald-600/20 hover:cursor-pointer transition"
+                                    className="group flex items-center gap-1.5 rounded-sm px-4 py-2 text-sm font-medium text-blue-800 dark:text-blue-400 border border-blue-800/10  dark:border-blue-600/20 bg-blue-600/10  hover:bg-blue-600/20 hover:cursor-pointer transition"
                                 >
                                     <LuPlus className="animation-all duration-200 group-hover:rotate-90 h-4 w-4" />
                                     ثبت پرداخت جدید

@@ -208,10 +208,10 @@ function UserDetailsContent({ userId, onClose }) {
 
     if (loading) {
         return (
-            <div className="flex min-h-[24rem] flex-col items-center justify-center gap-4 p-10">
+            <div className="flex min-h-[24rem] items-center justify-center gap-4 p-10">
                 <SpinnerMini />
                 <span className="text-sm text-night-700/60 dark:text-cream-50/60">
-                    در حال دریافت اطلاعات...
+                    درحال دریافت جزییات کاربر
                 </span>
             </div>
         );
@@ -247,45 +247,45 @@ function UserDetailsContent({ userId, onClose }) {
     const contract =
         profile.role === "user"
             ? getContractState(
-                    profile.contract_start_date,
-                    profile.contract_end_date,
-                )
+                  profile.contract_start_date,
+                  profile.contract_end_date,
+              )
             : null;
 
     const stats =
         profile.role === "user"
             ? [
-                        {
-                            label: "تاریخ عضویت",
-                            value: formatDate(profile.created_at),
-                        },
-                        {
-                            label: "شروع قرارداد",
-                            value: formatDate(profile.contract_start_date),
-                        },
-                        {
-                            label: "پایان قرارداد",
-                            value: formatDate(profile.contract_end_date),
-                        },
-                        {
-                            label: "وضعیت قرارداد",
-                            value: contract?.label,
-                            note: contract?.note,
-                            tone: contract?.tone,
-                        },
-                    ]
+                  {
+                      label: "تاریخ عضویت",
+                      value: formatDate(profile.created_at),
+                  },
+                  {
+                      label: "شروع قرارداد",
+                      value: formatDate(profile.contract_start_date),
+                  },
+                  {
+                      label: "پایان قرارداد",
+                      value: formatDate(profile.contract_end_date),
+                  },
+                  {
+                      label: "وضعیت قرارداد",
+                      value: contract?.label,
+                      note: contract?.note,
+                      tone: contract?.tone,
+                  },
+              ]
             : [
-                        {
-                            label: "تاریخ عضویت",
-                            value: formatDate(profile.created_at),
-                        },
-                        { label: "نقش", value: role.label },
-                        {
-                            label: "وضعیت حساب",
-                            value: isActive ? "فعال" : "غیرفعال",
-                            tone: isActive ? "emerald" : "red",
-                        },
-                    ];
+                  {
+                      label: "تاریخ عضویت",
+                      value: formatDate(profile.created_at),
+                  },
+                  { label: "نقش", value: role.label },
+                  {
+                      label: "وضعیت حساب",
+                      value: isActive ? "فعال" : "غیرفعال",
+                      tone: isActive ? "emerald" : "red",
+                  },
+              ];
 
     return (
         <div className="flex min-h-0 flex-1 flex-col">
@@ -293,11 +293,8 @@ function UserDetailsContent({ userId, onClose }) {
                 {/* بنر */}
                 <div
                     aria-hidden="true"
-                    className="relative h-28 overflow-hidden bg-gradient-to-l from-violet-200 via-pink-100 to-sky-200 sm:h-32 dark:from-violet-900/50 dark:via-fuchsia-900/30 dark:to-sky-900/50"
+                    className="relative h-20 overflow-hidden"
                 >
-                    <div className="absolute -top-10 right-8 h-32 w-52 rounded-full bg-white/70 blur-2xl dark:bg-white/10" />
-                    <div className="absolute -bottom-12 left-1/3 h-28 w-60 rounded-full bg-white/60 blur-2xl dark:bg-white/10" />
-                    <div className="absolute -top-6 left-6 h-24 w-40 rounded-full bg-pink-200/70 blur-2xl dark:bg-fuchsia-400/20" />
                 </div>
 
                 <div className="px-6 pb-2 sm:px-8">
@@ -358,7 +355,7 @@ function UserDetailsContent({ userId, onClose }) {
                     {/* نام و برچسب‌ها */}
                     <div className="mt-4">
                         <div className="flex flex-wrap items-center gap-2">
-                            <h2 className="text-xl font-bold text-night-900 dark:text-cream-50">
+                            <h2 className={`${estedad.className} text-xl text-night-900 dark:text-cream-50`}>
                                 {fullName || "—"}
                             </h2>
                             <span
@@ -507,7 +504,7 @@ function Stat({ label, value, note, tone }) {
                 {label}
             </p>
             <p
-                className={`mt-1 text-sm font-semibold ${
+                className={`mt-1 text-sm  ${
                     value
                         ? TONE_TEXT[tone] ?? "text-night-900 dark:text-cream-50"
                         : "text-night-700/40 dark:text-cream-50/40"

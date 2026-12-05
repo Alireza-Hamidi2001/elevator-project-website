@@ -9,7 +9,7 @@ import {
     FaHourglassHalf,
     FaRegUser,
     FaTicketAlt,
-    FaUsers
+    FaUsers,
 } from "react-icons/fa";
 import {
     Area,
@@ -27,6 +27,7 @@ import {
 } from "recharts";
 import { estedad } from "../_fonts/fonts";
 import FinanceFilter from "./FinanceFilter";
+import { IoIosWarning } from "react-icons/io";
 
 const CURRENCY = "ریال";
 
@@ -187,7 +188,11 @@ function ChartCard({ title, subtitle, action, className = "", children }) {
                         &bull; {title}
                     </h3>
                     {subtitle && (
-                        <p className={`mt-0.5 text-xs ${MUTED}`}>
+                        <p
+                            className={`flex items-center gap-1 mt-0.5 text-xs text-yellow-700 dark:text-yellow-300`}
+                        >
+                            <IoIosWarning className="
+                            "/>
                             {subtitle}
                         </p>
                     )}
@@ -335,7 +340,6 @@ function AttentionList({ items, total }) {
                         >
                             <div className="flex items-center justify-between gap-3 text-sm">
                                 <span className="flex items-center gap-1 truncate font-medium text-night-900 dark:text-cream-50">
-
                                     &mdash; {u.name}
                                 </span>
                                 <span className="shrink-0 text-xs text-amber-700 dark:text-amber-300">
@@ -657,7 +661,7 @@ export default function AdminDashboard({ stats }) {
                 {/* دونات: وضعیت قراردادها */}
                 <ChartCard
                     title="وضعیت قراردادها"
-                    subtitle={`کاربران فعال · «رو به پایان» یعنی ${nf.format(
+                    subtitle={`«رو به پایان» یعنی ${nf.format(
                         CONTRACT_WARNING_DAYS,
                     )} روز یا کمتر`}
                     className="lg:col-span-2"

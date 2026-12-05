@@ -9,7 +9,8 @@ import SpinnerMini from "@/app/components/SpinnerMini";
 import { almarai, estedad } from "@/app/_fonts/fonts";
 import { createClient } from "@/lib/supabase/client";
 import { toast } from "@/app/components/toast";
-import CustomSelect from "@/app/components/CustomSelect"; // 👈 اضافه شد
+import CustomSelect from "@/app/components/CustomSelect";
+import PersianDatePicker from "@/app/components/PersianDatePicker"; // 👈 اضافه شد
 
 const FA_DIGITS = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
 const toFaDigits = (input) =>
@@ -24,12 +25,18 @@ const PAYMENT_METHODS = [
     { value: "transfer", label: "حواله" },
 ];
 
-function getNowParts() {
+// 👈 تاریخ امروز به میلادی (برای مقدار اولیه PersianDatePicker)
+function getTodayGregorian() {
     const now = new Date();
-    return {
-        date: now.toISOString().split("T")[0],
-        time: now.toTimeString().slice(0, 5),
-    };
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+    const day = String(now.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+}
+
+// 👈 ساعت فعلی
+function getNowTime() {
+    return new Date().toTimeString().slice(0, 5);
 }
 
 export default function AddPaymentModal({
@@ -79,8 +86,9 @@ function AddPaymentForm({ onClose, invoices, onSuccess }) {
     const [selectedInvoiceId, setSelectedInvoiceId] = useState(
         () => availableInvoices[0]?.id ?? "",
     );
-    const [paymentDate, setPaymentDate] = useState(() => getNowParts().date);
-    const [paymentTime, setPaymentTime] = useState(() => getNowParts().time);
+    // 👈 تاریخ به میلادی ذخیره می‌شود (PersianDatePicker خروجی میلادی می‌دهد)
+    const [paymentDate, setPaymentDate] = useState(() => getTodayGregorian());
+    const [paymentTime, setPaymentTime] = useState(() => getNowTime());
     const [amount, setAmount] = useState("");
     const [method, setMethod] = useState("cash");
     const [note, setNote] = useState("");
@@ -186,7 +194,7 @@ function AddPaymentForm({ onClose, invoices, onSuccess }) {
                             value={effectiveId}
                             onChange={setSelectedInvoiceId}
                             options={invoiceOptions}
-                            placeholder="انتخاب فاکتور..."
+                            placeholder="انتخاب فاکتور"
                         />
                     </div>
 
@@ -199,7 +207,7 @@ function AddPaymentForm({ onClose, invoices, onSuccess }) {
                             value={amount}
                             onChange={(e) => setAmount(e.target.value)}
                             placeholder="مثلا ۵۰۰۰۰۰۰"
-                            className="w-full rounded-xl border border-night-700/15 bg-white px-3 py-2 text-sm text-night-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 dark:border-cream-50/15 dark:bg-night-900 dark:text-cream-50"
+                            className="w-full rounded-sm border border-night-700/15 bg-white px-3 py-2.4 text-sm text-night-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 dark:border-cream-50/15 dark:bg-night-900 dark:text-cream-50"
                             required
                         />
                     </div>
@@ -209,12 +217,11 @@ function AddPaymentForm({ onClose, invoices, onSuccess }) {
                             <label className="mb-1 block text-sm text-night-700/70 dark:text-cream-50/70">
                                 تاریخ پرداخت
                             </label>
-                            <input
-                                type="date"
+                            {/* 👈 انتخاب تاریخ شمسی (خروجی میلادی برای دیتابیس) */}
+                            <PersianDatePicker
+                                name="paymentDate"
                                 value={paymentDate}
-                                onChange={(e) => setPaymentDate(e.target.value)}
-                                className="w-full rounded-xl border border-night-700/15 bg-white px-3 py-2 text-sm text-night-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 dark:border-cream-50/15 dark:bg-night-900 dark:text-cream-50"
-                                required
+                                onChange={(v) => setPaymentDate(v)}
                             />
                         </div>
                         <div>
@@ -225,7 +232,7 @@ function AddPaymentForm({ onClose, invoices, onSuccess }) {
                                 type="time"
                                 value={paymentTime}
                                 onChange={(e) => setPaymentTime(e.target.value)}
-                                className="w-full rounded-xl border border-night-700/15 bg-white px-3 py-2 text-sm text-night-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 dark:border-cream-50/15 dark:bg-night-900 dark:text-cream-50"
+                                className="w-full rounded-sm border border-night-700/15 bg-white px-3 py-2.4 text-sm text-night-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 dark:border-cream-50/15 dark:bg-night-900 dark:text-cream-50"
                                 required
                             />
                         </div>
@@ -253,30 +260,37 @@ function AddPaymentForm({ onClose, invoices, onSuccess }) {
                             value={note}
                             onChange={(e) => setNote(e.target.value)}
                             placeholder="مثلا: پرداخت حضوری"
-                            className="w-full rounded-xl border border-night-700/15 bg-white px-3 py-2 text-sm text-night-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 dark:border-cream-50/15 dark:bg-night-900 dark:text-cream-50"
+                            className="w-full rounded-md border border-night-700/15 bg-white px-3 py-2.5 text-sm text-night-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 dark:border-cream-50/15 dark:bg-night-900 dark:text-cream-50"
                         />
                     </div>
 
-                    <div className="flex gap-2 pt-2">
+                    <div className="grid grid-cols-2 gap-2 pt-2">
                         <button
                             type="button"
                             onClick={onClose}
                             disabled={saving}
-                            className="flex-1 rounded-xl bg-night-700/5 py-2.5 text-sm font-medium text-night-800 hover:bg-night-700/10 disabled:opacity-50 dark:bg-cream-50/10 dark:text-cream-50 dark:hover:bg-cream-50/15 hover:cursor-pointer"
+                            className="text-center flex-1 rounded-sm bg-night-700/5 py-2.5 text-sm font-medium text-night-800 hover:bg-night-700/10 disabled:opacity-50 dark:bg-cream-50/10 dark:text-cream-50 dark:hover:bg-cream-50/15 hover:cursor-pointer"
                         >
                             انصراف
                         </button>
                         <button
                             type="submit"
                             disabled={saving}
-                            className="flex flex-1 items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-medium disabled:opacity-70 hover:cursor-pointer text-emerald-800 dark:text-emerald-400 border border-emerald-800/10  dark:border-emerald-600/20 bg-emerald-600/10  hover:bg-emerald-600/20"
+                            className={` px-4 py-1.5 rounded-sm text-xs sm:text-sm font-medium text-blue-500 border border-blue-600/30 bg-blue-600/15 shadow-sm hover:-translate-y-0.5 ${
+                                saving && "grayscale-100 hover:translate-y-0"
+                            } transition-all duration-200`}
                         >
                             {saving ? (
-                                <SpinnerMini />
+                                <p className="hover:cursor-not-allowed flex items-center justify-center gap-2 text-[1rem]">
+                                    <SpinnerMini />
+                                    درحال ثبت
+                                </p>
                             ) : (
-                                <FaCheck className="h-4 w-4" />
+                                <p className="flex items-center justify-center gap-2 hover:cursor-pointer text-[1rem]">
+                                    <FaCheck className="h-4 w-4" />
+                                    تایید پرداخت
+                                </p>
                             )}
-                            تایید پرداخت
                         </button>
                     </div>
                 </form>
