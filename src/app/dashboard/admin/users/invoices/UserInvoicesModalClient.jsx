@@ -238,7 +238,9 @@ export default function UserInvoicesModalClient({
                                 aria-hidden="true"
                                 className="h-5 w-5 animate-spin rounded-full border-2 border-current/30 border-t-current"
                             />
-                            <p className="text-sm">در حال دریافت اطلاعات...</p>
+                            <p className="text-sm">
+                                در حال در حال دریافت فاکتورهای کاربر
+                            </p>
                         </div>
                     )}
 

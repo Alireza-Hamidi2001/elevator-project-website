@@ -29,7 +29,7 @@ export default async function AdminUsersPage({ searchParams }) {
 
                 <Suspense
                     key={pageKey}
-                    fallback={<Fallback message=" در حال دریافت اطلاعات" />}
+                    fallback={<Fallback message=" در حال درحال دریافت لیست کاربران" />}
                 >
                     <UserList searchParams={resolvedParams} />
                 </Suspense>

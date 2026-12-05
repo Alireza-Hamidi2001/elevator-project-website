@@ -28,6 +28,7 @@ import {
 import { estedad } from "../_fonts/fonts";
 import FinanceFilter from "./FinanceFilter";
 import { IoIosWarning } from "react-icons/io";
+import { VscWarningCompact } from "react-icons/vsc";
 
 const CURRENCY = "ریال";
 
@@ -191,8 +192,7 @@ function ChartCard({ title, subtitle, action, className = "", children }) {
                         <p
                             className={`flex items-center gap-1 mt-0.5 text-xs text-yellow-700 dark:text-yellow-300`}
                         >
-                            <IoIosWarning className="
-                            "/>
+                            <VscWarningCompact className="text-lg" />
                             {subtitle}
                         </p>
                     )}
