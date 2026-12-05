@@ -1,3 +1,4 @@
+// app/dashboard/admin/register/actions.js
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
@@ -13,6 +14,7 @@ export async function registerAction(prevState, formData) {
     const email = formData.get("email")?.toString().trim() || null;
     const role = formData.get("role")?.toString() || "user";
     const jobTitle = formData.get("jobTitle")?.toString().trim() || null;
+    const address = formData.get("address")?.toString().trim() || null; // 👈 اضافه شد
     const password = formData.get("password")?.toString();
     const confirmPassword = formData.get("confirmPassword")?.toString();
     const contractStartDate = formData
@@ -31,6 +33,7 @@ export async function registerAction(prevState, formData) {
         email,
         role,
         jobTitle,
+        address,
         contractStartDate,
         contractEndDate,
         hasPassword: !!password,
@@ -150,6 +153,7 @@ export async function registerAction(prevState, formData) {
         email: email,
         role: role,
         job_title: jobTitle,
+        address: address, // 👈 اضافه شد
         is_active: true,
         contract_start_date: contractStartDate || null,
         contract_end_date: contractEndDate || null,

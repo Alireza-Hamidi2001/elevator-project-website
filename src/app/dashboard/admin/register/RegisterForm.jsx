@@ -1,3 +1,4 @@
+// app/dashboard/admin/register/RegisterForm.jsx
 "use client";
 
 import { useActionState, useState, useEffect } from "react";
@@ -45,6 +46,7 @@ const initialFormState = {
     email: "",
     role: "user",
     jobTitle: "",
+    address: "", // 👈 اضافه شد
     password: "",
     confirmPassword: "",
     contractStartDate: "",
@@ -296,6 +298,35 @@ function RegisterFormContent({ onSuccess }) {
                 />
                 {errors.email && (
                     <span className="text-xs text-red-500">{errors.email}</span>
+                )}
+            </div>
+
+            {/* 👈 فیلد آدرس اضافه شد */}
+            <div className="flex flex-col gap-2">
+                <label
+                    htmlFor="address"
+                    className="text-[1rem] font-medium"
+                >
+                    &bull; آدرس{" "}
+                    <span className="text-xs text-amber-600 dark:text-amber-300">
+                        (اختیاری)
+                    </span>
+                </label>
+                <textarea
+                    id="address"
+                    name="address"
+                    rows={3}
+                    value={form.address}
+                    onChange={(e) => update("address", e.target.value)}
+                    placeholder="آدرس کامل خود را وارد کنید..."
+                    className={`placeholder:text-[0.8rem] resize-none ${baseInput} ${
+                        errors.address ? errorBorder : normalBorder
+                    }`}
+                />
+                {errors.address && (
+                    <span className="text-xs text-red-500">
+                        {errors.address}
+                    </span>
                 )}
             </div>
 
