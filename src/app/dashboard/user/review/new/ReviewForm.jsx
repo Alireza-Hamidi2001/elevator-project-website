@@ -1,15 +1,16 @@
+// app/dashboard/user/review/new/ReviewForm.jsx
 "use client";
 
-import { useState, useEffect, useActionState } from "react";
-import { FaStar } from "react-icons/fa";
-import { toast } from "@/app/components/toast";
-import { submitReviewAction } from "./../actions";
 import PersianNumber from "@/app/components/PersianNumber";
-import { TiWarningOutline } from "react-icons/ti";
+import SpinnerMini from "@/app/components/SpinnerMini";
+import { toast } from "@/app/components/toast";
+import { useActionState, useEffect, useState } from "react";
+import { FaStar } from "react-icons/fa";
 import { LuMessageSquareText } from "react-icons/lu";
+import { TiWarningOutline } from "react-icons/ti";
+import { submitReviewAction } from "./../actions";
 
 export default function ReviewForm() {
-    // ۱. مدیریت Toast و ریست با یک key
     const [formKey, setFormKey] = useState(0);
 
     return (
@@ -20,7 +21,6 @@ export default function ReviewForm() {
     );
 }
 
-// کامپوننت داخلی که فرم رو نگه می‌داره
 function ReviewFormInner({ onSuccess }) {
     const [rating, setRating] = useState(0);
     const [hover, setHover] = useState(0);
@@ -35,7 +35,6 @@ function ReviewFormInner({ onSuccess }) {
         if (state.message) {
             if (state.ok) {
                 toast.success(state.message);
-                // به جای setState تو خود این کامپوننت، به والد خبر میدیم
                 onSuccess();
             } else {
                 toast.error(state.message);
@@ -44,7 +43,10 @@ function ReviewFormInner({ onSuccess }) {
     }, [state.ts, state.ok, state.message, onSuccess]);
 
     const maxLen = 2000;
-    const canSubmit = body.trim().length >= 10 && !pending;
+    const minLen = 10;
+    // 👈 شرط اصلی: متن باید حداقل ۱۰ کاراکتر باشد
+    const isBodyValid = body.trim().length >= minLen;
+    const canSubmit = isBodyValid && !pending;
 
     return (
         <form
@@ -112,11 +114,23 @@ function ReviewFormInner({ onSuccess }) {
                     onChange={(e) => setBody(e.target.value)}
                     rows={6}
                     maxLength={maxLen}
-                    placeholder="تجربه یا نظر خود را با ما به اشتراک بگذارید..."
-                    className="border border-night-700/10 dark:border-cream-50/10 rounded-md px-3 py-2 outline-none focus:ring-1 focus:ring-blue-500/50 resize-none bg-transparent text-night-700 dark:text-cream-50"
+                    placeholder="تجربه یا نظر خود را با ما به اشتراک بگذارید"
+                    className="transition-all duration-300 border border-night-700/10 dark:border-cream-50/10 rounded-md px-3 py-2 outline-none focus:ring-1 focus:ring-night-700/50 dark:focus:ring-cream-50/30 resize-none bg-transparent text-night-700 dark:text-cream-50 placeholder:text-sm"
                 />
                 <div className="flex justify-between text-xs text-night-700/50 dark:text-cream-50/50">
-                    <span>&bull; حداقل ۱۰ کاراکتر</span>
+                    {/* 👈 راهنمای حداقل ۱۰ کاراکتر */}
+                    <span className="flex items-center gap-1">
+                        &bull; حداقل ۱۰ کاراکتر
+                        {!isBodyValid && body.length > 0 && (
+                            <span className="text-amber-500">
+                                (
+                                <PersianNumber
+                                    value={minLen - body.trim().length}
+                                />{" "}
+                                کاراکتر دیگر)
+                            </span>
+                        )}
+                    </span>
                     <span dir="ltr">
                         <PersianNumber value={body.length} /> /{" "}
                         <PersianNumber value={maxLen} />
@@ -124,22 +138,32 @@ function ReviewFormInner({ onSuccess }) {
                 </div>
             </div>
 
+            {/* 👈 دکمه ثبت: وقتی متن کمتر از ۱۰ کاراکتر است، کم‌رنگ و غیرفعال می‌شود */}
             <button
                 type="submit"
                 disabled={!canSubmit}
-                className="bg-blue-600 hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed text-white rounded-md py-2 transition flex items-center justify-center gap-2"
+                className={`w-fit group inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all border whitespace-nowrap
+                    ${
+                        !isBodyValid
+                            ? "opacity-50 cursor-not-allowed bg-night-700/5 border-night-700/20 text-night-700/50 dark:bg-cream-50/5 dark:border-cream-50/20 dark:text-cream-50/50"
+                            : "bg-blue-800/20 hover:bg-blue-800/25 hover:cursor-pointer border-blue-300/20 dark:border-blue-300/40 text-blue-600 dark:text-blue-300"
+                    }
+                    ${pending && "grayscale-100 hover:translate-y-0"}
+                `}
             >
                 {pending ? (
-                    <>
-                        <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
+                    <p className="flex items-center justify-center gap-2 text-[1rem]">
+                        <SpinnerMini />
                         در حال ثبت
-                    </>
+                    </p>
                 ) : (
-                    "ثبت نظر"
+                    <p className="flex items-center gap-1 justify-center text-[1rem]">
+                        ثبت نظر
+                    </p>
                 )}
             </button>
 
-            <p className="flex items-center gap-2 justify-center text-xs text-night-700/50 dark:text-cream-50/50 text-center">
+            <p className="flex items-center gap-2 justify-center text-xs text-amber-500 text-center">
                 <TiWarningOutline className="text-xl text-amber-500" />
                 نظر شما پس از تایید توسط مدیریت نمایش داده می‌شود.
             </p>

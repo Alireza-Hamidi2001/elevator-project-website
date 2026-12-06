@@ -315,7 +315,7 @@ export default function ProfileCard({ profile, adminStats = null }) {
                                         item.fullWidth ? "sm:col-span-2" : ""
                                     }`}
                                 >
-                                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-amber-600 shadow-sm dark:bg-night-800 dark:text-amber-400">
+                                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-night-700/70 dark:text-cream-50/70 shadow-sm dark:bg-night-800 border border-cream-100 dark:border-night-700">
                                         <Icon
                                             className="group-hover:rotate-20 group-hover:scale-125 transition-all duration-200 h-4 w-4"
                                             aria-hidden="true"
@@ -362,9 +362,9 @@ export default function ProfileCard({ profile, adminStats = null }) {
                 {isUser && (
                     <section className="mt-4 rounded-xl border border-amber-800/30 bg-amber-800/5 p-4 sm:p-5 dark:border-night-700 dark:bg-night-900">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                            <h3 className="flex items-center gap-2 text-sm font-semibold text-night-900 dark:text-cream-50">
+                            <h3 className="flex items-center gap-2 text-sm text-night-900 dark:text-cream-50">
                                 <FaCalendarAlt
-                                    className="h-4 w-4 text-amber-500 dark:text-amber-400"
+                                    className="h-4 w-4 text-night-700/70 dark:text-cream-50/70"
                                     aria-hidden="true"
                                 />
                                 قرارداد
