@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { FaStar, FaUsers } from "react-icons/fa";
 import Pagination from "./Pagination";
 import UserActionsMenu from "./userActionMenu/UserActionsMenu";
+import Image from "next/image";
 
 const LIMIT = 10;
 
@@ -117,8 +118,7 @@ export default async function UserList({ searchParams }) {
                                         <div className="flex items-center gap-3">
                                             <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-blue-50 text-sm font-bold text-blue-600 ring-1 border-sky-600 ring-blue-100 dark:bg-blue-900/30 dark:text-blue-300 dark:ring-blue-900/40">
                                                 {user.avatar_url ? (
-                                                    // eslint-disable-next-line @next/next/no-img-element
-                                                    <img
+                                                    <Image
                                                         src={user.avatar_url}
                                                         alt={fullName}
                                                         className="h-full w-full object-cover"

@@ -9,6 +9,7 @@ import {
     FaHourglassHalf,
     FaRegUser,
     FaTicketAlt,
+    FaUser,
     FaUsers,
 } from "react-icons/fa";
 import {
@@ -28,6 +29,7 @@ import {
 import { estedad } from "../_fonts/fonts";
 import FinanceFilter from "./FinanceFilter";
 import { IoIosWarning } from "react-icons/io";
+import Image from "next/image";
 
 const CURRENCY = "ریال";
 
@@ -312,17 +314,31 @@ function AttentionList({ items, total }) {
                     u.status === "expired" ? (
                         <li
                             key={u.id}
-                            className="rounded-lg border border-red-500/30 bg-red-500/5 p-3 dark:border-red-400/25 dark:bg-red-500/10"
+                            className="rounded border border-red-500/30 dark:border-red-400/25 bg-red-500/5 dark:bg-red-500/10 p-3"
                         >
                             <div className="flex items-center justify-between gap-3 text-sm">
-                                <span className="flex items-center gap-1 truncate font-medium text-night-900 dark:text-cream-50">
-                                    <FaRegUser />
+                                <div className="flex items-center gap-2  truncate font-medium text-night-900 dark:text-cream-50">
+                                    <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-red-50 text-sm font-bold text-red-600 border border-red-400/25 ring-red-100 dark:bg-red-900/20 dark:text-red-300">
+                                        {u.avatar_url ? (
+                                            <Image
+                                                src={u.avatar_url}
+                                                alt={fullName}
+                                                className="h-full w-full object-cover"
+                                            />
+                                        ) : (
+                                            <span aria-hidden="true">
+                                                <FaUser />
+                                            </span>
+                                        )}
+                                    </div>
                                     {u.name}
-                                </span>
+                                </div>
                                 <span className="shrink-0 text-xs text-red-600 dark:text-red-300">
                                     {nf.format(Math.abs(u.days) === 0)
                                         ? "قرارداد در روزی که گذشت منقضی شد"
-                                        : ` قرارداد ${nf.format(Math.abs(u.days))} روز
+                                        : ` قرارداد ${nf.format(
+                                              Math.abs(u.days),
+                                          )} روز
                                     پیش منقضی شده است`}
                                 </span>
                             </div>
@@ -337,7 +353,23 @@ function AttentionList({ items, total }) {
                         >
                             <div className="flex items-center justify-between gap-3 text-sm">
                                 <span className="flex items-center gap-1 truncate font-medium text-night-900 dark:text-cream-50">
-                                    &mdash; {u.name}
+                                    <div className="flex items-center gap-2  truncate font-medium text-night-900 dark:text-cream-50">
+                                        <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-transparent text-sm font-bold border border-amber-400/25 ring-amber-100 text-amber-700 dark:text-amber-300 dark:bg-amber-700/10 dark:ring-amber-700/20">
+                                            {u.avatar_url ? (
+                                                <Image
+                                                    src={u.avatar_url}
+                                                    alt={fullName}
+                                                    className="h-full w-full object-cover"
+                                                />
+                                            ) : (
+                                                <span aria-hidden="true">
+                                                    <FaUser />
+                                                </span>
+                                            )}
+                                        </div>
+                                        {u.name}
+                                    </div>
+                                    {u.name}
                                 </span>
                                 <span className="shrink-0 text-xs text-amber-700 dark:text-amber-300">
                                     {u.days === 0
