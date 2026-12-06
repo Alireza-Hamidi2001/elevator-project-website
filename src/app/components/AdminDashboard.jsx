@@ -180,7 +180,9 @@ const AXIS_TICK = { fill: "currentColor", fontSize: 10 };
 
 function ChartCard({ title, subtitle, action, className = "", children }) {
     return (
-        <section className={`${CARD} p-4 sm:p-5 ${className} `}>
+        <section
+            className={`${CARD} shadow-lg shadow-black/10 dark:shadow-white/10 p-4 sm:p-5 ${className} `}
+        >
             <header className="mb-4 flex flex-wrap items-start justify-between gap-3">
                 <div>
                     <h3
@@ -206,9 +208,11 @@ function ChartCard({ title, subtitle, action, className = "", children }) {
 
 function KpiCard({ icon: Icon, label, value, iconClass }) {
     return (
-        <div className={`${CARD} flex items-center gap-3 p-4`}>
+        <div
+            className={`${CARD} shadow-lg shadow-black/10 dark:shadow-white/10 flex items-center gap-3 p-4`}
+        >
             <div
-                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm dark:bg-night-800 text-night-700/70 dark:text-cream-50/70 ${iconClass}`}
+                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white dark:bg-night-800 text-night-700/70 dark:text-cream-50/70 ${iconClass}`}
             >
                 <Icon
                     className="h-5 w-5"
