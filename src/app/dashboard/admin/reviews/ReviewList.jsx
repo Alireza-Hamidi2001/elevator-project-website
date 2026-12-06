@@ -216,7 +216,7 @@ export default async function ReviewList({ searchParams }) {
 
             {(!reviews || reviews.length === 0) && (
                 <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-cream-300 bg-cream-50 px-6 py-14 text-center dark:border-night-700 dark:bg-night-800">
-                    <span className="flex h-12 w-12 items-center justify-center rounded-full bg-cream-200/70 text-xl text-night-700/60 dark:bg-night-700 dark:text-cream-50/50">
+                    <span className="flex h-12 w-12 items-center justify-center rounded-full bg-cream-200/70 text-xl text-night-700/60 dark:bg-night-700 dark:text-cream-50/50 border border-cream-200/90 dark:border-white/20">
                         <FaRegComments />
                     </span>
                     <p className="text-sm text-night-700/70 dark:text-cream-50/60">
