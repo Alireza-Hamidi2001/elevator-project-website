@@ -115,7 +115,7 @@ function ReviewFormInner({ onSuccess }) {
                     rows={6}
                     maxLength={maxLen}
                     placeholder="تجربه یا نظر خود را با ما به اشتراک بگذارید"
-                    className="transition-all duration-300 border border-night-700/10 dark:border-cream-50/10 rounded-md px-3 py-2 outline-none focus:ring-1 focus:ring-night-700/50 dark:focus:ring-cream-50/30 resize-none bg-transparent text-night-700 dark:text-cream-50 placeholder:text-sm"
+                    className="bg-transparent transition-all duration-300 border border-night-700/10 dark:border-cream-50/10 rounded-md px-3 py-2 outline-none focus:ring-1 focus:ring-night-700/50 dark:focus:ring-cream-50/30 resize-none text-night-700 dark:text-cream-50 placeholder:text-sm"
                 />
                 <div className="flex justify-between text-xs text-night-700/50 dark:text-cream-50/50">
                     {/* 👈 راهنمای حداقل ۱۰ کاراکتر */}

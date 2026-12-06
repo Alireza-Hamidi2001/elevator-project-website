@@ -152,7 +152,7 @@ export default async function TicketList({ searchParams }) {
                                 </span>
                             </span>
 
-                            <span className="flex h-8 w-8 items-center justify-center rounded-full border border-amber-800/30 bg-amber-800/15 text-night-700/70 dark:bg-night-700 dark:text-cream-50/70">
+                            <span className="flex h-8 w-8 items-center justify-center rounded-full border border-amber-800/30 dark:border-white/20 bg-amber-800/15 text-night-700/70 dark:bg-night-700 dark:text-cream-50/70">
                                 <FaChevronDown className="text-xs transition-transform duration-300 group-open:rotate-180 motion-reduce:transition-none" />
                             </span>
                         </summary>

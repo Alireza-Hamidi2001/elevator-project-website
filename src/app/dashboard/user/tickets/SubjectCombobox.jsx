@@ -53,7 +53,7 @@ export default function SubjectCombobox({ name, value, onChange, error }) {
             <button
                 type="button"
                 onClick={() => setIsOpen((prev) => !prev)}
-                className={`w-full bg-cream-50 dark:bg-night-700 flex items-center justify-between px-3 py-2 text-sm rounded-md border transition-all duration-300 outline-none 
+                className={`w-full bg-transparent flex items-center justify-between px-3 py-2 text-sm rounded-md border transition-all duration-300 outline-none 
                     ${
                         error
                             ? "border-red-500 dark:border-red-400 ring-1 ring-red-500/50 focus:ring-2 focus:ring-red-500/50"

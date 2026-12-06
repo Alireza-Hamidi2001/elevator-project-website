@@ -7,6 +7,7 @@ import { submitTicketAction } from "./actions";
 import { toast } from "@/app/components/toast";
 import { LuMessageSquareText } from "react-icons/lu";
 import { FaRegMessage } from "react-icons/fa6";
+import SpinnerMini from "@/app/components/SpinnerMini";
 
 function TicketFormInner({ onSuccess }) {
     const [subject, setSubject] = useState("");
@@ -94,8 +95,8 @@ function TicketFormInner({ onSuccess }) {
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     rows={5}
-                    placeholder="مشکل یا درخواست خود را توضیح دهید..."
-                    className="bg-cream-50 dark:bg-night-700 ring-1 ring-black/20 dark:ring-white/20 rounded-md px-3 py-2 outline-none focus:ring-1 focus:ring-blue-500/50 resize-none"
+                    placeholder="مشکل یا درخواست خود را توضیح دهید"
+                    className="placeholder:text-sm bg-transparent ring-1 ring-black/20 dark:ring-white/20 rounded-md px-3 py-2 outline-none focus:ring-1 focus:ring-blue-500/50 resize-none"
                 />
                 {errors.message && (
                     <span className="text-xs text-red-500 dark:text-red-400">
@@ -107,9 +108,20 @@ function TicketFormInner({ onSuccess }) {
             <button
                 type="submit"
                 disabled={pending}
-                className="bg-blue-600 hover:bg-blue-700 disabled:bg-blue-600/60 disabled:cursor-not-allowed text-white rounded-md py-2 transition flex items-center justify-center gap-2"
+                className={`${
+                    pending && "grayscale-100 hover:translate-y-0"
+                } w-fit group inline-flex items-center justify-center gap-2 px-4 py-2 bg-blue-800/20 hover:bg-blue-800/25 hover:cursor-pointer rounded-lg text-sm font-medium transition-all border border-blue-300/20 dark:border-blue-300/40 text-blue-600 dark:text-blue-300 whitespace-nowrap`}
             >
-                {pending ? "در حال ارسال..." : "ثبت تیکت"}
+                {pending ? (
+                    <p className="hover:cursor-not-allowed flex items-center justify-center gap-2 text-[1rem]">
+                        <SpinnerMini />
+                        در حال ثبت
+                    </p>
+                ) : (
+                    <p className="flex items-center gap-1 justify-center hover:cursor-pointer text-[1rem]">
+                        ثبت نظر
+                    </p>
+                )}
             </button>
         </form>
     );
