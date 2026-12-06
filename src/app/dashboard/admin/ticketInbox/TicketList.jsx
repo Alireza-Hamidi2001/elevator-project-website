@@ -1,9 +1,12 @@
 // app/dashboard/admin/ticketInbox/TicketList.jsx
-import { createClient } from "@/lib/supabase/server";
 import { almarai } from "@/app/_fonts/fonts";
+import Accordion from "@/app/components/Accordion";
+import PersianNumber from "@/app/components/PersianNumber";
+import { getCategoryLabel } from "@/app/constants/ticketCategories";
+import { createClient } from "@/lib/supabase/server";
+import Image from "next/image";
 import {
     FaCheckCircle,
-    FaChevronDown,
     FaInbox,
     FaPhoneAlt,
     FaRegCalendarAlt,
@@ -11,14 +14,11 @@ import {
     FaRegClock,
     FaRegCommentDots,
     FaRegComments,
-    FaRegUser,
     FaUser,
     FaUserShield,
 } from "react-icons/fa";
-import ReplyTicketButton from "./ReplyTicketButton";
 import Pagination from "../reviews/Pagination";
-import PersianNumber from "@/app/components/PersianNumber";
-import { getCategoryLabel } from "@/app/constants/ticketCategories"; // 👈
+import ReplyTicketButton from "./ReplyTicketButton";
 
 function formatDay(dateString) {
     return new Intl.DateTimeFormat("fa-IR", {
@@ -112,67 +112,65 @@ export default async function TicketList({ searchParams }) {
                 );
 
                 return (
-                    <details
+                    <Accordion
                         key={ticket.id}
-                        dir="rtl"
-                        className="group overflow-hidden rounded-sm border border-amber-800/30 bg-amber-800/5 dark:border-night-700 dark:bg-night-800"
-                    >
-                        <summary className="relative grid cursor-pointer list-none grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-3 px-4 py-3.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-500/60 sm:grid-cols-[auto_1fr_auto_auto] sm:gap-x-4 sm:px-5 [&::-webkit-details-marker]:hidden">
-                            <span
-                                aria-hidden="true"
-                                className={`absolute inset-y-0 start-0 w-0.5 ${status.stripe}`}
-                            />
-
-                            <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-sky-100 font-bold text-sky-700 sm:h-12 sm:w-12 dark:bg-sky-500/20 dark:text-sky-300 border border-sky-700/50">
-                                {ticket.profiles?.avatar_url ? (
-                                    <img
-                                        src={ticket.profiles.avatar_url}
-                                        alt="آواتار"
-                                        className="h-full w-full object-cover"
-                                    />
-                                ) : (
-                                    <span className="text-base">{initial}</span>
-                                )}
-                            </span>
-
-                            <span className="block min-w-0">
-                                <span className="flex items-center gap-2  truncate text-base text-night-900 dark:text-cream-50">
-                                    <FaRegUser className="text-xs" />
-                                    {senderName}
-                                </span>
-                                <span className="mt-0.5 flex items-center gap-1.5 text-xs text-night-700/70 dark:text-cream-50/60">
-                                    <FaRegCommentDots className="shrink-0" />
-                                    <span className="truncate">
-                                        {getCategoryLabel(ticket.category)}
-                                    </span>
-                                </span>
-                            </span>
-
-                            <span className="order-last col-span-3 flex items-center justify-between gap-4 border-t border-cream-300/70 pt-3 sm:order-none sm:col-span-1 sm:justify-end sm:gap-5 sm:border-0 sm:pt-0 dark:border-night-700/70">
+                        summary={
+                            <>
                                 <span
-                                    className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium ${status.classes}`}
-                                >
-                                    {status.icon} {status.label}
+                                    aria-hidden="true"
+                                    className={`absolute inset-y-0 start-0 w-0.5 ${status.stripe}`}
+                                />
+
+                                <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-sky-700/50 bg-sky-100 font-bold text-sky-700 sm:h-12 sm:w-12 dark:bg-sky-500/20 dark:text-sky-300">
+                                    {ticket.profiles?.avatar_url ? (
+                                        <Image
+                                            src={ticket.profiles.avatar_url}
+                                            alt="آواتار"
+                                            className="h-full w-full object-cover"
+                                            fill
+                                        />
+                                    ) : (
+                                        <span className="text-base">
+                                            {initial}
+                                        </span>
+                                    )}
                                 </span>
 
-                                <span className="flex flex-col gap-1 text-[11px] text-night-700/70 dark:text-cream-50/60">
-                                    <span className="inline-flex items-center gap-1.5">
-                                        <FaRegCalendarAlt className="shrink-0 text-night-700/50 dark:text-cream-50/40" />
-                                        {formatDay(ticket.created_at)}
+                                <span className="block min-w-0">
+                                    <span className="flex items-center gap-2 truncate text-base text-night-900 dark:text-cream-50">
+                                        {senderName}
                                     </span>
-                                    <span className="inline-flex items-center gap-1.5">
-                                        <FaRegClock className="shrink-0 text-night-700/50 dark:text-cream-50/40" />
-                                        {formatTime(ticket.created_at)}
+                                    <span className="mt-0.5 flex items-center gap-1.5 text-xs text-night-700/70 dark:text-cream-50/60">
+                                        <FaRegCommentDots className="shrink-0" />
+                                        <span className="truncate">
+                                            {getCategoryLabel(ticket.category)}
+                                        </span>
                                     </span>
                                 </span>
-                            </span>
 
-                            <span className="border border-amber-800/30 dark:border-white/20 flex h-8 w-8 items-center justify-center rounded-full bg-amber-800/15 text-night-700/70 dark:bg-night-700 dark:text-cream-50/70">
-                                <FaChevronDown className="text-xs transition-transform duration-300 group-open:rotate-180 motion-reduce:transition-none" />
-                            </span>
-                        </summary>
+                                <span className="order-last col-span-3 flex items-center justify-between gap-4 border-t border-cream-300/70 pt-3 sm:order-none sm:col-span-1 sm:justify-end sm:gap-5 sm:border-0 sm:pt-0 dark:border-night-700/70">
+                                    <span
+                                        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium ${status.classes}`}
+                                    >
+                                        {status.icon} {status.label}
+                                    </span>
 
-                        <div className="border-t border-cream-300 dark:border-night-700">
+                                    <span className="flex flex-col gap-1 text-[11px] text-night-700/70 dark:text-cream-50/60">
+                                        <span className="inline-flex items-center gap-1.5">
+                                            <FaRegCalendarAlt className="shrink-0 text-night-700/50 dark:text-cream-50/40" />
+                                            {formatDay(ticket.created_at)}
+                                        </span>
+                                        <span className="inline-flex items-center gap-1.5">
+                                            <FaRegClock className="shrink-0 text-night-700/50 dark:text-cream-50/40" />
+                                            {formatTime(ticket.created_at)}
+                                        </span>
+                                    </span>
+                                </span>
+                            </>
+                        }
+                    >
+                        <div>
+                            {/* هدر اطلاعات تیکت */}
                             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 bg-amber-800/10 px-4 py-3 text-xs text-night-700/80 sm:px-5 dark:bg-night-900/30 dark:text-cream-50/70">
                                 <h3
                                     className={`${almarai.className} text-sm font-bold text-night-900 dark:text-cream-50`}
@@ -206,6 +204,7 @@ export default async function TicketList({ searchParams }) {
                                 </span>
                             </div>
 
+                            {/* پیام‌ها */}
                             <div className="flex flex-col gap-1 bg-amber-800/10 px-3 py-4 sm:px-5 dark:bg-night-900/50">
                                 {messages.map((msg, i) => {
                                     const isAdminMessage =
@@ -305,6 +304,7 @@ export default async function TicketList({ searchParams }) {
                                 })}
                             </div>
 
+                            {/* فوتر: پاسخ یا وضعیت بسته */}
                             <div className="flex justify-end border-t border-cream-300 px-4 py-3 sm:px-5 dark:border-night-700">
                                 {ticket.status !== "closed" ? (
                                     <ReplyTicketButton
@@ -326,7 +326,7 @@ export default async function TicketList({ searchParams }) {
                                 )}
                             </div>
                         </div>
-                    </details>
+                    </Accordion>
                 );
             })}
 

@@ -28,8 +28,7 @@ export default function ReviewActions({ reviewId, currentStatus }) {
     if (currentStatus === "approved") {
         return (
             <span className="inline-flex items-center gap-1 text-xs font-medium text-white bg-emerald-400 dark:bg-emerald-500 px-2 py-1 rounded-sm">
-                <FaCheck className="text-white" />{" "}
-                تایید شده
+                <FaCheck className="text-white" /> تایید شده
             </span>
         );
     }
@@ -37,8 +36,7 @@ export default function ReviewActions({ reviewId, currentStatus }) {
     if (currentStatus === "rejected") {
         return (
             <span className="inline-flex items-center gap-1 text-xs font-medium text-white bg-red-500 dark:bg-red-500 px-2 py-1 rounded-sm">
-                <FaTimes className="text-white" />{" "}
-                رد شده
+                <FaTimes className="text-white" /> رد شده
             </span>
         );
     }
@@ -49,14 +47,18 @@ export default function ReviewActions({ reviewId, currentStatus }) {
             <button
                 onClick={() => handleUpdate("approved")}
                 disabled={pending}
-                className="flex items-center gap-1 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-medium transition disabled:opacity-50"
+                className={`flex items-center gap-1 hover:cursor-pointer px-4 py-1.5 rounded-sm text-xs sm:text-sm font-medium text-blue-500 dark:text-blue-400 border border-blue-600/30 bg-blue-600/15 shadow-sm hover:-translate-y-0.5 ${
+                    pending && "grayscale-100 hover:translate-y-0"
+                } transition-all duration-200`}
             >
                 <FaCheck /> تایید
             </button>
             <button
                 onClick={() => handleUpdate("rejected")}
                 disabled={pending}
-                className="flex items-center gap-1 px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-medium transition disabled:opacity-50"
+                className={`flex items-center gap-1 hover:cursor-pointer px-4 py-1.5 rounded-sm text-xs sm:text-sm font-medium text-red-500 dark:text-red-400 border border-red-600/30 bg-red-600/15 shadow-sm hover:-translate-y-0.5 ${
+                    pending && "grayscale-100 hover:translate-y-0"
+                } transition-all duration-200`}
             >
                 <FaTimes /> رد
             </button>
