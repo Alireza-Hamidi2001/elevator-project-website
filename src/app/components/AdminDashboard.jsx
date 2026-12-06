@@ -176,7 +176,7 @@ const DASH_CSS = `
 const CARD =
     "rounded-xl border border-amber-800/30 bg-amber-800/5 dark:border-night-700 dark:bg-night-900";
 const MUTED = "text-night-700/55 dark:text-cream-50/55";
-const AXIS_TICK = { fill: "currentColor", fontSize: 11 };
+const AXIS_TICK = { fill: "currentColor", fontSize: 10 };
 
 function ChartCard({ title, subtitle, action, className = "", children }) {
     return (
@@ -422,18 +422,6 @@ function AttentionList({ items, total }) {
 function AnnualChart({ months, animate }) {
     return (
         <>
-            <div className="mb-3 flex flex-wrap gap-x-6 gap-y-1 text-xs text-night-700/70 dark:text-cream-50/70">
-                {Object.entries(SERIES).map(([key, s]) => (
-                    <span
-                        key={key}
-                        className="flex items-center gap-2"
-                    >
-                        <span className={`h-2.5 w-2.5 rounded-full ${s.dot}`} />
-                        {s.label}
-                    </span>
-                ))}
-            </div>
-
             <div className="h-64 text-night-700/60 dark:text-cream-50/60">
                 <ResponsiveContainer
                     width="100%"
@@ -470,7 +458,7 @@ function AnnualChart({ months, animate }) {
                         <CartesianGrid
                             vertical={false}
                             stroke="currentColor"
-                            strokeOpacity={0.12}
+                            strokeOpacity={0.15}
                         />
                         <XAxis
                             dataKey="label"
@@ -482,7 +470,7 @@ function AnnualChart({ months, animate }) {
                         />
                         <YAxis
                             orientation="right"
-                            width={76}
+                            width={15}
                             tickLine={false}
                             axisLine={false}
                             tick={AXIS_TICK}
@@ -522,6 +510,17 @@ function AnnualChart({ months, animate }) {
                         />
                     </AreaChart>
                 </ResponsiveContainer>
+            </div>
+            <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-xs text-night-700/70 dark:text-cream-50/70">
+                {Object.entries(SERIES).map(([key, s]) => (
+                    <span
+                        key={key}
+                        className="flex items-center gap-2"
+                    >
+                        <span className={`h-2.5 w-2.5 rounded-full ${s.dot}`} />
+                        {s.label}
+                    </span>
+                ))}
             </div>
         </>
     );

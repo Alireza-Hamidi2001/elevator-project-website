@@ -13,6 +13,7 @@ import AdminDashboard from "./AdminDashboard";
 import Link from "next/link";
 import { MdHome } from "react-icons/md";
 import { getContractState } from "@/lib/contract";
+import Image from "next/image";
 
 // ────────────────────────────────────────────────────────
 // ثابت‌ها و توابع کمکی (بیرون از کامپوننت)
@@ -107,14 +108,14 @@ const CONTRACT_TONES = {
         ping: "bg-red-400/60",
     },
     warning: {
-        badge: "bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300",
+        badge: "border border-amber-700/40 dark:border-amber-300 bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300",
         text: "text-amber-700 dark:text-amber-300",
         fill: "bg-linear-to-l from-amber-300 to-amber-500 shadow-amber-500/30",
         thumb: "border-amber-500",
         ping: "bg-amber-400/60",
     },
     ok: {
-        badge: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300",
+        badge: "border border-emerald-700/40 dark:border-emerald-300 bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300",
         text: "text-emerald-700 dark:text-emerald-300",
         fill: "bg-linear-to-l from-emerald-300 to-emerald-500 shadow-emerald-500/30",
         thumb: "border-emerald-500",
@@ -245,13 +246,13 @@ export default function ProfileCard({ profile, adminStats = null }) {
                 {/* آواتار + نام */}
                 <div className="relative -mt-12 flex flex-col items-center gap-4 sm:-mt-14 sm:flex-row sm:items-end sm:gap-5">
                     <div className="relative shrink-0">
-                        <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full text-3xl font-bold text-white shadow-lg shadow-blue-500/25 ring-4 ring-white sm:h-28 sm:w-28 dark:ring-night-800">
+                        <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full text-3xl font-bold text-amber-800/30 dark:text-white shadow-md shadow-black dark:shadow-white ring-4 ring-white sm:h-28 sm:w-28 dark:ring-night-800 bg-cream-50 dark:bg-night-900 border border-amber-800/30 dark:border-night-700">
                             {profile?.avatar_url ? (
-                                // eslint-disable-next-line @next/next/no-img-element
-                                <img
+                                <Image
                                     src={profile.avatar_url}
                                     alt={fullName}
-                                    className="h-full w-full object-cover"
+                                    className="rounded-full h-full w-full object-cover"
+                                    fill
                                 />
                             ) : (
                                 profile?.first_name?.[0] ?? (
@@ -311,7 +312,7 @@ export default function ProfileCard({ profile, adminStats = null }) {
                             return (
                                 <div
                                     key={item.label}
-                                    className={`group flex items-start gap-3 p-3.5 rounded-xl border border-amber-800/30 dark:border-night-700 bg-amber-800/5 dark:bg-night-900 ${
+                                    className={`group shadow-lg shadow-black/10 dark:shadow-white/10 flex items-start gap-3 p-3.5 rounded-xl border border-amber-800/30 dark:border-night-700 bg-amber-800/5 dark:bg-night-900 ${
                                         item.fullWidth ? "sm:col-span-2" : ""
                                     }`}
                                 >
@@ -360,7 +361,7 @@ export default function ProfileCard({ profile, adminStats = null }) {
 
                 {/* قرارداد (فقط برای کاربر عادی) */}
                 {isUser && (
-                    <section className="mt-4 rounded-xl border border-amber-800/30 bg-amber-800/5 p-4 sm:p-5 dark:border-night-700 dark:bg-night-900">
+                    <section className="mt-4 rounded-xl border border-amber-800/30 shadow-lg shadow-black/10 dark:shadow-white/10 bg-amber-800/5 p-4 sm:p-5 dark:border-night-700 dark:bg-night-900">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                             <h3 className="flex items-center gap-2 text-sm text-night-900 dark:text-cream-50">
                                 <FaCalendarAlt

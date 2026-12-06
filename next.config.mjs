@@ -6,8 +6,9 @@ const nextConfig = {
         remotePatterns: [
             {
                 protocol: "https",
-                hostname: "randomuser.me",
-                pathname: "/api/portraits/**",
+                hostname: "uqxbogquqlphmvgtmwsk.supabase.co",
+                port: "",
+                pathname: "/storage/v1/object/public/**",
             },
         ],
     },
