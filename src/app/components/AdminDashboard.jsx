@@ -616,6 +616,7 @@ export default function AdminDashboard({ stats }) {
     const animate = !usePrefersReducedMotion();
     const searchParams = useSearchParams();
     const { kpis, contractStatus, attention, attentionTotal, finance } = stats;
+    console.log('*******************',stats);
 
     // ── دونات ──
     const pieData = contractStatus.map(({ key, value }) => ({
