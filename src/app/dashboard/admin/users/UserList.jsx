@@ -1,6 +1,7 @@
 // app/dashboard/admin/users/UserList.jsx
 import { almarai, estedad } from "@/app/_fonts/fonts";
 import { CONTRACT_TONE_CLASSES, getContractState } from "@/lib/contract";
+import { applyContractFilter, parseContractFilter } from "@/lib/contractFilter";
 import { createClient } from "@/lib/supabase/server";
 import { FaStar, FaUsers } from "react-icons/fa";
 import Pagination from "./Pagination";
@@ -39,15 +40,20 @@ export default async function UserList({ searchParams }) {
     const from = (page - 1) * LIMIT;
     const to = from + LIMIT - 1;
 
+    // فیلتر وضعیت قرارداد: warning | expired | ok | null (همه)
+    // مقدار خام URL اینجا اعتبارسنجی می‌شود
+    const contractFilter = parseContractFilter(params?.contract);
+
+    let query = supabase
+        .from("profiles")
+        .select(LIST_COLUMNS, { count: "exact" });
+    query = applyContractFilter(query, contractFilter);
+
     const {
         data: users,
         count,
         error,
-    } = await supabase
-        .from("profiles")
-        .select(LIST_COLUMNS, { count: "exact" })
-        .order("created_at", { ascending: false })
-        .range(from, to);
+    } = await query.order("created_at", { ascending: false }).range(from, to);
 
     if (error) {
         return (
@@ -245,7 +251,11 @@ export default async function UserList({ searchParams }) {
                 {(!users || users.length === 0) && (
                     <div className="flex flex-col items-center gap-3 px-6 py-16 text-night-700/50 dark:text-cream-50/50">
                         <FaUsers className="h-8 w-8 opacity-60" />
-                        <p className="text-sm">هیچ کاربری یافت نشد.</p>
+                        <p className="text-sm">
+                            {contractFilter
+                                ? "کاربری با این وضعیت قرارداد یافت نشد."
+                                : "هیچ کاربری یافت نشد."}
+                        </p>
                     </div>
                 )}
             </div>
