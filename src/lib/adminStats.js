@@ -3,11 +3,8 @@ import "server-only";
 
 import { getCurrentProfile } from "@/lib/profile";
 import { createClient } from "@/lib/supabase/server";
-import { getContractState } from "@/lib/contract"; // 👈 منبع واحد منطق
+import { getContractState } from "@/lib/contract";
 
-// ────────────────────────────────────────────────────────
-// ثابت‌ها
-// ────────────────────────────────────────────────────────
 const DAY_MS = 1000 * 60 * 60 * 24;
 const ATTENTION_LIMIT = 4;
 const MIN_YEAR = 1380;
@@ -27,9 +24,6 @@ const PERSIAN_MONTHS = [
     "اسفند",
 ];
 
-// ────────────────────────────────────────────────────────
-// تقویم شمسی (به وقت تهران) با Intl
-// ────────────────────────────────────────────────────────
 const tehranFormatter = new Intl.DateTimeFormat("en-US-u-ca-persian-nu-latn", {
     timeZone: "Asia/Tehran",
     year: "numeric",
@@ -70,9 +64,6 @@ function persianMonthStart(y, m) {
     throw new Error(`persianMonthStart: ${y}/${m} پیدا نشد`);
 }
 
-// ────────────────────────────────────────────────────────
-// تابع اصلی
-// ────────────────────────────────────────────────────────
 export async function getAdminStats({ year } = {}) {
     const me = await getCurrentProfile();
     if (me?.role !== "admin" || me?.is_active === false) return null;
@@ -80,7 +71,6 @@ export async function getAdminStats({ year } = {}) {
     try {
         const supabase = await createClient();
 
-        // ── سال انتخابی (اعتبارسنجی) ──
         const now = tehranParts(new Date());
         const currentYear = now.y;
         const parsed = Number.parseInt(year, 10);
@@ -91,7 +81,6 @@ export async function getAdminStats({ year } = {}) {
                 ? parsed
                 : currentYear;
 
-        // ۱۳ مرز: شروع ۱۲ ماه + شروع فروردین سال بعد
         const bounds = Array.from({ length: 13 }, (_, i) =>
             (i < 12
                 ? persianMonthStart(selectedYear, i + 1)
@@ -99,7 +88,8 @@ export async function getAdminStats({ year } = {}) {
             ).toISOString(),
         );
 
-        const [usersRes, ticketsRes, financeRes, firstInvoiceRes] =
+        // 👈 کوئری جدید: لیست فاکتورها با نام کاربر (برای نمایش در Tooltip)
+        const [usersRes, ticketsRes, financeRes, firstInvoiceRes, invoicesRes] =
             await Promise.all([
                 supabase
                     .from("profiles")
@@ -117,20 +107,30 @@ export async function getAdminStats({ year } = {}) {
                     .select("created_at")
                     .order("created_at", { ascending: true })
                     .limit(1),
+                // 👈 دریافت فاکتورها با نام کاربر برای هر ماه
+                supabase
+                    .from("invoices")
+                    .select(
+                        "id, created_at, user_id, profiles:user_id(first_name, last_name)",
+                    )
+                    .gte("created_at", bounds[0])
+                    .lt("created_at", bounds[12]),
             ]);
 
-        const failed = [usersRes, ticketsRes, financeRes, firstInvoiceRes].find(
-            (r) => r.error,
-        );
+        const failed = [
+            usersRes,
+            ticketsRes,
+            financeRes,
+            firstInvoiceRes,
+            invoicesRes,
+        ].find((r) => r.error);
         if (failed) throw new Error(failed.error.message);
 
-        // ── قراردادها (فقط کاربران فعال) ──
         const users = usersRes.data ?? [];
         const counts = { ok: 0, warning: 0, expired: 0, none: 0 };
         const attentionAll = [];
 
         for (const u of users.filter((u) => u.is_active)) {
-            // 👈 استفاده از getContractState (منبع واحد)
             const contract = getContractState(
                 u.contract_start_date,
                 u.contract_end_date,
@@ -141,13 +141,11 @@ export async function getAdminStats({ year } = {}) {
                 continue;
             }
 
-            // نگاشت tone به کلیدهای counts
             let status = contract.tone;
-            if (status === "started") status = "ok"; // "شروع نشده" را جزو ok حساب می‌کنیم
+            if (status === "started") status = "ok";
 
             counts[status] += 1;
 
-            // فقط منقضی‌شده‌ها و رو‌به‌پایان‌ها (≤ CONTRACT_WARNING_DAYS)
             if (status === "expired" || status === "warning") {
                 attentionAll.push({
                     id: u.id,
@@ -159,7 +157,28 @@ export async function getAdminStats({ year } = {}) {
         }
         attentionAll.sort((a, b) => a.days - b.days);
 
-        // ── گزارش مالی ۱۲ ماه سال انتخابی ──
+        // 👈 پردازش فاکتورها برای هر ماه
+        const invoiceList = invoicesRes.data ?? [];
+        const monthInvoices = Array.from({ length: 12 }, () => []);
+        for (const inv of invoiceList) {
+            const invDate = new Date(inv.created_at);
+            // پیدا کردن ماه شمسی
+            for (let i = 0; i < 12; i++) {
+                if (
+                    invDate >= new Date(bounds[i]) &&
+                    invDate < new Date(bounds[i + 1])
+                ) {
+                    monthInvoices[i].push({
+                        id: inv.id,
+                        customerName: inv.profiles
+                            ? `${inv.profiles.first_name} ${inv.profiles.last_name}`.trim()
+                            : "ناشناس",
+                    });
+                    break;
+                }
+            }
+        }
+
         const rows = new Map(
             (financeRes.data ?? []).map((r) => [Number(r.month_idx), r]),
         );
@@ -171,10 +190,10 @@ export async function getAdminStats({ year } = {}) {
                 invoiceCount: Number(r?.invoice_count ?? 0),
                 totalAmount: Number(r?.total_amount ?? 0),
                 paidAmount: Number(r?.paid_amount ?? 0),
+                invoices: monthInvoices[i] || [], // 👈 اضافه شد
             };
         });
 
-        // سال‌های قابل انتخاب
         const firstInvoice = firstInvoiceRes.data?.[0]?.created_at;
         const firstYear = firstInvoice
             ? tehranParts(new Date(firstInvoice)).y

@@ -1,8 +1,9 @@
+// app/dashboard/admin/AdminDashboard.jsx
 "use client";
 
 import { CONTRACT_WARNING_DAYS } from "@/lib/contract";
-import { useSearchParams } from "next/navigation";
-import { useSyncExternalStore } from "react";
+import { useSearchParams, useRouter } from "next/navigation"; // 👈 useRouter اضافه شد
+import { useSyncExternalStore, useTransition } from "react"; // 👈 useTransition اضافه شد
 import {
     FaCheckCircle,
     FaFileContract,
@@ -11,6 +12,7 @@ import {
     FaTicketAlt,
     FaUser,
     FaUsers,
+    FaSpinner, // 👈 برای لودر
 } from "react-icons/fa";
 import {
     Area,
@@ -42,7 +44,6 @@ const nfCompact = new Intl.NumberFormat("fa-IR", {
 
 const formatMoney = (v) => `${nf.format(v)} ${CURRENCY}`;
 
-// رنگ‌ها (hex برای SVG) + کلاس‌های کامل Tailwind (برای نوارها)
 const STATUS = {
     ok: {
         label: "عادی",
@@ -82,7 +83,6 @@ const REMAINING = { label: "مانده", color: "#f59e0b" };
 
 const EMPTY_SUMMARY = { invoiceCount: 0, totalAmount: 0, paidAmount: 0 };
 
-// جمع آمار یک ماه یا کل سال
 function summarize(months, selected) {
     if (selected === "annual") {
         return months.reduce(
@@ -90,14 +90,14 @@ function summarize(months, selected) {
                 invoiceCount: acc.invoiceCount + m.invoiceCount,
                 totalAmount: acc.totalAmount + m.totalAmount,
                 paidAmount: acc.paidAmount + m.paidAmount,
+                invoices: [...(acc.invoices || []), ...(m.invoices || [])],
             }),
-            EMPTY_SUMMARY,
+            { ...EMPTY_SUMMARY, invoices: [] },
         );
     }
     return months.find((m) => String(m.index) === selected) ?? EMPTY_SUMMARY;
 }
 
-// وضعیت نهایی: تسویه / مانده / اضافه‌پرداخت
 function settlement({ invoiceCount, totalAmount, paidAmount }) {
     if (invoiceCount === 0) {
         return {
@@ -124,7 +124,6 @@ function settlement({ invoiceCount, totalAmount, paidAmount }) {
     };
 }
 
-// احترام به prefers-reduced-motion برای انیمیشن‌های Recharts
 const REDUCED_QUERY = "(prefers-reduced-motion: reduce)";
 function subscribeReducedMotion(callback) {
     const mq = window.matchMedia(REDUCED_QUERY);
@@ -139,7 +138,6 @@ function usePrefersReducedMotion() {
     );
 }
 
-// انیمیشن شمارش اعداد + پر شدن نوارها
 const DASH_CSS = `
 @property --dash-n {
     syntax: "<integer>";
@@ -234,7 +232,7 @@ function KpiCard({ icon: Icon, label, value, iconClass }) {
     );
 }
 
-function SummaryStat({ label, value, unit, valueClass = "" }) {
+function SummaryStat({ label, value, unit, valueClass = "", tooltip }) {
     return (
         <div className="rounded-lg border border-amber-800/20 bg-white/60 p-3 dark:border-night-700 dark:bg-night-800/60">
             <p className={`text-xs ${MUTED}`}>{label}</p>
@@ -248,6 +246,20 @@ function SummaryStat({ label, value, unit, valueClass = "" }) {
                     </span>
                 )}
             </p>
+            {tooltip && tooltip.length > 0 && (
+                <div className="mt-1 text-xs text-night-700/60 dark:text-cream-50/60">
+                    <div className="max-h-16 overflow-y-auto">
+                        {tooltip.map((name, i) => (
+                            <div
+                                key={i}
+                                className="truncate"
+                            >
+                                {name}
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            )}
         </div>
     );
 }
@@ -321,18 +333,18 @@ function AttentionList({ items, total }) {
                             className="rounded border border-red-500/30 dark:border-red-400/25 bg-red-500/5 dark:bg-red-500/10 p-3"
                         >
                             <div className="flex items-center justify-between gap-3 text-sm">
-                                <div className="flex items-center gap-2  truncate font-medium text-night-900 dark:text-cream-50">
+                                <div className="flex items-center gap-2 truncate font-medium text-night-900 dark:text-cream-50">
                                     <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-red-50 text-sm font-bold text-red-600 border border-red-400/25 ring-red-100 dark:bg-red-900/20 dark:text-red-300">
                                         {u.avatar_url ? (
                                             <Image
                                                 src={u.avatar_url}
-                                                alt={fullName}
+                                                alt={u.name}
+                                                width={32}
+                                                height={32}
                                                 className="h-full w-full object-cover"
                                             />
                                         ) : (
-                                            <span aria-hidden="true">
-                                                <FaUser />
-                                            </span>
+                                            <FaUser />
                                         )}
                                     </div>
                                     {u.name}
@@ -352,24 +364,22 @@ function AttentionList({ items, total }) {
                             className="rounded-lg border border-amber-800/20 bg-white/60 p-3 dark:border-night-700 dark:bg-night-800/60"
                         >
                             <div className="flex items-center justify-between gap-3 text-sm">
-                                <span className="flex items-center gap-1 truncate font-medium text-night-900 dark:text-cream-50">
-                                    <div className="flex items-center gap-2  truncate font-medium text-night-900 dark:text-cream-50">
-                                        <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-transparent text-sm font-bold border border-amber-400/25 ring-amber-100 text-amber-700 dark:text-amber-300 dark:bg-amber-700/10 dark:ring-amber-700/20">
-                                            {u.avatar_url ? (
-                                                <Image
-                                                    src={u.avatar_url}
-                                                    alt={fullName}
-                                                    className="h-full w-full object-cover"
-                                                />
-                                            ) : (
-                                                <span aria-hidden="true">
-                                                    <FaUser />
-                                                </span>
-                                            )}
-                                        </div>
-                                        {u.name}
+                                <div className="flex items-center gap-2 truncate font-medium text-night-900 dark:text-cream-50">
+                                    <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-transparent text-sm font-bold border border-amber-400/25 ring-amber-100 text-amber-700 dark:text-amber-300 dark:bg-amber-700/10 dark:ring-amber-700/20">
+                                        {u.avatar_url ? (
+                                            <Image
+                                                src={u.avatar_url}
+                                                alt={u.name}
+                                                width={32}
+                                                height={32}
+                                                className="h-full w-full object-cover"
+                                            />
+                                        ) : (
+                                            <FaUser />
+                                        )}
                                     </div>
-                                </span>
+                                    {u.name}
+                                </div>
                                 <span className="shrink-0 text-xs text-amber-700 dark:text-amber-300">
                                     {u.days === 0
                                         ? "امروز پایان می‌یابد"
@@ -415,9 +425,6 @@ function AttentionList({ items, total }) {
     );
 }
 
-// ────────────────────────────────────────────────────────
-// نمودارهای مالی
-// ────────────────────────────────────────────────────────
 function AnnualChart({ months, animate }) {
     return (
         <>
@@ -459,22 +466,20 @@ function AnnualChart({ months, animate }) {
                             stroke="currentColor"
                             strokeOpacity={0.15}
                         />
+                        {/* 👈 تنظیمات XAxis برای جلوگیری از بریدگی متن */}
                         <XAxis
                             dataKey="label"
                             reversed
                             interval={0}
                             tickLine={false}
                             axisLine={false}
-                            tick={{ ...AXIS_TICK, fontSize: 10 }}
+                            tick={{ ...AXIS_TICK, fontSize: 9 }}
+                            tickMargin={4} // 👈 فاصله از محور
+                            angle={-45} // 👈 زاویه ۴۵ درجه
+                            textAnchor="end" // 👈 تراز متن
+                            height={50} // 👈 ارتفاع اختصاص داده شده به برچسب‌ها
                         />
-                        <YAxis
-                            orientation="right"
-                            width={15}
-                            tickLine={false}
-                            axisLine={false}
-                            tick={AXIS_TICK}
-                            tickFormatter={(v) => nfCompact.format(v)}
-                        />
+                        {/* YAxis حذف شد */}
                         <Tooltip
                             content={<ChartTooltip unit={CURRENCY} />}
                             cursor={{
@@ -569,14 +574,7 @@ function MonthChart({ summary, animate }) {
                         axisLine={false}
                         tick={{ ...AXIS_TICK, fontSize: 12 }}
                     />
-                    <YAxis
-                        orientation="right"
-                        width={76}
-                        tickLine={false}
-                        axisLine={false}
-                        tick={AXIS_TICK}
-                        tickFormatter={(v) => nfCompact.format(v)}
-                    />
+                    {/* YAxis حذف شد */}
                     <Tooltip
                         content={
                             <ChartTooltip
@@ -608,16 +606,14 @@ function MonthChart({ summary, animate }) {
     );
 }
 
-// ────────────────────────────────────────────────────────
-// کامپوننت اصلی
-// ────────────────────────────────────────────────────────
 export default function AdminDashboard({ stats }) {
     const animate = !usePrefersReducedMotion();
     const searchParams = useSearchParams();
-    const { kpis, contractStatus, attention, attentionTotal, finance } = stats;
-    console.log('*******************',stats);
+    const router = useRouter();
+    const [isPending, startTransition] = useTransition(); // 👈 useTransition
 
-    // ── دونات ──
+    const { kpis, contractStatus, attention, attentionTotal, finance } = stats;
+
     const pieData = contractStatus.map(({ key, value }) => ({
         key,
         name: STATUS[key].label,
@@ -626,7 +622,6 @@ export default function AdminDashboard({ stats }) {
     }));
     const pieTotal = pieData.reduce((sum, d) => sum + d.value, 0);
 
-    // ── فیلتر مالی ──
     const yearParam = Number(searchParams.get("year"));
     const selectedYear = finance.years.includes(yearParam)
         ? yearParam
@@ -650,11 +645,27 @@ export default function AdminDashboard({ stats }) {
         ? `گزارش مالی سالانه ${nfYear.format(finance.year)}`
         : `گزارش مالی ${monthInfo?.label ?? ""} ${nfYear.format(finance.year)}`;
 
+    const invoiceCustomers = summary.invoices
+        ? [...new Set(summary.invoices.map((inv) => inv.customerName))]
+        : [];
+
+    // 👈 تابع برای تغییر فیلتر با useTransition
+    function handleFilterChange(key, value) {
+        const params = new URLSearchParams(searchParams);
+        if (value) {
+            params.set(key, value);
+        } else {
+            params.delete(key);
+        }
+        startTransition(() => {
+            router.push(`?${params.toString()}`);
+        });
+    }
+
     return (
         <div className="space-y-4">
             <style dangerouslySetInnerHTML={{ __html: DASH_CSS }} />
 
-            {/* شاخص‌های کلیدی */}
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                 <KpiCard
                     icon={FaUsers}
@@ -679,7 +690,6 @@ export default function AdminDashboard({ stats }) {
             </div>
 
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
-                {/* دونات: وضعیت قراردادها */}
                 <ChartCard
                     title="وضعیت قراردادها"
                     subtitle={`«رو به پایان» یعنی ${nf.format(
@@ -758,7 +768,6 @@ export default function AdminDashboard({ stats }) {
                     )}
                 </ChartCard>
 
-                {/* قراردادهای نیازمند توجه */}
                 <ChartCard
                     title="قراردادهای نیازمند توجه"
                     subtitle={`کاربرانی که ${nf.format(
@@ -773,7 +782,6 @@ export default function AdminDashboard({ stats }) {
                 </ChartCard>
             </div>
 
-            {/* گزارش مالی */}
             <ChartCard
                 title={financeTitle}
                 subtitle="مبالغ به ریال · پرداخت‌ها به ماه صدور فاکتور نسبت داده می‌شوند"
@@ -783,6 +791,8 @@ export default function AdminDashboard({ stats }) {
                         years={finance.years}
                         month={selectedMonth}
                         months={finance.months}
+                        onFilterChange={handleFilterChange} // 👈 پاس دادن تابع
+                        isPending={isPending} // 👈 پاس دادن وضعیت
                     />
                 }
             >
@@ -791,6 +801,7 @@ export default function AdminDashboard({ stats }) {
                         label="تعداد فاکتورهای صادرشده"
                         value={nf.format(summary.invoiceCount)}
                         unit="فاکتور"
+                        tooltip={invoiceCustomers}
                     />
                     <SummaryStat
                         label="مبلغ کل فاکتورها"
@@ -809,7 +820,13 @@ export default function AdminDashboard({ stats }) {
                     />
                 </div>
 
-                {summary.invoiceCount === 0 ? (
+                {/* 👈 اگر در حال لود است، اسپینر نشان بده */}
+                {isPending ? (
+                    <div className="flex h-64 items-center justify-center gap-3 text-night-700/60 dark:text-cream-50/60">
+                        <FaSpinner className="h-6 w-6 animate-spin" />
+                        <p className="text-sm">در حال بارگذاری...</p>
+                    </div>
+                ) : summary.invoiceCount === 0 ? (
                     <EmptyState>
                         {isAnnual
                             ? "در این سال فاکتوری صادر نشده است."
