@@ -116,7 +116,7 @@ export default async function ReviewList({ searchParams }) {
                                     {review.profiles?.avatar_url ? (
                                         <Image
                                             src={review.profiles.avatar_url}
-                                            alt={senderName}    
+                                            alt={senderName}
                                             className="h-fit w-fit object-cover"
                                             fill
                                         />
@@ -131,11 +131,21 @@ export default async function ReviewList({ searchParams }) {
                                     <span className="flex items-center gap-2 truncate text-base text-night-900 dark:text-cream-50">
                                         {senderName}
                                     </span>
-                                    <span className="mt-0.5 flex items-center gap-1.5 text-xs text-night-700/70 dark:text-cream-50/60">
-                                        <FaRegComments className="shrink-0" />
-                                        <span className="truncate">
-                                            نظر کاربر
-                                        </span>
+                                    <span className="inline-flex items-center gap-1.5 text-sm text-night-900/50 dark:text-cream-50/50 mt-2">
+                                        <FaPhoneAlt className="text-[11px]" />
+                                        {phone ? (
+                                            <a
+                                                href={`tel:${phone}`}
+                                                dir="ltr"
+                                                className="hover:underline"
+                                            >
+                                                <PersianNumber value={phone} />
+                                            </a>
+                                        ) : (
+                                            <span>
+                                                خطا در نمایش شماره همراه کاربر.
+                                            </span>
+                                        )}
                                     </span>
                                 </span>
 
@@ -177,34 +187,17 @@ export default async function ReviewList({ searchParams }) {
                                         </span>
                                     ))}
                                 </span>
-
-                                <span className="inline-flex items-center gap-1.5">
-                                    <FaPhoneAlt className="text-[11px]" />
-                                    {phone ? (
-                                        <a
-                                            href={`tel:${phone}`}
-                                            dir="ltr"
-                                            className="hover:underline"
-                                        >
-                                            <PersianNumber value={phone} />
-                                        </a>
-                                    ) : (
-                                        <span>
-                                            خطا در نمایش شماره همراه کاربر.
-                                        </span>
-                                    )}
-                                </span>
                             </div>
 
                             {/* متن نظر */}
                             <div className="bg-amber-800/10 px-4 py-4 sm:px-5 dark:bg-night-900/50">
-                                <p className="whitespace-pre-wrap break-words text-sm leading-7 text-night-900 dark:text-cream-50">
+                                <p className="rounded-xl whitespace-pre-wrap wrap-break-word text-sm leading-7 text-night-900 dark:text-cream-50">
                                     {review.body}
                                 </p>
                             </div>
 
                             {/* فوتر: دکمه‌های عملیات */}
-                            <div className="flex justify-end border-t border-cream-300 px-4 py-3 sm:px-5 dark:border-night-700">
+                            <div className="flex dark:bg-night-900/60 justify-end border-t border-cream-300 px-4 py-3 sm:px-5 dark:border-night-700/50">
                                 <ReviewActions
                                     reviewId={review.id}
                                     currentStatus={review.status}

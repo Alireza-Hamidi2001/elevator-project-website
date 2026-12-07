@@ -320,8 +320,7 @@ export default async function TicketList({ searchParams }) {
                                     />
                                 ) : (
                                     <span className="inline-flex items-center gap-2 text-xs font-medium text-emerald-700 dark:text-emerald-400">
-                                        <FaCheckCircle /> به این تیکت پاسخ داده
-                                        شده است و بسته شده است
+                                        <FaCheckCircle /> به این تیکت پاسخ داده شده است
                                     </span>
                                 )}
                             </div>
