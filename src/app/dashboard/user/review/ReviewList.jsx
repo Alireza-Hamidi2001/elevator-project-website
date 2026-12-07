@@ -1,9 +1,8 @@
 // app/dashboard/user/review/ReviewList.jsx
+import { estedad } from "@/app/_fonts/fonts";
 import { createClient } from "@/lib/supabase/server";
 import Link from "next/link";
-import { FaStar, FaRegStar } from "react-icons/fa";
-import PersianNumber from "@/app/components/PersianNumber";
-import { estedad } from "@/app/_fonts/fonts";
+import { FaRegStar, FaStar } from "react-icons/fa";
 
 // تابع فرمت تاریخ شمسی
 function formatDate(dateString) {

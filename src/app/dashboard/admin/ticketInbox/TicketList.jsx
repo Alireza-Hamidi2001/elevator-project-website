@@ -121,12 +121,12 @@ export default async function TicketList({ searchParams }) {
                                     className={`absolute inset-y-0 start-0 w-0.5 ${status.stripe}`}
                                 />
 
-                                <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-sky-700/50 bg-sky-100 font-bold text-sky-700 sm:h-12 sm:w-12 dark:bg-sky-500/20 dark:text-sky-300">
+                                <span className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-sky-700/50 bg-sky-100 font-bold text-sky-700 sm:h-12 sm:w-12 dark:bg-sky-500/20 dark:text-sky-300">
                                     {ticket.profiles?.avatar_url ? (
                                         <Image
                                             src={ticket.profiles.avatar_url}
                                             alt="آواتار"
-                                            className="h-full w-full object-cover"
+                                            className="h-fit w-fit object-cover"
                                             fill
                                         />
                                     ) : (

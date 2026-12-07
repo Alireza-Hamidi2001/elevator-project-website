@@ -338,12 +338,8 @@ function AttentionList({ items, total }) {
                                     {u.name}
                                 </div>
                                 <span className="shrink-0 text-xs text-red-600 dark:text-red-300">
-                                    {nf.format(Math.abs(u.days) === 0)
-                                        ? "قرارداد در روزی که گذشت منقضی شد"
-                                        : ` قرارداد ${nf.format(
-                                              Math.abs(u.days),
-                                          )} روز
-                                    پیش منقضی شده است`}
+                                    {nf.format(Math.abs(u.days))} روز پیش منقضی
+                                    شده است
                                 </span>
                             </div>
                             <p className="mt-1.5 text-xs text-red-600/90 dark:text-red-300/90">
