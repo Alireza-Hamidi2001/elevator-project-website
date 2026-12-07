@@ -1,10 +1,9 @@
 // app/dashboard/admin/FinanceFilter.jsx
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
-import CustomSelect from "@/app/components/CustomSelect";
 import { estedad } from "@/app/_fonts/fonts";
-import { FaSpinner } from "react-icons/fa"; // 👈 برای لودر
+import CustomSelect from "@/app/components/CustomSelect";
+import { useRouter, useSearchParams } from "next/navigation";
 
 export default function FinanceFilter({
     year,
@@ -65,10 +64,7 @@ export default function FinanceFilter({
                     placeholder="ماه"
                 />
             </div>
-            {/* 👈 نمایش اسپینر کوچک کنار فیلترها */}
-            {isPending && (
-                <FaSpinner className="h-4 w-4 animate-spin text-night-700/60 dark:text-cream-50/60" />
-            )}
+            
         </div>
     );
 }

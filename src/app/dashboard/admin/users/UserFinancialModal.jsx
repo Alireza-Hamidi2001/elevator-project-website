@@ -21,6 +21,7 @@ const fmtMoney = (n) => toFaDigits(Number(n || 0).toLocaleString("en-US"));
 const BOX =
     "border border-amber-800/30 bg-amber-800/5 dark:border-night-700 dark:bg-night-800";
 
+
 export default function UserFinancialModal({ user, open, onClose }) {
     const [loading, setLoading] = useState(true);
     const [data, setData] = useState({
@@ -44,7 +45,7 @@ export default function UserFinancialModal({ user, open, onClose }) {
                 // ۱. فاکتورها را بگیر
                 const { data: invoices, error: invError } = await supabase
                     .from("invoices")
-                    .select("id, issued_date, grand_total, created_at")
+                    .select("id, issued_date, grand_total")
                     .eq("user_id", user.id)
                     .order("created_at", { ascending: false });
 
@@ -295,7 +296,6 @@ export default function UserFinancialModal({ user, open, onClose }) {
                 isOpen={paymentModalOpen}
                 onClose={() => setPaymentModalOpen(false)}
                 invoices={data.invoices}
-                allInvoices={data.invoices} // 👈 اضافه شد (برای اعتبارسنجی)
                 onSuccess={handlePaymentSuccess}
             />
         </div>,

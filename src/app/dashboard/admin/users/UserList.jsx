@@ -71,7 +71,7 @@ export default async function UserList({ searchParams }) {
 
             <div className="overflow-x-auto rounded-md border border-cream-200 bg-white shadow-sm dark:border-night-700 dark:bg-night-900">
                 <table
-                    className={`w-full min-w-[44rem] border border-white/40 text-sm ${estedad.className}`}
+                    className={`w-full min-w-[44rem] border border-white/5 text-sm ${estedad.className}`}
                 >
                     <thead
                         className={`${almarai.className} bg-amber-800 text-cream-50 dark:bg-black dark:text-white border border-white/40`}

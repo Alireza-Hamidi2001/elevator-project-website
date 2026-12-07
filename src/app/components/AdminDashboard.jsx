@@ -2,20 +2,20 @@
 "use client";
 
 import { CONTRACT_WARNING_DAYS } from "@/lib/contract";
-import { useSearchParams, useRouter } from "next/navigation";
+import Image from "next/image";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useSyncExternalStore, useTransition } from "react";
 import {
     FaCheckCircle,
     FaFileContract,
     FaHourglassHalf,
-    FaRegUser,
+    FaInfoCircle,
     FaTicketAlt,
     FaUser,
-    FaUsers,
-    FaSpinner,
-    FaInfoCircle,
     FaUserCircle,
+    FaUsers
 } from "react-icons/fa";
+import { IoIosWarning } from "react-icons/io";
 import {
     Area,
     AreaChart,
@@ -27,13 +27,10 @@ import {
     PieChart,
     ResponsiveContainer,
     Tooltip,
-    XAxis,
-    YAxis,
+    XAxis
 } from "recharts";
 import { estedad } from "../_fonts/fonts";
 import FinanceFilter from "./FinanceFilter";
-import { IoIosWarning } from "react-icons/io";
-import Image from "next/image";
 import SpinnerMini from "./SpinnerMini";
 
 const CURRENCY = "ریال";

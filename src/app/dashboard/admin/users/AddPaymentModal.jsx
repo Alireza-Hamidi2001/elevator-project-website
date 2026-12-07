@@ -44,7 +44,6 @@ export default function AddPaymentModal({
     isOpen,
     onClose,
     invoices,
-    allInvoices,
     onSuccess,
 }) {
     if (!isOpen) return null;
@@ -54,14 +53,13 @@ export default function AddPaymentModal({
             key="add-payment"
             onClose={onClose}
             invoices={invoices}
-            allInvoices={allInvoices}
             onSuccess={onSuccess}
         />,
         document.body,
     );
 }
 
-function AddPaymentForm({ onClose, invoices, allInvoices, onSuccess }) {
+function AddPaymentForm({ onClose, invoices, onSuccess }) {
     const availableInvoices = invoices.filter((inv) => {
         const paid = (inv.payments || []).reduce(
             (s, p) => s + Number(p.amount || 0),
@@ -113,20 +111,6 @@ function AddPaymentForm({ onClose, invoices, allInvoices, onSuccess }) {
         maxAmount = Number(selectedInvoice.grand_total) - paid;
     }
 
-    function getPersianMonthYear(dateString) {
-        const date = new Date(dateString);
-        const parts = new Intl.DateTimeFormat("fa-IR", {
-            calendar: "persian",
-            year: "numeric",
-            month: "numeric",
-        }).formatToParts(date);
-
-        const year = parts.find((p) => p.type === "year")?.value;
-        const month = parts.find((p) => p.type === "month")?.value;
-        return { year: Number(year), month: Number(month) };
-    }
-
-    // در handleSubmit:
     async function handleSubmit(e) {
         e.preventDefault();
         const numAmount = Number(amount);
@@ -141,24 +125,6 @@ function AddPaymentForm({ onClose, invoices, allInvoices, onSuccess }) {
         }
         if (!paymentDate || !paymentTime) {
             toast.error("لطفاً تاریخ و ساعت پرداخت را وارد کنید.");
-            return;
-        }
-
-        // 👈 اعتبارسنجی: آیا در ماه شمسی انتخاب‌شده فاکتوری صادر شده است؟
-        const selectedPersian = getPersianMonthYear(paymentDate);
-        const hasInvoiceInMonth = invoices.some((inv) => {
-            if (!inv.created_at) return false;
-            const invPersian = getPersianMonthYear(inv.created_at);
-            return (
-                invPersian.year === selectedPersian.year &&
-                invPersian.month === selectedPersian.month
-            );
-        });
-
-        if (!hasInvoiceInMonth) {
-            toast.error(
-                "در این ماه فاکتوری برای این کاربر صادر نشده است. امکان ثبت پرداخت وجود ندارد.",
-            );
             return;
         }
 
