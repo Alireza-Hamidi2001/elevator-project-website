@@ -2,8 +2,8 @@
 "use client";
 
 import { CONTRACT_WARNING_DAYS } from "@/lib/contract";
-import { useSearchParams, useRouter } from "next/navigation"; // 👈 useRouter اضافه شد
-import { useSyncExternalStore, useTransition } from "react"; // 👈 useTransition اضافه شد
+import { useSearchParams, useRouter } from "next/navigation";
+import { useSyncExternalStore, useTransition } from "react";
 import {
     FaCheckCircle,
     FaFileContract,
@@ -12,7 +12,9 @@ import {
     FaTicketAlt,
     FaUser,
     FaUsers,
-    FaSpinner, // 👈 برای لودر
+    FaSpinner,
+    FaInfoCircle,
+    FaUserCircle,
 } from "react-icons/fa";
 import {
     Area,
@@ -32,6 +34,7 @@ import { estedad } from "../_fonts/fonts";
 import FinanceFilter from "./FinanceFilter";
 import { IoIosWarning } from "react-icons/io";
 import Image from "next/image";
+import SpinnerMini from "./SpinnerMini";
 
 const CURRENCY = "ریال";
 
@@ -232,32 +235,43 @@ function KpiCard({ icon: Icon, label, value, iconClass }) {
     );
 }
 
+// 👈 SummaryStat با Tooltip شناور
 function SummaryStat({ label, value, unit, valueClass = "", tooltip }) {
     return (
-        <div className="rounded-lg border border-amber-800/20 bg-white/60 p-3 dark:border-night-700 dark:bg-night-800/60">
-            <p className={`text-xs ${MUTED}`}>{label}</p>
-            <p
-                className={`mt-1.5 break-words text-sm font-bold leading-6 text-night-900 dark:text-cream-50 ${valueClass}`}
-            >
-                {value}
-                {unit && (
-                    <span className="ms-1 text-xs font-medium opacity-70">
-                        {unit}
-                    </span>
+        <div className="group relative rounded-lg border border-amber-800/20 bg-white/60 p-3 dark:border-night-700 dark:bg-night-800/60">
+            <p className={`text-xs ${MUTED}`}>&mdash; {label}</p>
+            <div className="mt-1.5 flex items-center gap-1">
+                <p
+                    className={`break-words text-sm font-bold leading-6 text-night-900 dark:text-cream-50 ${valueClass}`}
+                >
+                    {value}
+                    {unit && (
+                        <span className="ms-1 text-xs font-medium opacity-70">
+                            {unit}
+                        </span>
+                    )}
+                </p>
+
+                {tooltip && tooltip.length > 0 && (
+                    <FaInfoCircle className="h-3.5 w-3.5 text-night-700/50 dark:text-cream-50/50" />
                 )}
-            </p>
+            </div>
+
+            {/* Tooltip شناور (با هاور روی کل باکس) */}
             {tooltip && tooltip.length > 0 && (
-                <div className="mt-1 text-xs text-night-700/60 dark:text-cream-50/60">
-                    <div className="max-h-16 overflow-y-auto">
+                <div className="pointer-events-none absolute bottom-full right-0 z-50 mb-2 w-48 rounded-lg border border-amber-800/30 bg-white p-2 text-xs text-night-700 opacity-0 shadow-lg transition-opacity duration-200 group-hover:pointer-events-auto group-hover:opacity-100 dark:border-night-700 dark:bg-night-800 dark:text-cream-50">
+                    <p className="mb-3">کاربران دارای فاکتور:</p>
+                    <ul className="grid grid-cols-2 items-center gap-2  max-h-32 overflow-y-auto">
                         {tooltip.map((name, i) => (
-                            <div
+                            <li
                                 key={i}
-                                className="truncate"
+                                className="flex items-center gap-1 truncate opacity-70"
                             >
+                                <FaUserCircle />
                                 {name}
-                            </div>
+                            </li>
                         ))}
-                    </div>
+                    </ul>
                 </div>
             )}
         </div>
@@ -466,7 +480,6 @@ function AnnualChart({ months, animate }) {
                             stroke="currentColor"
                             strokeOpacity={0.15}
                         />
-                        {/* 👈 تنظیمات XAxis برای جلوگیری از بریدگی متن */}
                         <XAxis
                             dataKey="label"
                             reversed
@@ -474,12 +487,11 @@ function AnnualChart({ months, animate }) {
                             tickLine={false}
                             axisLine={false}
                             tick={{ ...AXIS_TICK, fontSize: 9 }}
-                            tickMargin={4} // 👈 فاصله از محور
-                            angle={-45} // 👈 زاویه ۴۵ درجه
-                            textAnchor="end" // 👈 تراز متن
-                            height={50} // 👈 ارتفاع اختصاص داده شده به برچسب‌ها
+                            tickMargin={4}
+                            angle={-45}
+                            textAnchor="end"
+                            height={50}
                         />
-                        {/* YAxis حذف شد */}
                         <Tooltip
                             content={<ChartTooltip unit={CURRENCY} />}
                             cursor={{
@@ -574,7 +586,6 @@ function MonthChart({ summary, animate }) {
                         axisLine={false}
                         tick={{ ...AXIS_TICK, fontSize: 12 }}
                     />
-                    {/* YAxis حذف شد */}
                     <Tooltip
                         content={
                             <ChartTooltip
@@ -610,7 +621,7 @@ export default function AdminDashboard({ stats }) {
     const animate = !usePrefersReducedMotion();
     const searchParams = useSearchParams();
     const router = useRouter();
-    const [isPending, startTransition] = useTransition(); // 👈 useTransition
+    const [isPending, startTransition] = useTransition();
 
     const { kpis, contractStatus, attention, attentionTotal, finance } = stats;
 
@@ -649,7 +660,6 @@ export default function AdminDashboard({ stats }) {
         ? [...new Set(summary.invoices.map((inv) => inv.customerName))]
         : [];
 
-    // 👈 تابع برای تغییر فیلتر با useTransition
     function handleFilterChange(key, value) {
         const params = new URLSearchParams(searchParams);
         if (value) {
@@ -791,8 +801,8 @@ export default function AdminDashboard({ stats }) {
                         years={finance.years}
                         month={selectedMonth}
                         months={finance.months}
-                        onFilterChange={handleFilterChange} // 👈 پاس دادن تابع
-                        isPending={isPending} // 👈 پاس دادن وضعیت
+                        onFilterChange={handleFilterChange}
+                        isPending={isPending}
                     />
                 }
             >
@@ -820,11 +830,10 @@ export default function AdminDashboard({ stats }) {
                     />
                 </div>
 
-                {/* 👈 اگر در حال لود است، اسپینر نشان بده */}
                 {isPending ? (
                     <div className="flex h-64 items-center justify-center gap-3 text-night-700/60 dark:text-cream-50/60">
-                        <FaSpinner className="h-6 w-6 animate-spin" />
-                        <p className="text-sm">در حال بارگذاری...</p>
+                        <SpinnerMini className="h-6 w-6 animate-spin" />
+                        <p className="text-sm">در حال بارگذاری</p>
                     </div>
                 ) : summary.invoiceCount === 0 ? (
                     <EmptyState>
