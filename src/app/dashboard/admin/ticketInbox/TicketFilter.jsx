@@ -22,6 +22,7 @@ export default function TicketFilter() {
         { value: "technical", label: "فنی و خرابی" },
         { value: "financial", label: "مالی و صورتحساب" },
         { value: "periodic", label: "سرویس دوره ای" },
+        { value: "extension", label: "تمدید" }
     ];
 
     // تابع آپدیت پارامترها

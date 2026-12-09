@@ -119,7 +119,7 @@ function TicketFormInner({ onSuccess }) {
                     </p>
                 ) : (
                     <p className="flex items-center gap-1 justify-center hover:cursor-pointer text-[1rem]">
-                        ثبت نظر
+                        ثبت درخواست
                     </p>
                 )}
             </button>

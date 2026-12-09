@@ -49,17 +49,21 @@ export default function SubjectCombobox({ name, value, onChange, error }) {
                 />
             )}
 
-            {/* دکمه‌ای که دراپ‌داون رو باز می‌کنه */}
+            {/* دکمه‌ای که دراپ‌داون رو باز می‌کنه (هماهنگ با CustomSelect) */}
             <button
                 type="button"
                 onClick={() => setIsOpen((prev) => !prev)}
-                className={`w-full bg-transparent flex items-center justify-between px-3 py-2 text-sm rounded-md border transition-all duration-300 outline-none 
+                className={`w-full flex items-center justify-between px-3 py-2 text-sm rounded-md border transition-all duration-300 outline-none focus:ring-1 
                     ${
                         error
-                            ? "border-red-500 dark:border-red-400 ring-1 ring-red-500/50 focus:ring-2 focus:ring-red-500/50"
-                            : "border-night-700/10 dark:border-cream-50/10 ring-1 ring-black/20 focus:ring-1 focus:ring-blue-500/50 hover:border-night-700/30 dark:hover:border-cream-50/30" // حالت عادی
+                            ? "border-red-500 focus:ring-red-500/50"
+                            : "border-night-700/10 dark:border-cream-50/10 focus:ring-blue-500/50 hover:border-night-700/30 dark:hover:border-cream-50/30"
                     }
-                    ${isOpen ? "ring-2 ring-blue-500/20" : ""}
+                    ${
+                        isOpen
+                            ? "bg-cream-100 dark:bg-night-800 ring-2 ring-blue-500/20"
+                            : "bg-transparent"
+                    }
                     text-night-700 dark:text-cream-50
                 `}
             >
@@ -67,25 +71,28 @@ export default function SubjectCombobox({ name, value, onChange, error }) {
                     className={
                         selectedOption
                             ? ""
-                            : "text-night-700/60 dark:text-cream-50/60"
+                            : "text-night-700/40 dark:text-cream-50/40"
                     }
                 >
                     {selectedOption
                         ? selectedOption.label
                         : "موضوع را انتخاب کنید..."}
                 </span>
-                <FaChevronDown
-                    className={`w-3 h-3 transition-transform duration-300 ${
-                        isOpen
-                            ? "rotate-180 text-blue-500"
-                            : "text-night-700/40 dark:text-cream-50/40"
-                    }`}
-                />
+
+                <span className="border border-amber-800/30 dark:border-white/20 flex h-8 w-8 items-center justify-center rounded-full bg-amber-800/10 text-night-700/70 dark:bg-night-700 dark:text-cream-50/70">
+                    <FaChevronDown
+                        className={`w-3 h-3 transition-transform duration-300 ${
+                            isOpen
+                                ? "rotate-180 text-blue-500"
+                                : "text-night-700/40 dark:text-cream-50/40"
+                        }`}
+                    />
+                </span>
             </button>
 
-            {/* لیست بازشونده */}
+            {/* لیست بازشونده (هماهنگ با CustomSelect) */}
             <div
-                className={`absolute z-50 w-full mt-1.5 bg-white dark:bg-night-700 border border-night-700/40 dark:border-cream-50/10 rounded-lg shadow-xl overflow-hidden transition-all duration-200 ease-out origin-top
+                className={`absolute z-50 w-full mt-1.5 bg-white dark:bg-night-800 border border-night-700/10 dark:border-cream-50/10 rounded-lg shadow-xl overflow-hidden transition-all duration-200 ease-out origin-top
                     ${
                         isOpen
                             ? "opacity-100 scale-y-100 translate-y-0 visible"
@@ -99,14 +106,14 @@ export default function SubjectCombobox({ name, value, onChange, error }) {
                             <button
                                 type="button"
                                 onClick={() => {
-                                    onChange(subject.value); // مقدار انگلیسی رو می‌فرستیم
+                                    onChange(subject.value);
                                     setIsOpen(false);
                                 }}
                                 className={`w-full flex items-center justify-between px-3 py-2.5 text-sm text-right transition-colors duration-150
                                     ${
                                         value === subject.value
                                             ? "bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 font-medium"
-                                            : "text-night-700 dark:text-cream-50 hover:cursor-pointer hover:bg-cream-200 dark:hover:bg-night-800"
+                                            : "text-night-700 dark:text-cream-50 hover:bg-cream-100 dark:hover:bg-night-700"
                                     }
                                 `}
                             >

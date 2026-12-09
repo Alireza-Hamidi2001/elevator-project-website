@@ -73,7 +73,7 @@ export default function CustomSelect({
                     {selectedOption ? selectedOption.label : placeholder}
                 </span>
 
-                <span className="border border-amber-800/30 dark:border-night-700 flex h-8 w-8 items-center justify-center rounded-full bg-amber-800/10 text-night-700/70 dark:bg-night-700 dark:text-cream-50/70">
+                <span className="border border-amber-800/30 dark:border-white/20 flex h-8 w-8 items-center justify-center rounded-full bg-amber-800/10 text-night-700/70 dark:bg-night-700 dark:text-cream-50/70">
                     <FaChevronDown
                         className={`w-3 h-3 transition-transform duration-300 ${
                             isOpen

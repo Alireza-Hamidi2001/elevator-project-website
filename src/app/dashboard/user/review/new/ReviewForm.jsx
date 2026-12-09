@@ -44,54 +44,62 @@ function ReviewFormInner({ onSuccess }) {
 
     const maxLen = 2000;
     const minLen = 10;
-    // 👈 شرط اصلی: متن باید حداقل ۱۰ کاراکتر باشد
     const isBodyValid = body.trim().length >= minLen;
     const canSubmit = isBodyValid && !pending;
 
     return (
         <form
             action={formAction}
-            className="flex flex-col gap-4 bg-white dark:bg-night-800 p-6 rounded-xl border border-cream-200 dark:border-night-700"
+            className="flex flex-col gap-4 bg-amber-800/5 dark:bg-night-800 p-6 rounded-sm border border-amber-800/30 dark:border-night-700"
         >
             {/* امتیاز */}
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-1">
                 <label className="flex items-center gap-1 text-sm font-medium text-night-700 dark:text-cream-50">
-                    <FaStar /> امتیاز شما (اختیاری)
+                    <FaStar />
+                    امتیاز شما (اختیاری)
                 </label>
+
+                {/* باکس ستاره‌ها هم‌شکل اینپوت‌ها (همان ring و گوشه‌ها) */}
                 <div
-                    className="flex items-center gap-1 my-4"
                     dir="rtl"
+                    className="flex items-center justify-between gap-3 bg-transparent rounded-md px-3 py-2"
                 >
-                    {[1, 2, 3, 4, 5].map((star) => {
-                        const filled = (hover || rating) >= star;
-                        return (
-                            <button
-                                key={star}
-                                type="button"
-                                onClick={() => setRating(star)}
-                                onMouseEnter={() => setHover(star)}
-                                onMouseLeave={() => setHover(0)}
-                                className="transition-transform duration-150 hover:scale-110"
-                                aria-label={`${star} ستاره`}
-                            >
-                                <FaStar
-                                    className={`w-7 h-7 transition-colors duration-150 ${
-                                        filled
-                                            ? "text-amber-400"
-                                            : "text-night-700/20 dark:text-cream-50/20"
-                                    }`}
-                                />
-                            </button>
-                        );
-                    })}
+                    <div className="flex items-center gap-1">
+                        {[1, 2, 3, 4, 5].map((star) => {
+                            const filled = (hover || rating) >= star;
+                            return (
+                                <button
+                                    key={star}
+                                    type="button"
+                                    onClick={() => setRating(star)}
+                                    onMouseEnter={() => setHover(star)}
+                                    onMouseLeave={() => setHover(0)}
+                                    className="rounded outline-none transition-transform duration-150 hover:scale-110 focus-visible:ring-1 focus-visible:ring-blue-500/50"
+                                    aria-label={`${star} ستاره`}
+                                >
+                                    <FaStar
+                                        className={`h-6 w-6 transition-colors duration-150 ${
+                                            filled
+                                                ? "text-amber-400"
+                                                : "text-night-700/20 dark:text-cream-50/20"
+                                        }`}
+                                    />
+                                </button>
+                            );
+                        })}
+                    </div>
+
                     {rating > 0 && (
-                        <span className="text-xs text-night-700/60 dark:text-cream-50/60 mr-2">
+                        <span className="text-xs text-night-700/60 dark:text-cream-50/60">
                             امتیاز شما&nbsp;
-                            <PersianNumber value={rating} /> از{" "}
-                            <PersianNumber value={5} />
+                            <span className="text-amber-400 mx-1">
+                                <PersianNumber value={rating} />
+                            </span>
+                            از <PersianNumber value={5} />
                         </span>
                     )}
                 </div>
+
                 <input
                     type="hidden"
                     name="rating"
@@ -105,20 +113,20 @@ function ReviewFormInner({ onSuccess }) {
                     htmlFor="body"
                     className="flex items-center gap-1 text-sm font-medium text-night-700 dark:text-cream-50"
                 >
-                    <LuMessageSquareText /> متن نظر
+                    <LuMessageSquareText />
+                    متن نظر
                 </label>
                 <textarea
                     id="body"
                     name="body"
                     value={body}
                     onChange={(e) => setBody(e.target.value)}
-                    rows={6}
+                    rows={5}
                     maxLength={maxLen}
                     placeholder="تجربه یا نظر خود را با ما به اشتراک بگذارید"
-                    className="bg-transparent transition-all duration-300 border border-night-700/10 dark:border-cream-50/10 rounded-md px-3 py-2 outline-none focus:ring-1 focus:ring-night-700/50 dark:focus:ring-cream-50/30 resize-none text-night-700 dark:text-cream-50 placeholder:text-sm"
+                    className="placeholder:text-sm bg-transparent ring-1 ring-black/20 dark:ring-white/20 rounded-md px-3 py-2 outline-none focus:ring-1 focus:ring-blue-500/50 resize-none"
                 />
                 <div className="flex justify-between text-xs text-night-700/50 dark:text-cream-50/50">
-                    {/* 👈 راهنمای حداقل ۱۰ کاراکتر */}
                     <span className="flex items-center gap-1">
                         &bull; حداقل ۱۰ کاراکتر
                         {!isBodyValid && body.length > 0 && (
@@ -138,35 +146,36 @@ function ReviewFormInner({ onSuccess }) {
                 </div>
             </div>
 
-            {/* 👈 دکمه ثبت: وقتی متن کمتر از ۱۰ کاراکتر است، کم‌رنگ و غیرفعال می‌شود */}
-            <button
-                type="submit"
-                disabled={!canSubmit}
-                className={`w-fit group inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all border whitespace-nowrap
-                    ${
+            {/* دکمه ثبت + یادآوری تایید مدیریت */}
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+                <button
+                    type="submit"
+                    disabled={!canSubmit}
+                    className={`${
+                        pending && "grayscale-100 hover:translate-y-0"
+                    } w-fit group inline-flex items-center justify-center gap-2 px-4 py-2 bg-blue-800/20 hover:bg-blue-800/25 hover:cursor-pointer rounded-lg text-sm font-medium transition-all border border-blue-300/20 dark:border-blue-300/40 text-blue-600 dark:text-blue-300 whitespace-nowrap ${
                         !isBodyValid
-                            ? "opacity-50 cursor-not-allowed bg-night-700/5 border-night-700/20 text-night-700/50 dark:bg-cream-50/5 dark:border-cream-50/20 dark:text-cream-50/50"
-                            : "bg-blue-800/20 hover:bg-blue-800/25 hover:cursor-pointer border-blue-300/20 dark:border-blue-300/40 text-blue-600 dark:text-blue-300"
-                    }
-                    ${pending && "grayscale-100 hover:translate-y-0"}
-                `}
-            >
-                {pending ? (
-                    <p className="flex items-center justify-center gap-2 text-[1rem]">
-                        <SpinnerMini />
-                        در حال ثبت
-                    </p>
-                ) : (
-                    <p className="flex items-center gap-1 justify-center text-[1rem]">
-                        ثبت نظر
-                    </p>
-                )}
-            </button>
+                            ? "opacity-50 cursor-not-allowed hover:bg-blue-800/20"
+                            : ""
+                    }`}
+                >
+                    {pending ? (
+                        <p className="hover:cursor-not-allowed flex items-center justify-center gap-2 text-[1rem]">
+                            <SpinnerMini />
+                            در حال ثبت
+                        </p>
+                    ) : (
+                        <p className="flex items-center gap-1 justify-center hover:cursor-pointer text-[1rem]">
+                            ثبت نظر
+                        </p>
+                    )}
+                </button>
 
-            <p className="flex items-center gap-2 justify-center text-xs text-amber-500 text-center">
-                <TiWarningOutline className="text-xl text-amber-500" />
-                نظر شما پس از تایید توسط مدیریت نمایش داده می‌شود.
-            </p>
+                <p className="flex items-center gap-1.5 text-xs text-amber-500">
+                    <TiWarningOutline className="shrink-0 text-xl text-amber-500" />
+                    نظر شما پس از تایید توسط مدیریت نمایش داده می‌شود.
+                </p>
+            </div>
         </form>
     );
 }
