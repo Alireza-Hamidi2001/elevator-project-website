@@ -12,7 +12,7 @@ export default function BackgroundFX() {
                 <Image
                     fill
                     alt="logo background huge fix"
-                    src="/public/Abadis-raw-white.png"
+                    src="/Abadis-raw-white.png"
                     className="object-cover"
                 />
             </div>

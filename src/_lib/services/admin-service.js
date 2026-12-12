@@ -1,9 +1,9 @@
-// lib/adminStats.js
+// lib/services/admin-service.js
 import "server-only";
 
-import { getCurrentProfile } from "@/lib/profile";
-import { createClient } from "@/lib/supabase/server";
-import { getContractState } from "@/lib/contract";
+import { getSupabase } from "./_shared";
+import { getCurrentProfile } from "./profile-service";
+import { getContractState } from "@/_lib/contract";
 
 const DAY_MS = 1000 * 60 * 60 * 24;
 const ATTENTION_LIMIT = 4;
@@ -64,12 +64,16 @@ function persianMonthStart(y, m) {
     throw new Error(`persianMonthStart: ${y}/${m} پیدا نشد`);
 }
 
+/**
+ * آمار کامل داشبورد ادمین
+ * فقط برای ادمین فعال قابل اجراست (در غیر این صورت null برمی‌گرداند)
+ */
 export async function getAdminStats({ year } = {}) {
     const me = await getCurrentProfile();
     if (me?.role !== "admin" || me?.is_active === false) return null;
 
     try {
-        const supabase = await createClient();
+        const supabase = await getSupabase();
 
         const now = tehranParts(new Date());
         const currentYear = now.y;
@@ -88,7 +92,7 @@ export async function getAdminStats({ year } = {}) {
             ).toISOString(),
         );
 
-        // 👈 کوئری جدید: لیست فاکتورها با نام کاربر (برای نمایش در Tooltip)
+        // کوئری‌های موازی
         const [usersRes, ticketsRes, financeRes, firstInvoiceRes, invoicesRes] =
             await Promise.all([
                 supabase
@@ -107,7 +111,6 @@ export async function getAdminStats({ year } = {}) {
                     .select("created_at")
                     .order("created_at", { ascending: true })
                     .limit(1),
-                // 👈 دریافت فاکتورها با نام کاربر برای هر ماه
                 supabase
                     .from("invoices")
                     .select(
@@ -157,12 +160,11 @@ export async function getAdminStats({ year } = {}) {
         }
         attentionAll.sort((a, b) => a.days - b.days);
 
-        // 👈 پردازش فاکتورها برای هر ماه
+        // پردازش فاکتورها برای هر ماه
         const invoiceList = invoicesRes.data ?? [];
         const monthInvoices = Array.from({ length: 12 }, () => []);
         for (const inv of invoiceList) {
             const invDate = new Date(inv.created_at);
-            // پیدا کردن ماه شمسی
             for (let i = 0; i < 12; i++) {
                 if (
                     invDate >= new Date(bounds[i]) &&
@@ -190,7 +192,7 @@ export async function getAdminStats({ year } = {}) {
                 invoiceCount: Number(r?.invoice_count ?? 0),
                 totalAmount: Number(r?.total_amount ?? 0),
                 paidAmount: Number(r?.paid_amount ?? 0),
-                invoices: monthInvoices[i] || [], // 👈 اضافه شد
+                invoices: monthInvoices[i] || [],
             };
         });
 

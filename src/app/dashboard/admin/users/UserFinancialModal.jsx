@@ -1,17 +1,17 @@
 // app/dashboard/admin/users/UserFinancialModal.jsx
 "use client";
 
-import { useState, useEffect } from "react";
-import { createPortal } from "react-dom";
-import { LuX, LuPlus } from "react-icons/lu";
-import { FaHistory, FaReceipt, FaUser } from "react-icons/fa";
+import { almarai, estedad } from "@/app/_fonts/fonts";
+import { getUserFinancialSummary } from "@/_lib/services/invoice-service.client";
+
 import SpinnerMini from "@/app/components/SpinnerMini";
-import { estedad } from "@/app/_fonts/fonts";
-import { createClient } from "@/lib/supabase/client";
 import { toast } from "@/app/components/toast";
-import AddPaymentModal from "./AddPaymentModal";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { FaHistory, FaReceipt, FaUser } from "react-icons/fa";
 import { FaMoneyCheckDollar } from "react-icons/fa6";
-import { almarai } from "@/app/_fonts/fonts";
+import { LuPlus, LuX } from "react-icons/lu";
+import AddPaymentModal from "./AddPaymentModal";
 
 const FA_DIGITS = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
 const toFaDigits = (input) =>
@@ -20,7 +20,6 @@ const fmtMoney = (n) => toFaDigits(Number(n || 0).toLocaleString("en-US"));
 
 const BOX =
     "border border-amber-800/30 bg-amber-800/5 dark:border-night-700 dark:bg-night-800";
-
 
 export default function UserFinancialModal({ user, open, onClose }) {
     const [loading, setLoading] = useState(true);
@@ -40,57 +39,9 @@ export default function UserFinancialModal({ user, open, onClose }) {
         async function loadData() {
             setLoading(true);
             try {
-                const supabase = createClient();
-
-                // ۱. فاکتورها را بگیر
-                const { data: invoices, error: invError } = await supabase
-                    .from("invoices")
-                    .select("id, issued_date, grand_total")
-                    .eq("user_id", user.id)
-                    .order("created_at", { ascending: false });
-
-                if (invError) throw invError;
+                const result = await getUserFinancialSummary(user.id);
                 if (cancelled) return;
-
-                // ۲. پرداخت‌ها را با شناسه فاکتورها بگیر
-                const invoiceIds = (invoices || []).map((i) => i.id);
-                let allPayments = [];
-                if (invoiceIds.length > 0) {
-                    const { data: pays, error: payError } = await supabase
-                        .from("payments")
-                        .select(
-                            "id, amount, payment_date, method, note, invoice_id",
-                        )
-                        .in("invoice_id", invoiceIds)
-                        .order("payment_date", { ascending: false });
-                    if (payError) throw payError;
-                    if (cancelled) return;
-                    allPayments = pays || [];
-                }
-
-                // ۳. پرداخت‌ها را به فاکتورها مپ کن
-                const invoicesWithPayments = (invoices || []).map((inv) => ({
-                    ...inv,
-                    payments: allPayments.filter(
-                        (p) => p.invoice_id === inv.id,
-                    ),
-                }));
-
-                // ۴. محاسبه بدهی کل
-                let totalDebt = 0;
-                invoicesWithPayments.forEach((inv) => {
-                    const paid = (inv.payments || []).reduce(
-                        (s, p) => s + Number(p.amount),
-                        0,
-                    );
-                    totalDebt += Number(inv.grand_total) - paid;
-                });
-
-                setData({
-                    invoices: invoicesWithPayments,
-                    payments: allPayments,
-                    totalDebt,
-                });
+                setData(result);
             } catch (err) {
                 if (!cancelled) {
                     console.error(err);

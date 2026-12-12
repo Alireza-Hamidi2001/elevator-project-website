@@ -101,7 +101,7 @@ export default function EditProfileForm({ initialData }) {
     return (
         <form
             action={formAction}
-            className="flex flex-col gap-6"
+            className="flex flex-col gap-6 max-w-2xl mx-auto"
         >
             {/* آواتار */}
             <div className="flex flex-col items-center my-4 gap-3">
@@ -328,19 +328,19 @@ export default function EditProfileForm({ initialData }) {
                 type="submit"
                 disabled={pending || isBusy}
                 className={`px-4 py-1.5 rounded-sm text-xs sm:text-sm font-medium text-blue-500 border border-blue-600/30 bg-blue-600/15 shadow-sm hover:-translate-y-0.5 ${
-                        pending && "grayscale-100 hover:translate-y-0"
-                    } transition-all duration-200`}
-                >
-                    {pending ? (
-                        <p className="hover:cursor-not-allowed flex items-center justify-center gap-2 text-[1rem]">
-                            <SpinnerMini />
-                            درحال ذخیره
-                        </p>
-                    ) : (
-                        <p className="flex items-center gap-1 justify-center hover:cursor-pointer text-[1rem]">
-                            ذخیره تغییرات
-                        </p>
-                    )}
+                    pending && "grayscale-100 hover:translate-y-0"
+                } transition-all duration-200`}
+            >
+                {pending ? (
+                    <p className="hover:cursor-not-allowed flex items-center justify-center gap-2 text-[1rem]">
+                        <SpinnerMini />
+                        درحال ذخیره
+                    </p>
+                ) : (
+                    <p className="flex items-center gap-1 justify-center hover:cursor-pointer text-[1rem]">
+                        ذخیره تغییرات
+                    </p>
+                )}
             </button>
         </form>
     );

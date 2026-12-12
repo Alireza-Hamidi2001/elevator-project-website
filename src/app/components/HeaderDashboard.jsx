@@ -1,4 +1,4 @@
-import { getCurrentProfile } from "@/lib/profile";
+import { getCurrentProfile } from "@/_lib/services/profile-service";
 import AnalogClock from "./AnalogClock";
 import PersianDate from "./PersianDate";
 import WavingHand from "./WavingHand";

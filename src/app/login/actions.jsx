@@ -1,8 +1,8 @@
 "use server";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
-import { createClient } from "@/lib/supabase/server";
-import { toAuthEmail } from "@/lib/auth";
+import { createClient } from "@/_lib/supabase/server";
+import { toAuthEmail } from "@/_lib/auth";
 
 export async function loginAction(prevState, formData) {
     const phone = String(formData.get("username") || "").trim();

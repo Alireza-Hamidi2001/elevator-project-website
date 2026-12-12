@@ -1,16 +1,16 @@
 // app/dashboard/admin/users/AddPaymentModal.jsx
 "use client";
 
-import { useState } from "react";
-import { createPortal } from "react-dom";
-import { LuX } from "react-icons/lu";
-import { FaCheck, FaMoneyBillWave } from "react-icons/fa"; // 👈 آیکون مناسب برای هدر
-import SpinnerMini from "@/app/components/SpinnerMini";
+import { createPaymentClient } from "@/_lib/services/payment-service.client";
 import { almarai, estedad } from "@/app/_fonts/fonts";
-import { createClient } from "@/lib/supabase/client";
-import { toast } from "@/app/components/toast";
 import CustomSelect from "@/app/components/CustomSelect";
 import PersianDatePicker from "@/app/components/PersianDatePicker";
+import SpinnerMini from "@/app/components/SpinnerMini";
+import { toast } from "@/app/components/toast";
+import { useState } from "react";
+import { createPortal } from "react-dom";
+import { FaCheck, FaMoneyBillWave } from "react-icons/fa"; // 👈 آیکون مناسب برای هدر
+import { LuX } from "react-icons/lu";
 
 const FA_DIGITS = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
 const toFaDigits = (input) =>
@@ -111,6 +111,8 @@ function AddPaymentForm({ onClose, invoices, onSuccess }) {
         maxAmount = Number(selectedInvoice.grand_total) - paid;
     }
 
+    // app/dashboard/admin/users/AddPaymentModal.jsx
+
     async function handleSubmit(e) {
         e.preventDefault();
         const numAmount = Number(amount);
@@ -132,22 +134,20 @@ function AddPaymentForm({ onClose, invoices, onSuccess }) {
         try {
             const dateObj = new Date(`${paymentDate}T${paymentTime}:00`);
 
-            const supabase = createClient();
-            const { error } = await supabase.from("payments").insert({
-                invoice_id: effectiveId,
+            await createPaymentClient({
+                invoiceId: effectiveId,
                 amount: numAmount,
                 method,
                 note,
-                payment_date: dateObj.toISOString(),
+                paymentDate: dateObj.toISOString(),
             });
-
-            if (error) throw error;
 
             toast.success("پرداخت با موفقیت ثبت شد.");
             onSuccess();
             onClose();
         } catch (err) {
-            toast.error(err.message || "خطا در ثبت پرداخت.");
+            console.error("CREATE PAYMENT ERROR >>>", err);
+            toast.error(err?.message || "خطا در ثبت پرداخت.");
         } finally {
             setSaving(false);
         }

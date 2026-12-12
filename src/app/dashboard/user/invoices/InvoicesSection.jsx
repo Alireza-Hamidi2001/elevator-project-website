@@ -1,5 +1,5 @@
 // app/dashboard/user/invoices/InvoicesSection.jsx
-import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/_lib/supabase/server";
 import { redirect } from "next/navigation";
 import UserInvoicesList from "./UserInvoicesList";
 

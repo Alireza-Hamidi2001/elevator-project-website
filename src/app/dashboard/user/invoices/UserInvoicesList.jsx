@@ -4,7 +4,7 @@
 import { useState } from "react";
 import { FaFileInvoice, FaPrint, FaChevronDown } from "react-icons/fa";
 import { estedad } from "@/app/_fonts/fonts";
-import { printInvoice } from "@/lib/printInvoice";
+import { printInvoice } from "@/_lib/printInvoice";
 
 const FA_DIGITS = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
 function toFaDigits(input) {

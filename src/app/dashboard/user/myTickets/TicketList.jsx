@@ -1,5 +1,5 @@
 // app/dashboard/user/myTickets/TicketList.jsx
-import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/_lib/supabase/server";
 import { almarai } from "@/app/_fonts/fonts";
 import {
     FaRegCircle,

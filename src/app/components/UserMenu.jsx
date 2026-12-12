@@ -5,7 +5,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 import { estedad } from "../_fonts/fonts";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { dashboardHome } from "@/lib/routes";
+import { dashboardHome } from "@/_lib/routes";
 import { FaUser } from "react-icons/fa";
 import { RiDashboardFill } from "react-icons/ri";
 import LogoutButton from "./LogoutButton";

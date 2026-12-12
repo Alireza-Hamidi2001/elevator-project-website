@@ -1,81 +1,144 @@
-import { createClient } from "@/lib/supabase/server";
+// app/dashboard/layout.jsx
+import { cache, Suspense } from "react";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { getSupabase } from "@/_lib/services/_shared";
+import { getProfile, getAdminBadges } from "@/_lib/services/profile-service";
 import SideNavigation from "@/app/components/SideNavigation";
 import WelcomeToast from "@/app/components/WelcomeToast";
-import ContractAlert from "@/app/components/ContractAlert"; // 👈 اضافه شد
-import { redirect } from "next/navigation";
-import { cookies } from "next/headers";
+import ContractAlert from "@/app/components/ContractAlert";
 import HeaderDashboard from "../components/HeaderDashboard";
 
-export default async function DashboardLayout({ children }) {
-    const supabase = await createClient();
+/* ─────────────────────────────────────────────
+   داده‌ی مشترک: در هر request فقط یک بار به Supabase می‌رود
+   (چند کامپوننت صدایش بزنند، cache همان promise را برمی‌گرداند)
+   اگر می‌خواهی صفحه‌ها هم از همین cache استفاده کنند،
+   این تابع را به _lib/services منتقل کن و از آنجا import کن.
+───────────────────────────────────────────── */
+const getCurrentProfile = cache(async () => {
+    const supabase = await getSupabase();
+
     const {
         data: { user },
     } = await supabase.auth.getUser();
 
-    if (!user) redirect("/login");
+    if (!user) return null;
 
-    const { data: profile } = await supabase
-        .from("profiles")
-        .select(
-            "role, first_name, last_name, is_active, avatar_url, contract_end_date",
-        )
-        .eq("id", user.id)
-        .single();
+    return getProfile(user.id);
+});
 
-    if (!profile || !profile.is_active) {
-        await supabase.auth.signOut();
-        redirect("/login?error=inactive");
-    }
+// لایه‌ی دفاعی. گیت اصلی همان middleware است (آنجا کوکی هم پاک می‌شود).
+async function requireProfile() {
+    const profile = await getCurrentProfile();
 
-    const cookieStore = await cookies();
-    const showWelcome = cookieStore.get("welcome_toast")?.value === "1";
+    if (!profile) redirect("/login");
+    if (!profile.is_active) redirect("/login?error=inactive");
 
-    let badges = {};
-    if (profile.role === "admin") {
-        const [reviewsCount, ticketsCount] = await Promise.all([
-            supabase
-                .from("reviews")
-                .select("*", { count: "exact", head: true })
-                .eq("status", "pending"),
-            supabase
-                .from("tickets")
-                .select("*", { count: "exact", head: true })
-                .eq("status", "open"),
-        ]);
+    return profile;
+}
 
-        badges = {
-            pendingReviews: reviewsCount.count ?? 0,
-            openTickets: ticketsCount.count ?? 0,
-        };
-    }
+function getRemainingDays(contractEndDate) {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
 
-    // 👈 محاسبه روزهای باقی‌مانده تا پایان قرارداد (فقط برای کاربر عادی)
-    let remainingDays = null;
-    if (profile.role === "user" && profile.contract_end_date) {
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        const endDate = new Date(profile.contract_end_date);
-        endDate.setHours(0, 0, 0, 0);
-        const diff = endDate - today;
-        remainingDays = Math.ceil(diff / (1000 * 60 * 60 * 24));
-        if (remainingDays > 30) remainingDays = null; // اگر بیشتر از ۳۰ روز بود، هشدار نده
-    }
+    const end = new Date(contractEndDate);
+    end.setHours(0, 0, 0, 0);
 
+    const days = Math.ceil((end - today) / 86_400_000);
+
+    return days > 30 ? null : days;
+}
+
+
+export default function DashboardLayout({ children }) {
     return (
         <div className="flex min-h-screen">
-            <WelcomeToast show={showWelcome} />
-            <SideNavigation
-                role={profile.role}
-                badges={badges}
-            />
+            <Suspense fallback={null}>
+                <Welcome />
+            </Suspense>
+
+            <Suspense fallback={<SideNavSkeleton />}>
+                <Sidebar />
+            </Suspense>
+
             <div className="flex flex-col flex-1 min-w-0">
                 <HeaderDashboard />
-                {profile.role === "user" && remainingDays !== null && (
-                    <ContractAlert remainingDays={remainingDays} />
-                )}
+
+                <Suspense fallback={null}>
+                    <Contract />
+                </Suspense>
 
                 <main className="flex-1 pb-20 md:pb-0">{children}</main>
             </div>
         </div>
+    );
+}
+
+/* ───────── تکه‌های stream شونده ───────── */
+
+async function Welcome() {
+    const cookieStore = await cookies();
+
+    return (
+        <WelcomeToast show={cookieStore.get("welcome_toast")?.value === "1"} />
+    );
+}
+
+async function Sidebar() {
+    const { role } = await requireProfile();
+
+    if (role !== "admin") {
+        return (
+            <SideNavigation
+                role={role}
+                badges={{}}
+            />
+        );
+    }
+
+    return (
+        <Suspense
+            fallback={
+                <SideNavigation
+                    role={role}
+                    badges={{}}
+                />
+            }
+        >
+            <AdminSidebar role={role} />
+        </Suspense>
+    );
+}
+
+async function AdminSidebar({ role }) {
+    const badges = await getAdminBadges();
+
+    return (
+        <SideNavigation
+            role={role}
+            badges={badges}
+        />
+    );
+}
+
+async function Contract() {
+    const profile = await getCurrentProfile();
+
+    if (profile?.role !== "user" || !profile.contract_end_date) return null;
+
+    const remainingDays = getRemainingDays(profile.contract_end_date);
+
+    return remainingDays === null ? null : (
+        <ContractAlert remainingDays={remainingDays} />
+    );
+}
+
+// عرض w-64 را با عرض واقعی سایدبار خودت یکی کن تا جهش لِی‌اوت نداشته باشی
+function SideNavSkeleton() {
+    return (
+        <aside
+            aria-hidden="true"
+            className="hidden md:block w-64 shrink-0 sticky top-0 h-screen bg-cream-50 dark:bg-night-800 shadow-sm border-l border-cream-200 dark:border-night-700"
+        />
     );
 }

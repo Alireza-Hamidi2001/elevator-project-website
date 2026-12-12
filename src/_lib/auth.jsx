@@ -1,6 +1,6 @@
 // lib/auth.js
 import "server-only";
-import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/_lib/supabase/server";
 
 export const toAuthEmail = (phone) => `${phone}@users.example.com`;
 

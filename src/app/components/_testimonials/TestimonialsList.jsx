@@ -1,5 +1,5 @@
 // app/components/TestimonialsList.jsx
-import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/_lib/supabase/server";
 import TestimonialsSlider from "./TestimonialsSlider";
 
 // ماسک کردن ۴ رقم وسط شماره تلفن

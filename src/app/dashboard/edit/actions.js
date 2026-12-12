@@ -1,11 +1,30 @@
 // app/dashboard/edit/actions.js
 "use server";
 
-import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
+import { getSupabase } from "@/_lib/services/_shared";
+import {
+    updateProfile,
+    updateAvatarUrl,
+} from "@/_lib/services/profile-service";
+import {
+    uploadAvatar,
+    removeAvatarFile,
+} from "@/_lib/services/storage-service";
 
 // ────────────────────────────────────────────────────────
-// اکشن آپلود عکس
+// Helper: احراز هویت
+// ────────────────────────────────────────────────────────
+async function requireUser() {
+    const supabase = await getSupabase();
+    const {
+        data: { user },
+    } = await supabase.auth.getUser();
+    return user;
+}
+
+// ────────────────────────────────────────────────────────
+// آپلود عکس
 // ────────────────────────────────────────────────────────
 export async function uploadAvatarAction(formData) {
     const file = formData.get("avatar");
@@ -13,122 +32,54 @@ export async function uploadAvatarAction(formData) {
         return { error: "فایلی انتخاب نشده است." };
     }
 
-    const supabase = await createClient();
-    const {
-        data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) {
-        return { error: "دسترسی غیرمجاز." };
+    const user = await requireUser();
+    if (!user) return { error: "دسترسی غیرمجاز." };
+
+    try {
+        // ۱. آپلود به storage
+        const publicUrl = await uploadAvatar(user.id, file);
+
+        // ۲. ذخیره URL در دیتابیس
+        await updateAvatarUrl(user.id, publicUrl);
+
+        revalidatePath("/dashboard/edit");
+        revalidatePath("/dashboard");
+
+        return { success: true, url: publicUrl };
+    } catch (e) {
+        console.error("UPLOAD AVATAR ERROR >>>", e);
+        return { error: e.message || "خطا در آپلود عکس." };
     }
-
-    // ساخت نام و مسیر یکتا برای عکس
-    const fileExt = file.name.split(".").pop();
-    const fileName = `${Date.now()}.${fileExt}`;
-    const filePath = `${user.id}/${fileName}`;
-
-    // ۱. آپلود فایل به باکت avatars
-    const { error: uploadError } = await supabase.storage
-        .from("avatars")
-        .upload(filePath, file, { upsert: true });
-
-    if (uploadError) {
-        console.error("STORAGE UPLOAD ERROR >>>", uploadError);
-        return { error: "خطا در آپلود عکس." };
-    }
-
-    // ۲. دریافت لینک عمومی عکس
-    const {
-        data: { publicUrl },
-    } = supabase.storage.from("avatars").getPublicUrl(filePath);
-
-    // ۳. آپدیت فیلد avatar_url در جدول profiles
-    const { error: updateError } = await supabase
-        .from("profiles")
-        .update({ avatar_url: publicUrl })
-        .eq("id", user.id);
-
-    if (updateError) {
-        console.error("AVATAR URL UPDATE ERROR >>>", {
-            code: updateError.code,
-            message: updateError.message,
-            details: updateError.details,
-            hint: updateError.hint,
-        });
-        return { error: "خطا در ذخیره لینک عکس." };
-    }
-
-    revalidatePath("/dashboard/edit");
-    revalidatePath("/dashboard");
-    return { success: true, url: publicUrl };
 }
 
 // ────────────────────────────────────────────────────────
-// اکشن حذف عکس
+// حذف عکس
 // ────────────────────────────────────────────────────────
 export async function deleteAvatarAction(avatarUrl) {
     if (!avatarUrl) return { error: "عکسی برای حذف وجود ندارد." };
 
-    const supabase = await createClient();
-    const {
-        data: { user },
-    } = await supabase.auth.getUser();
+    const user = await requireUser();
     if (!user) return { error: "دسترسی غیرمجاز." };
 
-    let filePath = null;
+    try {
+        // ۱. حذف از storage
+        await removeAvatarFile(user.id, avatarUrl);
 
-    // راه اول: اگر باکت avatars در URL وجود داشت
-    const bucketName = "avatars";
-    const bucketUrl = `/storage/v1/object/public/${bucketName}/`;
+        // ۲. null کردن avatar_url
+        await updateAvatarUrl(user.id, null);
 
-    if (avatarUrl.includes(bucketUrl)) {
-        filePath = avatarUrl.split(bucketUrl)[1];
-    } else {
-        // راه دوم: اگر فرمت URL متفاوت بود، مسیر رو از انتهای URL حدس می‌زنیم
-        // مثلا: .../avatars/USER_ID/FILE_NAME
-        const parts = avatarUrl.split("/");
-        const fileName = parts[parts.length - 1]; // FILE_NAME
-        const userId = parts[parts.length - 2]; // USER_ID
-        filePath = `${userId}/${fileName}`;
+        revalidatePath("/dashboard/edit");
+        revalidatePath("/dashboard");
+
+        return { success: true };
+    } catch (e) {
+        console.error("DELETE AVATAR ERROR >>>", e);
+        return { error: e.message || "خطا در حذف لینک عکس." };
     }
-
-    // اگر هنوز filePath نداریم یا با user.id شروع نمی‌شه
-    if (!filePath || !filePath.startsWith(user.id)) {
-        console.error("INVALID FILE PATH:", {
-            avatarUrl,
-            filePath,
-            userId: user.id,
-        });
-        return { error: "لینک عکس معتبر نیست." };
-    }
-
-    // ۲. حذف فایل از Storage
-    const { error: deleteStorageError } = await supabase.storage
-        .from(bucketName)
-        .remove([filePath]);
-
-    if (deleteStorageError) {
-        console.error("DELETE STORAGE ERROR >>>", deleteStorageError);
-    }
-
-    // ۳. حذف لینک عکس از دیتابیس
-    const { error: updateError } = await supabase
-        .from("profiles")
-        .update({ avatar_url: null })
-        .eq("id", user.id);
-
-    if (updateError) {
-        console.error("AVATAR URL NULL ERROR >>>", updateError);
-        return { error: "خطا در حذف لینک عکس." };
-    }
-
-    revalidatePath("/dashboard/edit");
-    revalidatePath("/dashboard");
-
-    return { success: true };
 }
 
 // ────────────────────────────────────────────────────────
-// اکشن آپدیت اطلاعات پروفایل
+// آپدیت اطلاعات پروفایل
 // ────────────────────────────────────────────────────────
 export async function updateProfileAction(prevState, formData) {
     const firstName = formData.get("firstName")?.toString().trim();
@@ -156,10 +107,7 @@ export async function updateProfileAction(prevState, formData) {
         };
     }
 
-    const supabase = await createClient();
-    const {
-        data: { user },
-    } = await supabase.auth.getUser();
+    const user = await requireUser();
     if (!user) {
         return {
             ok: false,
@@ -169,9 +117,8 @@ export async function updateProfileAction(prevState, formData) {
         };
     }
 
-    const { error } = await supabase
-        .from("profiles")
-        .update({
+    try {
+        await updateProfile(user.id, {
             first_name: firstName,
             last_name: lastName,
             gender: gender,
@@ -179,18 +126,12 @@ export async function updateProfileAction(prevState, formData) {
             job_title: jobTitle,
             email: email,
             address: address,
-        })
-        .eq("id", user.id);
-
-    if (error) {
-        console.error("PROFILE UPDATE ERROR >>>", {
-            code: error.code,
-            message: error.message,
-            details: error.details,
-            hint: error.hint,
         });
+    } catch (e) {
+        console.error("PROFILE UPDATE ERROR >>>", e);
         let msg = "خطا در ذخیره اطلاعات.";
-        if (error.code === "23505") msg = "کد ملی وارد شده تکراری است.";
+        if (e.code === "23505" || e.message?.includes("duplicate"))
+            msg = "کد ملی وارد شده تکراری است.";
         return { ok: false, errors: {}, message: msg, ts: Date.now() };
     }
 

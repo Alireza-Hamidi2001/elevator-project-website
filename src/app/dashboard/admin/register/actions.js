@@ -1,9 +1,9 @@
 // app/dashboard/admin/register/actions.js
 "use server";
 
-import { createClient } from "@/lib/supabase/server";
-import { supabaseAdmin } from "@/lib/supabase/admin";
-import { toAuthEmail } from "@/lib/auth";
+import { createClient } from "@/_lib/supabase/server";
+import { supabaseAdmin } from "@/_lib/supabase/admin";
+import { toAuthEmail } from "@/_lib/auth";
 
 export async function registerAction(prevState, formData) {
     const firstName = formData.get("firstName")?.toString().trim();

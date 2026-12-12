@@ -3,7 +3,7 @@
 
 import { estedad } from "@/app/_fonts/fonts";
 import SpinnerMini from "@/app/components/SpinnerMini";
-import { createClient } from "@/lib/supabase/client";
+import { createClient } from "@/_lib/supabase/client";
 import { toast } from "@/app/components/toast";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { almarai } from "@/app/_fonts/fonts";
@@ -164,54 +164,31 @@ function InvoiceForm({ user, onClose }) {
 
         setSaving(true);
         try {
-            const supabase = createClient();
-
-            const {
-                data: { user: authUser },
-                error: authError,
-            } = await supabase.auth.getUser();
-
-            if (authError || !authUser) {
-                setError("سشن شما معتبر نیست. لطفاً دوباره وارد شوید.");
-                toast.error("سشن شما معتبر نیست. دوباره وارد شوید.");
-                return;
-            }
-
-            const { error: rpcError } = await supabase.rpc(
-                "create_invoice_with_items",
-                {
-                    p_user_id: user.id,
-                    p_issued_date: issuedDate,
-                    p_issued_time: issuedTime,
-                    p_total_discount: totalDiscount,
-                    p_grand_total: grandTotal,
-                    p_items: cleaned,
-                },
-            );
-
-            if (rpcError) {
-                if (rpcError.message?.includes("غیرفعال")) {
-                    toast.error(
-                        "امکان صدور فاکتور برای کاربر غیرفعال وجود ندارد.",
-                    );
-                    setError(
-                        "این کاربر غیرفعال است و نمی‌توان برای او فاکتور صادر کرد.",
-                    );
-                } else {
-                    setError(rpcError.message);
-                    toast.error("ثبت فاکتور انجام نشد. دوباره تلاش کنید.");
-                }
-                return;
-            }
+            await createInvoiceWithItems({
+                userId: user.id,
+                issuedDate,
+                issuedTime,
+                totalDiscount,
+                grandTotal,
+                items: cleaned,
+            });
 
             toast.success(
                 `فاکتور ${issuedDate} — ${issuedTime} با موفقیت ثبت شد.`,
             );
 
             onClose();
-        } catch {
-            setError("خطای غیرمنتظره رخ داد.");
-            toast.error("ثبت فاکتور انجام نشد. دوباره تلاش کنید.");
+        } catch (err) {
+            if (err?.message?.includes("غیرفعال")) {
+                toast.error("امکان صدور فاکتور برای کاربر غیرفعال وجود ندارد.");
+                setError(
+                    "این کاربر غیرفعال است و نمی‌توان برای او فاکتور صادر کرد.",
+                );
+            } else {
+                console.error("CREATE INVOICE ERROR >>>", err);
+                setError(err?.message || "خطای غیرمنتظره رخ داد.");
+                toast.error("ثبت فاکتور انجام نشد. دوباره تلاش کنید.");
+            }
         } finally {
             setSaving(false);
         }

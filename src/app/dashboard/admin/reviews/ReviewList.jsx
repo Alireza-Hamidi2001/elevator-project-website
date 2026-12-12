@@ -1,7 +1,7 @@
 // app/dashboard/admin/reviews/ReviewList.jsx
 import Accordion from "@/app/components/Accordion";
 import PersianNumber from "@/app/components/PersianNumber";
-import { createClient } from "@/lib/supabase/server";
+import { getReviews } from "@/_lib/services/review-service";
 import {
     FaPhoneAlt,
     FaRegCalendarAlt,
@@ -14,7 +14,6 @@ import Pagination from "./Pagination";
 import ReviewActions from "./ReviewActions";
 import Image from "next/image";
 
-// تابع فرمت تاریخ شمسی (فقط روز)
 function formatDay(dateString) {
     return new Intl.DateTimeFormat("fa-IR", {
         calendar: "persian",
@@ -24,7 +23,6 @@ function formatDay(dateString) {
     }).format(new Date(dateString));
 }
 
-// تابع فرمت ساعت (فقط ساعت و دقیقه)
 function formatTime(dateString) {
     return new Intl.DateTimeFormat("fa-IR", {
         hour: "2-digit",
@@ -54,47 +52,22 @@ const STATUS_MAP = {
 };
 
 export default async function ReviewList({ searchParams }) {
-    const supabase = await createClient();
     const statusFilter = searchParams?.status || "pending";
     const page = Number(searchParams?.page) || 1;
     const limit = 10;
-    const from = (page - 1) * limit;
-    const to = from + limit - 1;
 
-    let query = supabase
-        .from("reviews")
-        .select(
-            `
-            *,
-            profiles:user_id (
-                first_name,
-                last_name,
-                phone,
-                avatar_url
-            )
-        `,
-            { count: "exact" },
-        )
-        .order("created_at", { ascending: false })
-        .range(from, to);
-
-    // اعمال فیلتر
-    if (statusFilter !== "all") {
-        query = query.eq("status", statusFilter);
-    }
-
-    const { data: reviews, count, error } = await query;
-
-    if (error) {
-        console.error("Reviews Fetch Error:", error);
+    let result;
+    try {
+        result = await getReviews({ page, limit, status: statusFilter });
+    } catch (error) {
         return <div className="p-6 text-red-500">خطا در دریافت نظرات.</div>;
     }
 
-    const totalPages = Math.ceil((count || 0) / limit);
+    const { reviews, totalPages } = result;
 
     return (
         <div className="space-y-3 sm:space-y-4">
-            {reviews?.map((review) => {
+            {reviews.map((review) => {
                 const status = STATUS_MAP[review.status] || STATUS_MAP.pending;
                 const senderName = `${review.profiles?.first_name ?? ""} ${
                     review.profiles?.last_name ?? ""
@@ -171,7 +144,6 @@ export default async function ReviewList({ searchParams }) {
                         }
                     >
                         <div>
-                            {/* نوار اطلاعات: امتیاز و تلفن */}
                             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 bg-amber-800/10 px-4 py-3 text-xs text-night-700/80 sm:px-5 dark:bg-night-900/30 dark:text-cream-50/70">
                                 <span
                                     className="inline-flex items-center gap-1"
@@ -189,14 +161,12 @@ export default async function ReviewList({ searchParams }) {
                                 </span>
                             </div>
 
-                            {/* متن نظر */}
                             <div className="bg-amber-800/10 px-4 py-4 sm:px-5 dark:bg-night-900/50">
                                 <p className="rounded-xl whitespace-pre-wrap wrap-break-word text-sm leading-7 text-night-900 dark:text-cream-50">
                                     {review.body}
                                 </p>
                             </div>
 
-                            {/* فوتر: دکمه‌های عملیات */}
                             <div className="flex dark:bg-night-900/60 justify-end border-t border-cream-300 px-4 py-3 sm:px-5 dark:border-night-700/50">
                                 <ReviewActions
                                     reviewId={review.id}
@@ -208,7 +178,7 @@ export default async function ReviewList({ searchParams }) {
                 );
             })}
 
-            {(!reviews || reviews.length === 0) && (
+            {reviews.length === 0 && (
                 <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-cream-300 bg-cream-50 px-6 py-14 text-center dark:border-night-700 dark:bg-night-800">
                     <span className="flex h-12 w-12 items-center justify-center rounded-full bg-cream-200/70 text-xl text-night-700/60 dark:bg-night-700 dark:text-cream-50/50 border border-cream-200/90 dark:border-white/20">
                         <FaRegComments />

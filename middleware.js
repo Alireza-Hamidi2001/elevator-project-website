@@ -1,4 +1,4 @@
-// middleware.js  (در Next 16 اسمش proxy.js و تابعش proxy هست)
+// middleware.js
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse } from "next/server";
 
@@ -15,7 +15,9 @@ export async function middleware(request) {
                     list.forEach(({ name, value }) =>
                         request.cookies.set(name, value),
                     );
+
                     response = NextResponse.next({ request });
+
                     list.forEach(({ name, value, options }) =>
                         response.cookies.set(name, value, options),
                     );
@@ -27,32 +29,40 @@ export async function middleware(request) {
     const redirectTo = (path) => {
         const url = request.nextUrl.clone();
         const [pathname, search] = path.split("?");
+
         url.pathname = pathname;
         url.search = search ? `?${search}` : "";
+
         const res = NextResponse.redirect(url);
-        // کوکی‌های refresh که ممکنه تو این ریکوئست set شده باشن رو حفظ کن
+
         response.cookies.getAll().forEach((c) => res.cookies.set(c));
+
         return res;
     };
 
-    // getUser() توکن رو واقعاً با سرور Supabase اعتبارسنجی می‌کنه (getSession این کار رو نمی‌کنه)
+    // ─────────────────────────────────────────────
+    // ۱. اعتبارسنجی کامل کاربر (امن — توکن در سرور validate می‌شود)
+    // ─────────────────────────────────────────────
+    const t0 = performance.now();
     const {
         data: { user },
     } = await supabase.auth.getUser();
+    const t1 = performance.now();
 
     const { pathname } = request.nextUrl;
+
     const isDashboard = pathname.startsWith("/dashboard");
     const isAdminArea = pathname.startsWith("/dashboard/admin");
     const isUserArea = pathname.startsWith("/dashboard/user");
     const isLogin = pathname === "/login";
 
-    // ── کاربر لاگین‌نکرده ─────────────────────────────
     if (!user) {
-        // فقط مسیرهای داشبورد نیاز به لاگین دارن؛ بقیه آزاد
         return isDashboard ? redirectTo("/login") : response;
     }
 
-    // ── کاربر لاگین‌کرده: پروفایل رو بخون ────────────
+    // ─────────────────────────────────────────────
+    // ۲. دریافت نقش و وضعیت کاربر
+    // ─────────────────────────────────────────────
     const { data: profile } = await supabase
         .from("profiles")
         .select("role, is_active")
@@ -62,37 +72,37 @@ export async function middleware(request) {
     const isActiveAdmin = profile?.is_active && profile.role === "admin";
     const isActiveUser = profile?.is_active && profile.role === "user";
 
-    // ── کاربر غیرفعال یا بدون پروفایل => خروج اجباری ─
     if (!profile || !profile.is_active) {
         await supabase.auth.signOut();
+
         return isLogin ? response : redirectTo("/login?error=inactive");
     }
 
-    // ── کاربر لاگین‌کرده نباید صفحه لاگین رو ببینه ───
     if (isLogin) {
         return redirectTo(
             isActiveAdmin ? "/dashboard/admin" : "/dashboard/user",
         );
     }
 
-    // ── محافظت از ناحیه ادمین ────────────────────────
     if (isAdminArea && !isActiveAdmin) {
-        // کاربر معمولی که سعی کرده بره ناحیه ادمین
         return redirectTo("/dashboard/user");
     }
 
-    // ── محافظت از ناحیه کاربر ────────────────────────
     if (isUserArea && !isActiveUser) {
-        // ادمین که سعی کرده بره ناحیه کاربر
         return redirectTo("/dashboard/admin");
     }
 
-    // ── /dashboard خالی => ریدایرکت بر اساس نقش ──────
     if (pathname === "/dashboard" || pathname === "/dashboard/") {
         return redirectTo(
             isActiveAdmin ? "/dashboard/admin" : "/dashboard/user",
         );
     }
+    const t2 = performance.now();
+    console.log(
+        `[mw] ${pathname} getUser=${(t1 - t0) | 0}ms profile=${
+            (t2 - t1) | 0
+        }ms`,
+    );
 
     return response;
 }

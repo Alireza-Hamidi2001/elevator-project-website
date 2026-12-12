@@ -1,17 +1,14 @@
 // app/dashboard/admin/users/UserList.jsx
 import { almarai, estedad } from "@/app/_fonts/fonts";
-import { CONTRACT_TONE_CLASSES, getContractState } from "@/lib/contract";
-import { applyContractFilter, parseContractFilter } from "@/lib/contractFilter";
-import { createClient } from "@/lib/supabase/server";
-import { FaStar, FaUsers } from "react-icons/fa";
+import { CONTRACT_TONE_CLASSES, getContractState } from "@/_lib/contract";
+import { parseContractFilter } from "@/_lib/contractFilter";
+import { getUsers } from "@/_lib/services/profile-service";
+import { FaUsers } from "react-icons/fa";
 import Pagination from "./Pagination";
 import UserActionsMenu from "./userActionMenu/UserActionsMenu";
 import Image from "next/image";
 
 const LIMIT = 10;
-
-const LIST_COLUMNS =
-    "id, first_name, last_name, phone, job_title, role, is_active, avatar_url, created_at, contract_start_date, contract_end_date";
 
 const TH =
     "px-5 py-3.5 text-sm text-right border-l border-white/40 whitespace-nowrap";
@@ -30,44 +27,25 @@ function formatDate(value) {
 }
 
 export default async function UserList({ searchParams }) {
-    const supabase = await createClient();
-    const {
-        data: { user: currentUser },
-    } = await supabase.auth.getUser();
+    const resolvedParams = await searchParams;
 
-    const params = await searchParams;
-    const page = Math.max(1, Number(params?.page) || 1);
-    const from = (page - 1) * LIMIT;
-    const to = from + LIMIT - 1;
+    const page = Math.max(1, Number(resolvedParams?.page) || 1);
+    const contractFilter = parseContractFilter(resolvedParams?.contract);
 
-    // فیلتر وضعیت قرارداد: warning | expired | ok | null (همه)
-    // مقدار خام URL اینجا اعتبارسنجی می‌شود
-    const contractFilter = parseContractFilter(params?.contract);
-
-    let query = supabase
-        .from("profiles")
-        .select(LIST_COLUMNS, { count: "exact" });
-    query = applyContractFilter(query, contractFilter);
-
-    const {
-        data: users,
-        count,
-        error,
-    } = await query.order("created_at", { ascending: false }).range(from, to);
-
-    if (error) {
+    let result;
+    try {
+        result = await getUsers({ page, limit: LIMIT, contractFilter });
+    } catch (error) {
         return (
-            <div
-                className={`w-full px-4 py-3 rounded-sm text-xs sm:text-sm font-medium text-red-500 border border-red-600/20 bg-red-600/10 shadow-sm `}
-            >
+            <div className="w-full px-4 py-3 rounded-sm text-xs sm:text-sm font-medium text-red-500 border border-red-600/20 bg-red-600/10 shadow-sm">
                 خطا در دریافت اطلاعات کاربران. لطفا صفحه را رفرش کنید و درصورت
-                برطرف نشدن با پشتیبان تماس بگیرید .
+                برطرف نشدن با پشتیبان تماس بگیرید.
             </div>
         );
     }
 
-    const total = count || 0;
-    const totalPages = Math.ceil(total / LIMIT);
+    const { users, total, totalPages } = result;
+    const from = (page - 1) * LIMIT;
 
     return (
         <div className="space-y-4">
@@ -92,20 +70,18 @@ export default async function UserList({ searchParams }) {
                             <th className={TH}>نقش</th>
                             <th className={TH}>وضعیت حساب</th>
                             <th className={`${TH} w-16`}>
-                                <span className="">عملیات</span>
+                                <span>عملیات</span>
                             </th>
                         </tr>
                     </thead>
 
                     <tbody>
-                        {users?.map((user, index) => {
-                            const isCurrentUser = user.id === currentUser?.id;
+                        {users.map((user, index) => {
+                            const isCurrentUser = false;
                             const rowNumber = from + index + 1;
                             const fullName = `${user.first_name ?? ""} ${
                                 user.last_name ?? ""
                             }`.trim();
-
-                            // استفاده از تابع مشترک
                             const contract = getContractState(
                                 user.contract_start_date,
                                 user.contract_end_date,
@@ -138,18 +114,14 @@ export default async function UserList({ searchParams }) {
                                                     </span>
                                                 )}
                                             </div>
+
                                             <div className="min-w-0">
                                                 <div className="flex items-center gap-2">
                                                     <span className="whitespace-nowrap font-medium text-night-900 dark:text-cream-50">
                                                         {fullName}
                                                     </span>
-                                                    {isCurrentUser && (
-                                                        <span className="flex items-center gap-1 rounded-md bg-blue-50 px-1.5 py-0.5 text-[11px] font-medium border border-blue-600/50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-300">
-                                                            <FaStar />
-                                                            شما
-                                                        </span>
-                                                    )}
                                                 </div>
+
                                                 <p className="mt-0.5 whitespace-nowrap text-xs text-night-700/55 dark:text-cream-50/55">
                                                     {user.job_title || "—"}
                                                 </p>
@@ -167,6 +139,7 @@ export default async function UserList({ searchParams }) {
                                                     ) || "—"}
                                                 </span>
                                             </span>
+
                                             <span className="text-night-700/70 dark:text-cream-50/70">
                                                 پایان:{" "}
                                                 <span className="text-night-800 dark:text-cream-50">
@@ -190,6 +163,7 @@ export default async function UserList({ searchParams }) {
                                                 >
                                                     {contract.label}
                                                 </span>
+
                                                 <span className="text-xs text-night-700/60 dark:text-cream-50/60">
                                                     {contract.note}
                                                 </span>
@@ -227,9 +201,10 @@ export default async function UserList({ searchParams }) {
                                                 className={`h-1.5 w-1.5 rounded-full ${
                                                     user.is_active
                                                         ? "bg-emerald-600 animate-pulse"
-                                                        : "bg-red-500  animate-pulse"
+                                                        : "bg-red-500 animate-pulse"
                                                 }`}
                                             />
+
                                             {user.is_active
                                                 ? "فعال"
                                                 : "غیرفعال"}
@@ -248,7 +223,7 @@ export default async function UserList({ searchParams }) {
                     </tbody>
                 </table>
 
-                {(!users || users.length === 0) && (
+                {users.length === 0 && (
                     <div className="flex flex-col items-center gap-3 px-6 py-16 text-night-700/50 dark:text-cream-50/50">
                         <FaUsers className="h-8 w-8 opacity-60" />
                         <p className="text-sm">

@@ -1,4 +1,4 @@
-import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/_lib/supabase/server";
 import Footer from "../components/Footer";
 import Header from "../components/Header";
 

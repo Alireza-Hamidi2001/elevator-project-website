@@ -1,6 +1,6 @@
 // app/dashboard/user/review/ReviewList.jsx
 import { estedad } from "@/app/_fonts/fonts";
-import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/_lib/supabase/server";
 import Link from "next/link";
 import { FaRegStar } from "react-icons/fa";
 import ReviewCard from "./ReviewCard";

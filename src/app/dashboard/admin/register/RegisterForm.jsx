@@ -89,19 +89,8 @@ function RegisterFormContent({ onSuccess }) {
     return (
         <form
             action={formAction}
-            className="flex flex-col gap-4 p-6 md:p-8"
+            className="flex flex-col gap-4 max-w-2xl mx-auto my-6"
         >
-            <div>
-                <h1
-                    className={`${almarai.className} text-xl sm:text-2xl font-bold text-night-900 dark:text-cream-50`}
-                >
-                    ثبت نام
-                </h1>
-                <p className="mt-1 text-sm text-night-700/60 dark:text-cream-50/60">
-                    برای ساخت حساب کاربری جدید اطلاعات فرم زیر را تکمیل نمایید.
-                </p>
-            </div>
-
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="flex flex-col gap-2">
                     <label
@@ -317,7 +306,6 @@ function RegisterFormContent({ onSuccess }) {
                     value={form.address}
                     onChange={(e) => update("address", e.target.value)}
                     placeholder="آدرس کامل خود را وارد کنید."
-                    
                     className={`placeholder:text-[0.8rem] resize-none ${baseInput} ${
                         errors.address ? errorBorder : normalBorder
                     }`}

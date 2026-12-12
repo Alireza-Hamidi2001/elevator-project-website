@@ -3,7 +3,8 @@ import { almarai } from "@/app/_fonts/fonts";
 import Accordion from "@/app/components/Accordion";
 import PersianNumber from "@/app/components/PersianNumber";
 import { getCategoryLabel } from "@/app/constants/ticketCategories";
-import { createClient } from "@/lib/supabase/server";
+import { getTickets } from "@/_lib/services/ticket-service";
+import { getSupabase } from "@/_lib/services/_shared";
 import Image from "next/image";
 import {
     FaCheckCircle,
@@ -54,52 +55,38 @@ const STATUS_MAP = {
 };
 
 export default async function TicketList({ searchParams }) {
-    const supabase = await createClient();
+    // ۱. Resolve searchParams (منتقل شده از page.jsx)
+    const resolvedParams = await searchParams;
 
+    const statusFilter = resolvedParams?.status || "all";
+    const categoryFilter = resolvedParams?.category || "all";
+    const page = Number(resolvedParams?.page) || 1;
+    const limit = 5;
+
+    // ۲. گرفتن user (برای تشخیص پیام ادمین در UI)
+    const supabase = await getSupabase();
     const {
         data: { user },
     } = await supabase.auth.getUser();
 
-    const statusFilter = searchParams?.status || "all";
-    const categoryFilter = searchParams?.category || "all";
-    const page = Number(searchParams?.page) || 1;
-    const limit = 5;
-    const from = (page - 1) * limit;
-    const to = from + limit - 1;
-
-    let query = supabase
-        .from("tickets")
-        .select(
-            `
-            *, 
-            profiles (first_name, last_name, avatar_url, phone), 
-            ticket_messages (
-                id,
-                body,
-                created_at,
-                sender_id
-            )
-        `,
-            { count: "exact" },
-        )
-        .order("created_at", { ascending: false })
-        .range(from, to);
-
-    if (statusFilter !== "all") query = query.eq("status", statusFilter);
-    if (categoryFilter !== "all") query = query.eq("category", categoryFilter);
-
-    const { data: tickets, count, error } = await query;
-
-    if (error) {
-        console.error("TICKETS FETCH ERROR", error);
+    // ۳. گرفتن تیکت‌ها از سرویس
+    let result;
+    try {
+        result = await getTickets({
+            page,
+            limit,
+            status: statusFilter,
+            category: categoryFilter,
+        });
+    } catch (error) {
         return <div className="p-6 text-red-500">خطا در دریافت تیکت‌ها.</div>;
     }
 
-    const totalPages = Math.ceil((count || 0) / limit);
+    const { tickets, totalPages } = result;
 
     return (
         <div className="space-y-3 sm:space-y-4">
-            {tickets?.map((ticket) => {
+            {tickets.map((ticket) => {
                 const status = STATUS_MAP[ticket.status] || STATUS_MAP.open;
                 const senderName = `${ticket.profiles?.first_name ?? ""} ${
                     ticket.profiles?.last_name ?? ""
@@ -208,7 +195,7 @@ export default async function TicketList({ searchParams }) {
                             <div className="flex flex-col gap-1 bg-amber-800/10 px-3 py-4 sm:px-5 dark:bg-night-900/50">
                                 {messages.map((msg, i) => {
                                     const isAdminMessage =
-                                        msg.sender_id === user.id;
+                                        msg.sender_id === user?.id;
 
                                     const prev = messages[i - 1];
                                     const next = messages[i + 1];
@@ -219,11 +206,11 @@ export default async function TicketList({ searchParams }) {
                                         formatDay(prev.created_at) !== day;
                                     const firstInGroup =
                                         newDay ||
-                                        (prev.sender_id === user.id) !==
+                                        (prev.sender_id === user?.id) !==
                                             isAdminMessage;
                                     const lastInGroup =
                                         !next ||
-                                        (next.sender_id === user.id) !==
+                                        (next.sender_id === user?.id) !==
                                             isAdminMessage ||
                                         formatDay(next.created_at) !== day;
 
@@ -330,7 +317,7 @@ export default async function TicketList({ searchParams }) {
                 );
             })}
 
-            {(!tickets || tickets.length === 0) && (
+            {tickets.length === 0 && (
                 <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-cream-300 bg-cream-50 px-6 py-14 text-center dark:border-night-700 dark:bg-night-800">
                     <span className="flex h-12 w-12 items-center justify-center rounded-full bg-cream-200/70 text-xl text-night-700/60 dark:bg-night-700 dark:text-cream-50/50">
                         <FaInbox />

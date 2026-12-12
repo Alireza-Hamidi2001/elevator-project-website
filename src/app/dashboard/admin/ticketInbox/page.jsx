@@ -7,14 +7,7 @@ import { Fallback } from "@/app/components/Fallback";
 
 export const metadata = { title: "صندوق دریافت" };
 
-export default async function AdminTicketInboxPage({ searchParams }) {
-    const resolvedParams = await searchParams;
-
-    // 👇 اضافه شدن category به کلید Suspense
-    const pageKey = `${resolvedParams?.status || "all"}-${
-        resolvedParams?.category || "all"
-    }-${resolvedParams?.page || "1"}`;
-
+export default function AdminTicketInboxPage({ searchParams }) {
     return (
         <div className="py-6 px-4 sm:px-6 bg-white dark:bg-night-900 shadow-sm overflow-auto h-[calc(100vh-4rem)]">
             <div className="max-w-5xl mx-auto space-y-6">
@@ -33,10 +26,9 @@ export default async function AdminTicketInboxPage({ searchParams }) {
                 <TicketFilter />
 
                 <Suspense
-                    key={pageKey}
                     fallback={<Fallback message="در حال دریافت تیکت‌ها" />}
                 >
-                    <TicketList searchParams={resolvedParams} />
+                    <TicketList searchParams={searchParams} />
                 </Suspense>
             </div>
         </div>

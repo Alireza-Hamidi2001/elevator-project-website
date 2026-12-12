@@ -1,7 +1,7 @@
 // app/dashboard/admin/AdminDashboard.jsx
 "use client";
 
-import { CONTRACT_WARNING_DAYS } from "@/lib/contract";
+import { CONTRACT_WARNING_DAYS } from "@/_lib/contract";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSyncExternalStore, useTransition } from "react";
@@ -13,7 +13,7 @@ import {
     FaTicketAlt,
     FaUser,
     FaUserCircle,
-    FaUsers
+    FaUsers,
 } from "react-icons/fa";
 import { IoIosWarning } from "react-icons/io";
 import {
@@ -27,7 +27,7 @@ import {
     PieChart,
     ResponsiveContainer,
     Tooltip,
-    XAxis
+    XAxis,
 } from "recharts";
 import { estedad } from "../_fonts/fonts";
 import FinanceFilter from "./FinanceFilter";

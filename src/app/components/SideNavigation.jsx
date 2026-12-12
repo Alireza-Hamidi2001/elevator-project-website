@@ -51,7 +51,10 @@ function SideNavigation({ role, badges = {} }) {
             <nav className="hidden md:flex flex-col py-4 px-6 sticky top-0 h-screen bg-cream-50 dark:bg-night-800 shadow-sm border-l border-cream-200 dark:border-night-700">
                 <div className="flex items-center gap-2 mb-6">
                     <Logo />
-                    <Link href="/">
+                    <Link
+                        prefetch={false}
+                        href="/"
+                    >
                         <p>صفحه اصلی</p>
                     </Link>
                     <Theme />
@@ -72,6 +75,7 @@ function SideNavigation({ role, badges = {} }) {
                             <li key={item.href}>
                                 <Link
                                     href={item.href}
+                                    prefetch={false}
                                     className={`px-4 py-2 rounded-sm transition-colors flex items-center gap-2 ${
                                         active
                                             ? "border-r-4 border-gray-400 dark:border-amber-300 dark:text-cream-50 text-night-700 dark:bg-night-700 bg-amber-800/10 hover:bg-amber-400/20 dark:hover:bg-night-600"
@@ -150,6 +154,7 @@ function SideNavigation({ role, badges = {} }) {
                                 >
                                     <Link
                                         href={item.href}
+                                        prefetch={false}
                                         className="relative z-10 w-full h-full flex items-center justify-center text-white hover:text-white transition-colors duration-300"
                                         aria-label={item.name}
                                     >

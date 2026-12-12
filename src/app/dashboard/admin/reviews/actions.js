@@ -1,83 +1,60 @@
 // app/dashboard/admin/reviews/actions.js
 "use server";
 
-import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
+import { getProfile } from "@/_lib/services/profile-service";
+import {
+    updateReviewStatus,
+    deleteReview,
+} from "@/_lib/services/review-service";
+import { getSupabase } from "@/_lib/services/_shared";
 
-export async function updateReviewStatusAction(reviewId, newStatus) {
-    const supabase = await createClient();
-
-    // ۱. بررسی ادمین بودن
+async function assertAdmin() {
+    const supabase = await getSupabase();
     const {
         data: { user },
     } = await supabase.auth.getUser();
-    if (!user) return { error: "دسترسی غیرمجاز" };
+    if (!user) return { error: "دسترسی غیرمجاز", userId: null };
 
-    const { data: profile } = await supabase
-        .from("profiles")
-        .select("role, is_active")
-        .eq("id", user.id)
-        .single();
-
+    const profile = await getProfile(user.id);
     if (profile?.role !== "admin" || !profile.is_active) {
-        return { error: "شما دسترسی به این عملیات را ندارید." };
+        return { error: "شما دسترسی به این عملیات را ندارید.", userId: null };
     }
+    return { error: null, userId: user.id };
+}
 
-    // ۲. آپدیت وضعیت
-    const { error } = await supabase
-        .from("reviews")
-        .update({
-            status: newStatus,
-            reviewed_by: user.id,
-            reviewed_at: new Date().toISOString(),
-        })
-        .eq("id", reviewId);
+export async function updateReviewStatusAction(reviewId, newStatus) {
+    const { error, userId } = await assertAdmin();
+    if (error) return { error };
 
-    if (error) {
-        console.log("Update Review Error:", error);
+    try {
+        await updateReviewStatus({
+            reviewId,
+            newStatus,
+            adminId: userId,
+        });
+    } catch (e) {
+        console.log("Update Review Error:", e);
         return { error: "خطا در تغییر وضعیت نظر" };
     }
 
     revalidatePath("/dashboard/admin/reviews");
-    // برای آپدیت شدن badge در سایدبار
-    revalidatePath("/dashboard/admin", "layout");
-
+    revalidatePath("/dashboard/admin", "layout"); // برای badge سایدبار
     return { success: true };
 }
 
 export async function deleteReviewAction(reviewId) {
-    const supabase = await createClient();
+    const { error } = await assertAdmin();
+    if (error) return { error };
 
-    // ۱. چک کردن ادمین بودن کاربر جاری
-    const {
-        data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) return { error: "دسترسی غیرمجاز." };
-
-    const { data: profile } = await supabase
-        .from("profiles")
-        .select("role, is_active")
-        .eq("id", user.id)
-        .single();
-
-    if (profile?.role !== "admin" || !profile.is_active) {
-        return { error: "شما دسترسی به این عملیات را ندارید." };
-    }
-
-    // ۲. حذف نظر از دیتابیس
-    const { error } = await supabase
-        .from("reviews")
-        .delete()
-        .eq("id", reviewId);
-
-    if (error) {
-        console.error("DELETE REVIEW ERROR >>>", error);
+    try {
+        await deleteReview(reviewId);
+    } catch (e) {
+        console.error("DELETE REVIEW ERROR >>>", e);
         return { error: "خطا در حذف نظر." };
     }
 
-    // ۳. رفرش کش
     revalidatePath("/dashboard/admin/reviews");
-    revalidatePath("/"); // برای صفحه اصلی
-
+    revalidatePath("/");
     return { success: true };
 }

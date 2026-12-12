@@ -12,7 +12,7 @@ import PersianNumber from "./PersianNumber";
 import AdminDashboard from "./AdminDashboard";
 import Link from "next/link";
 import { MdHome } from "react-icons/md";
-import { getContractState } from "@/lib/contract";
+import { getContractState } from "@/_lib/contract";
 import Image from "next/image";
 
 // ────────────────────────────────────────────────────────
