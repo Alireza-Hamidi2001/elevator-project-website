@@ -22,16 +22,19 @@ const STATUS_CONFIG = {
         label: "در انتظار تایید",
         color: "text-amber-600 dark:text-amber-400",
         bg: "bg-amber-50 dark:bg-amber-900/20",
+        border: "border border-amber-600/30 dark:border-amber-400/30",
     },
     approved: {
         label: "تایید شده",
         color: "text-emerald-600 dark:text-emerald-400",
         bg: "bg-emerald-50 dark:bg-emerald-900/20",
+        border: "border border-emerald-600/30 dark:border-emerald-400/30",
     },
     rejected: {
         label: "رد شده",
         color: "text-red-600 dark:text-red-400",
         bg: "bg-red-50 dark:bg-red-900/20",
+        border: "border border-red-600/30 dark:border-red-400/30",
     },
 };
 
@@ -42,7 +45,7 @@ export default function ReviewCard({ review }) {
 
     return (
         <div
-            className={`overflow-hidden rounded-xl border border-night-700/10 bg-white shadow-sm transition-colors duration-300 dark:border-cream-50/10 dark:bg-night-800 ${
+            className={`overflow-hidden rounded-sm border border-night-700/10 bg-white shadow-sm transition-colors duration-300 dark:border-cream-50/10 dark:bg-night-800 ${
                 isOpen ? "border-amber-800/30 dark:border-night-700" : ""
             }`}
         >
@@ -54,7 +57,7 @@ export default function ReviewCard({ review }) {
             >
                 <div className="flex items-center gap-2">
                     <span
-                        className={`rounded-md px-2.5 py-1 text-xs font-medium ${status.bg} ${status.color}`}
+                        className={`rounded-md px-2.5 py-1 text-xs font-medium ${status.border} ${status.bg} ${status.color}`}
                     >
                         {status.label}
                     </span>

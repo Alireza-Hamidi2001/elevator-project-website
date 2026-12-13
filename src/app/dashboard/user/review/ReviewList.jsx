@@ -22,7 +22,7 @@ export default async function ReviewList() {
 
     if (error) {
         return (
-            <div className="p-6 text-red-500 bg-red-50 dark:bg-red-900/20 rounded-xl">
+            <div className="p-6 text-red-500 bg-red-50 dark:bg-red-900/20 rounded-sm">
                 خطا در دریافت نظرات.
             </div>
         );

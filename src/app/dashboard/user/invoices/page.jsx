@@ -9,8 +9,8 @@ export const metadata = { title: "فاکتورهای من" };
 export default function MyInvoicesPage() {
     // هیچ await در سطح صفحه نیست!
     return (
-        <div className="overflow-auto py-6 px-6 text-night-700 dark:text-cream-50 h-[calc(100vh-4rem)] bg-white dark:bg-night-900 shadow-sm">
-            <div>
+        <div className="overflow-auto py-6 px-4 sm:px-6 text-night-700 dark:text-cream-50 h-[calc(100vh-4rem)] bg-white dark:bg-night-900 shadow-sm">
+            <div className="max-w-5xl mx-auto space-y-6">
                 <header className="mb-6">
                     <h1
                         className={`${almarai.className} text-xl sm:text-2xl font-bold text-night-900 dark:text-cream-50`}
@@ -25,7 +25,12 @@ export default function MyInvoicesPage() {
                 </header>
 
                 <Suspense
-                    fallback={<Fallback  message="درحال دریافت فاکتورهای شما" />}
+                    fallback={
+                        <Fallback
+                            variant="invoices"
+                            // message="درحال دریافت فاکتورهای شما"
+                        />
+                    }
                 >
                     <InvoicesSection />
                 </Suspense>

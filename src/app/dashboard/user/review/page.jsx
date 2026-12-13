@@ -11,7 +11,7 @@ export const metadata = { title: "نظرات من" };
 export default function UserReviewsPage() {
     return (
         <div className="py-6 px-4 sm:px-6 bg-white dark:bg-night-900 shadow-sm min-h-[calc(100vh-4rem)]">
-            <div className="mx-auto space-y-6">
+            <div className="max-w-5xl mx-auto space-y-6">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
                         <h1
@@ -35,7 +35,12 @@ export default function UserReviewsPage() {
                 </div>
 
                 <Suspense
-                    fallback={<Fallback message="در حال دریافت نظرات شما" />}
+                    fallback={
+                        <Fallback
+                            variant="userReviews"
+                            // message="در حال دریافت نظرات شما"
+                        />
+                    }
                 >
                     <ReviewList />
                 </Suspense>
