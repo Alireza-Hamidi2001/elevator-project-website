@@ -2,58 +2,26 @@
 "use client";
 
 import Skeleton from "@/app/components/Skeleton";
-import { estedad } from "@/app/_fonts/fonts";
-import {
-    FaPhone,
-    FaEnvelope,
-    FaIdCard,
-    FaVenusMars,
-    FaBriefcase,
-    FaMapMarkerAlt,
-} from "react-icons/fa";
 
-const BOX =
-    "border border-amber-800/30 bg-amber-800/5 dark:border-night-700 dark:bg-night-800";
+const FIELD_BOX_H = 44;
 
-// همان ساختار FieldRow
-function FieldRowSkeleton({
-    label,
-    icon: Icon,
-    ltr = false,
-    multiline = false,
-}) {
+function FieldRowSkeleton({ label }) {
     return (
         <div className="grid gap-2 py-4 sm:grid-cols-[9rem_1fr] sm:gap-6 sm:py-5">
             <span className="text-sm font-medium text-night-800 sm:pt-2.5 dark:text-cream-50/90">
                 {label}
             </span>
-            <div
-                className={`flex gap-2.5 rounded-xl border border-night-700/10 bg-cream-50/50 px-3.5 py-2.5 shadow-sm dark:border-cream-50/10 dark:bg-night-900/50 ${
-                    multiline ? "items-start" : "items-center"
-                }`}
-            >
-                {Icon && (
-                    <Icon
-                        className={`h-4 w-4 shrink-0 text-night-700/50 dark:text-cream-50/50 ${
-                            multiline ? "mt-1" : ""
-                        }`}
-                        aria-hidden="true"
-                    />
-                )}
-                <div className="min-w-0 flex-1">
-                    <Skeleton
-                        variant="text"
-                        width={ltr ? "60%" : "70%"}
-                        height={14}
-                    />
-                </div>
-            </div>
+            <Skeleton
+                variant="rect"
+                width="100%"
+                height={FIELD_BOX_H}
+                className="rounded-xl"
+            />
         </div>
     );
 }
 
-// همان Stat
-function StatSkeleton({ label }) {
+function StatSkeleton({ label, withNote = false }) {
     return (
         <div className="min-w-0 sm:flex-1 sm:border-s sm:border-night-700/10 sm:ps-4 sm:first:border-s-0 sm:first:ps-0 dark:sm:border-cream-50/10">
             <p className="text-xs text-night-700/55 dark:text-cream-50/55">
@@ -63,9 +31,18 @@ function StatSkeleton({ label }) {
                 <Skeleton
                     variant="text"
                     width={80}
-                    height={14}
+                    height={20}
                 />
             </div>
+            {withNote && (
+                <div className="mt-0.5">
+                    <Skeleton
+                        variant="text"
+                        width={60}
+                        height={16}
+                    />
+                </div>
+            )}
         </div>
     );
 }
@@ -84,29 +61,26 @@ export default function UserDetailsModalSkeleton() {
                     {/* آواتار + دکمه‌های سریع */}
                     <div className="relative -mt-12 flex items-end justify-between gap-3">
                         <div className="relative">
-                            {/* آواتار ۹۶×۹۶ + ring-4 */}
                             <Skeleton
                                 variant="circle"
                                 width={96}
                                 height={96}
                                 className="ring-4 ring-white dark:ring-night-800"
                             />
-                            {/* نشانگر وضعیت ۲۴×۲۴ */}
                             <span className="absolute -bottom-0.5 -right-0.5 flex h-6 w-6 items-center justify-center rounded-full ring-2 ring-white dark:ring-night-800 bg-gray-300 dark:bg-night-700" />
                         </div>
 
-                        {/* دکمه‌های تماس/ایمیل */}
                         <div className="flex items-center gap-2 pb-1">
                             <Skeleton
                                 variant="rect"
                                 width={80}
-                                height={36}
+                                height={38}
                                 className="rounded-xl"
                             />
                             <Skeleton
                                 variant="rect"
                                 width={80}
-                                height={36}
+                                height={38}
                                 className="rounded-xl"
                             />
                         </div>
@@ -118,7 +92,7 @@ export default function UserDetailsModalSkeleton() {
                             <Skeleton
                                 variant="text"
                                 width={160}
-                                height={24}
+                                height={28}
                             />
                             <Skeleton
                                 variant="rect"
@@ -137,22 +111,24 @@ export default function UserDetailsModalSkeleton() {
                             <Skeleton
                                 variant="text"
                                 width={100}
-                                height={14}
+                                height={20}
                             />
                         </div>
                     </div>
 
-                    {/* آمار: ۴ آیتم */}
+                    {/* آمار */}
                     <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-4 border-b border-night-700/10 pb-5 sm:flex dark:border-cream-50/10">
                         <StatSkeleton label="تاریخ عضویت" />
                         <StatSkeleton label="شروع قرارداد" />
                         <StatSkeleton label="پایان قرارداد" />
-                        <StatSkeleton label="وضعیت قرارداد" />
+                        <StatSkeleton
+                            label="وضعیت قرارداد"
+                            withNote
+                        />
                     </div>
 
                     {/* فیلدها */}
                     <div className="divide-y divide-night-700/10 dark:divide-cream-50/10">
-                        {/* نام و نام خانوادگی: دو FieldBox */}
                         <div className="grid gap-2 py-4 sm:grid-cols-[9rem_1fr] sm:gap-6 sm:py-5">
                             <span className="text-sm font-medium text-night-800 sm:pt-2.5 dark:text-cream-50/90">
                                 نام و نام خانوادگی
@@ -161,57 +137,37 @@ export default function UserDetailsModalSkeleton() {
                                 <Skeleton
                                     variant="rect"
                                     width="100%"
-                                    height={42}
+                                    height={FIELD_BOX_H}
                                     className="rounded-xl"
                                 />
                                 <Skeleton
                                     variant="rect"
                                     width="100%"
-                                    height={42}
+                                    height={FIELD_BOX_H}
                                     className="rounded-xl"
                                 />
                             </div>
                         </div>
 
-                        <FieldRowSkeleton
-                            label="ایمیل"
-                            icon={FaEnvelope}
-                            ltr
-                        />
-                        <FieldRowSkeleton
-                            label="شماره موبایل"
-                            icon={FaPhone}
-                            ltr
-                        />
-                        <FieldRowSkeleton
-                            label="کد ملی"
-                            icon={FaIdCard}
-                        />
-                        <FieldRowSkeleton
-                            label="جنسیت"
-                            icon={FaVenusMars}
-                        />
-                        <FieldRowSkeleton
-                            label="سمت / شغل"
-                            icon={FaBriefcase}
-                        />
-                        <FieldRowSkeleton
-                            label="آدرس"
-                            icon={FaMapMarkerAlt}
-                            multiline
-                        />
+                        <FieldRowSkeleton label="ایمیل" />
+                        <FieldRowSkeleton label="شماره موبایل" />
+                        <FieldRowSkeleton label="کد ملی" />
+                        <FieldRowSkeleton label="جنسیت" />
+                        <FieldRowSkeleton label="سمت / شغل" />
+
+                        <div className="grid gap-2 py-4 sm:grid-cols-[9rem_1fr] sm:gap-6 sm:py-5">
+                            <span className="text-sm font-medium text-night-800 sm:pt-2.5 dark:text-cream-50/90">
+                                آدرس
+                            </span>
+                            <Skeleton
+                                variant="rect"
+                                width="100%"
+                                height={68}
+                                className="rounded-xl"
+                            />
+                        </div>
                     </div>
                 </div>
-            </div>
-
-            {/* فوتر */}
-            <div className="flex shrink-0 justify-end border-t border-night-700/10 px-6 py-4 sm:px-8 dark:border-cream-50/10">
-                <Skeleton
-                    variant="rect"
-                    width={80}
-                    height={40}
-                    className="rounded-sm"
-                />
             </div>
         </div>
     );

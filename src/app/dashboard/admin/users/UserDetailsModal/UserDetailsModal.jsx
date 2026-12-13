@@ -20,6 +20,7 @@ import SpinnerMini from "@/app/components/SpinnerMini";
 import PersianNumber from "@/app/components/PersianNumber";
 import { estedad } from "@/app/_fonts/fonts";
 import UserDetailsModalSkeleton from "./UserDetailsModalSkeleton";
+import Image from "next/image";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const BOX =
@@ -294,13 +295,13 @@ function UserDetailsContent({ userId, onClose }) {
                     {/* آواتار + دکمه‌های سریع */}
                     <div className="relative -mt-12 flex items-end justify-between gap-3">
                         <div className="relative">
-                            <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full bg-blue-100 text-2xl font-bold text-blue-600 shadow-lg ring-4 ring-white dark:bg-blue-900/50 dark:text-blue-300 dark:ring-night-800">
+                            <div className="relative flex h-24 w-24 items-center justify-center overflow-hidden rounded-full bg-blue-100 text-2xl font-bold text-blue-600 shadow-lg ring-4 ring-white dark:bg-blue-900/50 dark:text-blue-300 dark:ring-night-800">
                                 {profile.avatar_url ? (
-                                    // eslint-disable-next-line @next/next/no-img-element
-                                    <img
+                                    <Image
                                         src={profile.avatar_url}
                                         alt={fullName}
                                         className="h-full w-full object-cover"
+                                        fill
                                     />
                                 ) : initials ? (
                                     <span aria-hidden="true">{initials}</span>
