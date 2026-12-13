@@ -28,7 +28,12 @@ export default function AdminUsersPage({ searchParams }) {
                 <UserContractFilter />
 
                 <Suspense
-                    fallback={<Fallback message="در حال دریافت لیست کاربران" />}
+                    fallback={
+                        <Fallback
+                            variant="table"
+                            message="در حال دریافت لیست کاربران"
+                        />
+                    }
                 >
                     <UserList searchParams={searchParams} />
                 </Suspense>

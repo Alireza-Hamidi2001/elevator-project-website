@@ -3,7 +3,7 @@
 
 import { useState } from "react";
 import { FaEye } from "react-icons/fa";
-import UserDetailsModal from "./UserDetailsModal";
+import UserDetailsModal from "./UserDetailsModal/UserDetailsModal";
 
 export default function ViewUserButton({ userId }) {
     const [open, setOpen] = useState(false);

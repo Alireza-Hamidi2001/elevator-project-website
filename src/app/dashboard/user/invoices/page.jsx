@@ -25,7 +25,7 @@ export default function MyInvoicesPage() {
                 </header>
 
                 <Suspense
-                    fallback={<Fallback message="درحال دریافت فاکتورهای شما" />}
+                    fallback={<Fallback  message="درحال دریافت فاکتورهای شما" />}
                 >
                     <InvoicesSection />
                 </Suspense>

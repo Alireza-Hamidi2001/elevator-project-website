@@ -11,7 +11,8 @@ import { createPortal } from "react-dom";
 import { FaHistory, FaReceipt, FaUser } from "react-icons/fa";
 import { FaMoneyCheckDollar } from "react-icons/fa6";
 import { LuPlus, LuX } from "react-icons/lu";
-import AddPaymentModal from "./AddPaymentModal";
+import AddPaymentModal from "../AddPaymentModal";
+import UserFinancialModalSkeleton from "./UserFinancialModalSkeleton";
 
 const FA_DIGITS = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
 const toFaDigits = (input) =>
@@ -101,10 +102,7 @@ export default function UserFinancialModal({ user, open, onClose }) {
 
                 <div className="overflow-y-auto px-6 py-5">
                     {loading ? (
-                        <div className="flex items-center justify-center gap-3 py-16 text-night-700/70 dark:text-cream-50/70">
-                            <SpinnerMini />
-                            <p className="text-sm">درحال محاسبه کارنامه مالی</p>
-                        </div>
+                        <UserFinancialModalSkeleton />
                     ) : (
                         <div className="space-y-6">
                             {/* کارت بدهی کل */}

@@ -14,6 +14,7 @@ import { FaFileInvoice } from "react-icons/fa";
 import { LuX } from "react-icons/lu";
 import DeleteInvoiceModal from "./DeleteInvoiceModal";
 import InvoiceCard from "./InvoiceCard";
+import UserInvoicesModalSkeleton from "./UserInvoicesModalSkeleton";
 
 const BOX =
     "border border-amber-800/30 bg-amber-800/5 dark:border-night-700 dark:bg-night-800";
@@ -183,17 +184,7 @@ export default function UserInvoicesModalClient({
                 <div className="mx-6 h-px bg-linear-to-l from-transparent via-night-700/10 to-transparent sm:mx-8 dark:via-cream-50/10" />
 
                 <div className="relative overflow-y-auto px-5 py-5 sm:px-6">
-                    {loading && (
-                        <div className="flex flex-col items-center justify-center gap-3 py-16 text-night-700/70 dark:text-cream-50/60">
-                            <span
-                                aria-hidden="true"
-                                className="h-5 w-5 animate-spin rounded-full border-2 border-current/30 border-t-current"
-                            />
-                            <p className="text-sm">
-                                در حال دریافت فاکتورهای کاربر
-                            </p>
-                        </div>
-                    )}
+                    {loading && <UserInvoicesModalSkeleton />}
 
                     {!loading && error && (
                         <p

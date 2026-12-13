@@ -14,9 +14,9 @@ import {
     FaListAlt,
     FaMoneyBillWave,
 } from "react-icons/fa";
-import UserDetailsModal from "../UserDetailsModal";
+import UserDetailsModal from "../UserDetailsModal/UserDetailsModal";
 import InvoiceModal from "../invoices/InvoiceModal";
-import UserFinancialModal from "../UserFinancialModal";
+import UserFinancialModal from "../UserFinancialModal/UserFinancialModal";
 import DeleteUserModal from "./DeleteUserModal";
 import UserMenuItem from "./UserMenuItem";
 import { MENU_WIDTH, CLOSE_DELAY, computePosition } from "./menuPosition";

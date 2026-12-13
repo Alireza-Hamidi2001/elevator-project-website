@@ -12,6 +12,7 @@ import {
 } from "./actions";
 import { toast } from "@/app/components/toast";
 import SpinnerMini from "@/app/components/SpinnerMini";
+import Image from "next/image";
 
 export default function EditProfileForm({ initialData }) {
     const [state, formAction, pending] = useActionState(updateProfileAction, {
@@ -107,14 +108,15 @@ export default function EditProfileForm({ initialData }) {
             <div className="flex flex-col items-center my-4 gap-3">
                 <div className="relative group">
                     <div
-                        className={`${estedad.className} w-24 h-24 rounded-full border border-night-700/10 dark:border-cream-50/10 bg-cream-50 dark:bg-night-800 flex items-center justify-center overflow-hidden cursor-pointer`}
+                        className={`${estedad.className} relative overflow-hidden w-24 h-24 rounded-full border border-night-700/10 dark:border-cream-50/10 bg-cream-50 dark:bg-night-800 flex items-center justify-center overflow-hidden cursor-pointer`}
                         onClick={() => !isBusy && fileInputRef.current?.click()}
                     >
                         {preview ? (
-                            <img
+                            <Image
                                 src={preview}
                                 alt="آواتار"
-                                className="w-full h-full object-cover"
+                                className="w-full h-full object-cover rounded-full"
+                                fill
                             />
                         ) : (
                             <span className="text-3xl font-bold text-night-700/30 dark:text-cream-50/30">

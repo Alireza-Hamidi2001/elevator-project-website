@@ -33,7 +33,12 @@ export default async function AdminReviewsPage({ searchParams }) {
                 {/* لیست نظرات */}
                 <Suspense
                     key={pageKey}
-                    fallback={<Fallback message="در حال دریافت نظرات" />}
+                    fallback={
+                        <Fallback
+                            variant="list"
+                            message="در حال دریافت نظرات"
+                        />
+                    }
                 >
                     <ReviewList searchParams={resolvedParams} />
                 </Suspense>

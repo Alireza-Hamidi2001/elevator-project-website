@@ -15,10 +15,11 @@ import {
     FaVenusMars,
     FaRegCopy,
 } from "react-icons/fa";
-import { fetchUserDetailsAction } from "./actions";
+import { fetchUserDetailsAction } from "../actions";
 import SpinnerMini from "@/app/components/SpinnerMini";
 import PersianNumber from "@/app/components/PersianNumber";
 import { estedad } from "@/app/_fonts/fonts";
+import UserDetailsModalSkeleton from "./UserDetailsModalSkeleton";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const BOX =
@@ -207,14 +208,7 @@ function UserDetailsContent({ userId, onClose }) {
     }
 
     if (loading) {
-        return (
-            <div className="flex min-h-[24rem] items-center justify-center gap-4 p-10">
-                <SpinnerMini />
-                <span className="text-sm text-night-700/60 dark:text-cream-50/60">
-                    درحال دریافت جزییات کاربر
-                </span>
-            </div>
-        );
+        return <UserDetailsModalSkeleton />;
     }
 
     if (error) {
@@ -294,8 +288,7 @@ function UserDetailsContent({ userId, onClose }) {
                 <div
                     aria-hidden="true"
                     className="relative h-20 overflow-hidden"
-                >
-                </div>
+                ></div>
 
                 <div className="px-6 pb-2 sm:px-8">
                     {/* آواتار + دکمه‌های سریع */}
@@ -355,7 +348,9 @@ function UserDetailsContent({ userId, onClose }) {
                     {/* نام و برچسب‌ها */}
                     <div className="mt-4">
                         <div className="flex flex-wrap items-center gap-2">
-                            <h2 className={`${estedad.className} text-xl text-night-900 dark:text-cream-50`}>
+                            <h2
+                                className={`${estedad.className} text-xl text-night-900 dark:text-cream-50`}
+                            >
                                 {fullName || "—"}
                             </h2>
                             <span

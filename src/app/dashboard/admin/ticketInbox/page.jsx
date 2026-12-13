@@ -26,7 +26,12 @@ export default function AdminTicketInboxPage({ searchParams }) {
                 <TicketFilter />
 
                 <Suspense
-                    fallback={<Fallback message="در حال دریافت تیکت‌ها" />}
+                    fallback={
+                        <Fallback
+                            variant="chat"
+                            message="در حال دریافت تیکت‌ها"
+                        />
+                    }
                 >
                     <TicketList searchParams={searchParams} />
                 </Suspense>
