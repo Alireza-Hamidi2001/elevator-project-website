@@ -1,3 +1,4 @@
+// app/login/actions.js
 "use server";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
@@ -9,7 +10,6 @@ export async function loginAction(prevState, formData) {
     const password = String(formData.get("password") || "");
     const email = toAuthEmail(phone);
 
-    // اعتبارسنجی سبک سمت سرور
     if (!/^09\d{9}$/.test(phone)) {
         return {
             ok: false,
@@ -26,8 +26,7 @@ export async function loginAction(prevState, formData) {
     }
 
     const supabase = await createClient();
-
-    const { data, error } = await supabase.auth.signInWithPassword({
+    const { error } = await supabase.auth.signInWithPassword({
         email,
         password,
     });
@@ -61,31 +60,6 @@ export async function loginAction(prevState, formData) {
         };
     }
 
-    const { data: profile, error: profileError } = await supabase
-        .from("profiles")
-        .select("role, is_active")
-        .eq("id", data.user.id)
-        .single();
-
-    if (profileError || !profile) {
-        await supabase.auth.signOut();
-        return {
-            ok: false,
-            message: "حساب کاربری شما کامل نیست. با پشتیبانی تماس بگیرید.",
-            ts: Date.now(),
-        };
-    }
-
-    if (!profile.is_active) {
-        await supabase.auth.signOut();
-        return {
-            ok: false,
-            message: "حساب شما غیرفعال شده است. با پشتیبانی تماس بگیرید.",
-            ts: Date.now(),
-        };
-    }
-
-    // ── کوکی welcome برای نمایش toast تو داشبورد ──
     const cookieStore = await cookies();
     cookieStore.set("welcome_toast", "1", {
         maxAge: 10,
@@ -93,7 +67,7 @@ export async function loginAction(prevState, formData) {
         sameSite: "lax",
     });
 
-    redirect(profile.role === "admin" ? "/dashboard/admin" : "/dashboard/user");
+    redirect("/dashboard");
 }
 
 export async function logoutAction() {

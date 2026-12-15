@@ -1,6 +1,6 @@
 // app/login/page.jsx
 import { Suspense } from "react";
-import LoginForm from "./LoginForm";
+import LoginForm from "../login/LoginForm";
 
 export const metadata = { title: "ورود" };
 

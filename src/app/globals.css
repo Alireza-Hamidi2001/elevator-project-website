@@ -56,7 +56,7 @@ body {
 
 /*------------------------------- Scrollbar -------------------------------*/
 ::-webkit-scrollbar {
-    width: 8px;
+    width: 4px;
 }
 
 /* Track */
@@ -672,42 +672,41 @@ body {
     }
 }
 
-
 @keyframes shimmer {
-  0% {
-    background-position: -150% 0;
-  }
-  60% {
-    background-position: 250% 0;   /* هاله رد می‌شود */
-  }
-  100% {
-    background-position: 250% 0;   /* مکث */
-  }
+    0% {
+        background-position: -150% 0;
+    }
+    60% {
+        background-position: 250% 0; /* هاله رد می‌شود */
+    }
+    100% {
+        background-position: 250% 0; /* مکث */
+    }
 }
 
 .shimmer {
-  background-image: linear-gradient(
-    to right,
-    transparent 0%,
-    transparent 40%,
-    #f3f4f6 50%,
-    transparent 60%,
-    transparent 100%
-  );
-  background-color: #e5e7eb;
-  background-size: 60% 100%;
-  background-repeat: no-repeat;
-  animation: shimmer 2s linear infinite;
+    background-image: linear-gradient(
+        to right,
+        transparent 0%,
+        transparent 40%,
+        #f3f4f6 50%,
+        transparent 60%,
+        transparent 100%
+    );
+    background-color: #e5e7eb;
+    background-size: 60% 100%;
+    background-repeat: no-repeat;
+    animation: shimmer 2s linear infinite;
 }
 
 .dark .shimmer {
-  background-image: linear-gradient(
-    to right,
-    transparent 0%,
-    transparent 40%,
-    #56565698 50%,
-    transparent 60%,
-    transparent 100%
-  );
-  background-color: #373737;
+    background-image: linear-gradient(
+        to right,
+        transparent 0%,
+        transparent 40%,
+        #56565698 50%,
+        transparent 60%,
+        transparent 100%
+    );
+    background-color: #373737;
 }

@@ -5,7 +5,7 @@ import { getSupabase, getPaginationRange, throwIfError } from "./_shared";
 import { applyContractFilter } from "@/_lib/contractFilter";
 
 const LIST_COLUMNS =
-    "id, first_name, last_name, phone, job_title, role, is_active, avatar_url, created_at, contract_start_date, contract_end_date";
+    "id, first_name, last_name, phone,national_id, job_title, role, is_active, avatar_url, created_at, contract_start_date, contract_end_date";
 
 // ─────────────────────────────────────────────
 // Query ها
@@ -15,6 +15,7 @@ export async function getUsers({
     page = 1,
     limit = 10,
     contractFilter = null,
+    excludeAdmins = false, // 👈 پارامتر جدید
 }) {
     const supabase = await getSupabase();
     const { page: safePage, from, to } = getPaginationRange(page, limit);
@@ -24,6 +25,11 @@ export async function getUsers({
         .select(LIST_COLUMNS, { count: "exact" });
 
     query = applyContractFilter(query, contractFilter);
+
+    // 👈 اگر excludeAdmins true بود، adminها را فیلتر کن
+    if (excludeAdmins) {
+        query = query.neq("role", "admin");
+    }
 
     const { data, error, count } = await query
         .order("created_at", { ascending: false })
@@ -96,10 +102,6 @@ export async function deleteProfile(userId) {
     throwIfError(error, "deleteProfile");
 }
 
-/**
- * دریافت اطلاعات کامل یک کاربر (برای modals)
- * از select("*") استفاده می‌کند چون UserDetailsModal همه فیلدها را می‌خواهد
- */
 export async function getUserFullDetails(userId) {
     const supabase = await getSupabase();
 
@@ -113,13 +115,6 @@ export async function getUserFullDetails(userId) {
     return data;
 }
 
-// lib/services/profile-service.js  (ادامه فایل)
-
-/**
- * دریافت پروفایل کامل کاربر جاری (برای ProfileCard)
- * از select("*") استفاده می‌کند چون ProfileCard همه فیلدها را می‌خواهد
- * cache شده: در همان request فقط یک بار اجرا می‌شود
- */
 export const getCurrentProfile = cache(async () => {
     const supabase = await getSupabase();
     const {
@@ -132,19 +127,15 @@ export const getCurrentProfile = cache(async () => {
         .from("profiles")
         .select("*")
         .eq("id", user.id)
-        .single();
+        .maybeSingle();
 
-    throwIfError(error, "getCurrentProfile");
+    if (error) {
+        console.error("[Service Error] getCurrentProfile:", error);
+        return null;
+    }
     return data;
 });
 
-// ─────────────────────────────────────────────
-// Mutation های پروفایل (برای Server Actions)
-// ─────────────────────────────────────────────
-
-/**
- * آپدیت فیلدهای پروفایل (برای EditProfileForm)
- */
 export async function updateProfile(userId, data) {
     const supabase = await getSupabase();
 
@@ -156,9 +147,6 @@ export async function updateProfile(userId, data) {
     throwIfError(error, "updateProfile");
 }
 
-/**
- * آپدیت فقط avatar_url (برای upload/delete avatar)
- */
 export async function updateAvatarUrl(userId, url) {
     const supabase = await getSupabase();
 
@@ -168,4 +156,49 @@ export async function updateAvatarUrl(userId, url) {
         .eq("id", userId);
 
     throwIfError(error, "updateAvatarUrl");
+}
+
+export const getCurrentUserRole = cache(async () => {
+    const supabase = await getSupabase();
+    const {
+        data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) return null;
+
+    const { data, error } = await supabase
+        .from("profiles")
+        .select("role")
+        .eq("id", user.id)
+        .maybeSingle();
+
+    if (error) {
+        console.error("[Service Error] getCurrentUserRole:", error);
+        return null;
+    }
+    return data?.role ?? null;
+});
+
+
+// اضافه به lib/services/profile-service.js
+
+export async function getUserBadges(userId) {
+    if (!userId) return { pendingContracts: 0, pendingProformas: 0 };
+    const supabase = await getSupabase();
+    const [contractsCount, proformasCount] = await Promise.all([
+        supabase
+            .from("contracts")
+            .select("*", { count: "exact", head: true })
+            .eq("user_id", userId)
+            .eq("status", "draft"),
+        supabase
+            .from("proformas")
+            .select("*", { count: "exact", head: true })
+            .eq("user_id", userId)
+            .eq("status", "pending"),
+    ]);
+    return {
+        pendingContracts: contractsCount.count ?? 0,
+        pendingProformas: proformasCount.count ?? 0,
+    };
 }

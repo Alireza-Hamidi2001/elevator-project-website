@@ -10,13 +10,14 @@ import {
 import { estedad } from "../_fonts/fonts";
 import PersianNumber from "./PersianNumber";
 import AdminDashboard from "./AdminDashboard";
+import CommercialDashboard from "./CommercialDashboard";
 import Link from "next/link";
 import { MdHome } from "react-icons/md";
 import { getContractState } from "@/_lib/contract";
 import Image from "next/image";
 
 // ────────────────────────────────────────────────────────
-// ثابت‌ها و توابع کمکی (بیرون از کامپوننت)
+// ثابت‌ها و توابع کمکی
 // ────────────────────────────────────────────────────────
 const dateFormatter = new Intl.DateTimeFormat("fa-IR", {
     calendar: "persian",
@@ -31,7 +32,6 @@ function formatDate(dateString) {
     return Number.isNaN(date.getTime()) ? "—" : dateFormatter.format(date);
 }
 
-// تبدیل خروجی getContractState به اطلاعات مورد نیاز نوار پیشرفت
 function getContractInfo(profile) {
     if (profile?.role !== "user" || !profile?.contract_end_date) {
         return {
@@ -56,7 +56,6 @@ function getContractInfo(profile) {
             elapsedDays: null,
         };
 
-    // محاسبه پیشرفت برای نوار
     let progress = null;
     let totalDays = null;
     let elapsedDays = null;
@@ -85,9 +84,8 @@ function getContractInfo(profile) {
         }
     }
 
-    // نگاشت tone به status برای استفاده در CONTRACT_TONES
     let status = contract.tone;
-    if (status === "started") status = "ok"; // "شروع نشده" را می‌توان جزو ok حساب کرد
+    if (status === "started") status = "ok";
 
     return {
         remainingDays: contract.remainingDays,
@@ -98,7 +96,6 @@ function getContractInfo(profile) {
     };
 }
 
-// کلاس‌ها باید کامل و ثابت نوشته شوند تا Tailwind آن‌ها را تشخیص دهد
 const CONTRACT_TONES = {
     expired: {
         badge: "bg-red-50 text-red-600 dark:bg-red-500/15 dark:text-red-300",
@@ -185,13 +182,42 @@ const PROGRESS_CSS = `
 }
 `;
 
-export default function ProfileCard({ profile, adminStats = null }) {
+// 👈 برچسب نقش‌ها
+const ROLE_LABELS = {
+    admin: "مدیر",
+    user: "کاربر عادی",
+    CommercialSpecialist: "کارشناس امور مالی و قراردادها",
+    MaintenanceSpecialist: "کارشناس تعمیرات و تکنسین",
+};
+
+const ROLE_BADGE_CLASSES = {
+    admin: "bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300",
+    user: "bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300",
+    CommercialSpecialist:
+        "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300",
+    MaintenanceSpecialist:
+        "bg-violet-100 text-violet-800 dark:bg-violet-500/20 dark:text-violet-300",
+};
+
+export default function ProfileCard({
+    profile,
+    adminStats = null,
+    commercialStats = null,
+}) {
     const fullName =
         `${profile?.first_name ?? ""} ${profile?.last_name ?? ""}`.trim() ||
         "نام و نام خانوادگی";
-    const isAdmin = profile?.role === "admin";
-    const roleLabel = isAdmin ? "مدیر" : "کاربر";
-    const isUser = profile?.role === "user";
+
+    // 👈 نقش از دیتابیس (سرور) خوانده می‌شود و قابل دستکاری در کلاینت نیست
+    const role = profile?.role;
+    const isAdmin = role === "admin";
+    const isCommercial = role === "CommercialSpecialist";
+    const isMaintenance = role === "MaintenanceSpecialist";
+    const isUser = role === "user";
+
+    const roleLabel = ROLE_LABELS[role] || "کاربر";
+    const roleBadgeClass = ROLE_BADGE_CLASSES[role] || ROLE_BADGE_CLASSES.user;
+
     const isActive = profile?.is_active !== false;
 
     const { remainingDays, status, progress, totalDays, elapsedDays } =
@@ -276,11 +302,7 @@ export default function ProfileCard({ profile, adminStats = null }) {
                         </h2>
                         <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
                             <span
-                                className={`rounded-full px-3 py-1 text-xs font-medium ${
-                                    isAdmin
-                                        ? "bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300"
-                                        : "bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300"
-                                }`}
+                                className={`rounded-full px-3 py-1 text-xs font-medium ${roleBadgeClass}`}
                             >
                                 {roleLabel}
                             </span>
@@ -295,15 +317,33 @@ export default function ProfileCard({ profile, adminStats = null }) {
 
                 <div className="my-6 h-px w-full bg-linear-to-l from-transparent via-night-700/10 to-transparent dark:via-cream-50/10" />
 
-                {isAdmin ? (
-                    adminStats ? (
-                        <AdminDashboard stats={adminStats} />
-                    ) : (
-                        <p className="rounded-xl border border-amber-800/30 bg-amber-800/5 p-4 text-center text-sm text-night-700/60 dark:border-night-700 dark:bg-night-900 dark:text-cream-50/60">
-                            بارگذاری آمار ممکن نشد.
-                        </p>
-                    )
-                ) : (
+                {/* ─── محتوای اصلی بر اساس نقش ─── */}
+
+                {isAdmin && (
+                    <>
+                        {adminStats ? (
+                            <AdminDashboard stats={adminStats} />
+                        ) : (
+                            <p className="rounded-xl border border-amber-800/30 bg-amber-800/5 p-4 text-center text-sm text-night-700/60 dark:border-night-700 dark:bg-night-900 dark:text-cream-50/60">
+                                بارگذاری آمار ممکن نشد.
+                            </p>
+                        )}
+                    </>
+                )}
+
+                {isCommercial && (
+                    <>
+                        {commercialStats ? (
+                            <CommercialDashboard stats={commercialStats} />
+                        ) : (
+                            <p className="rounded-xl border border-amber-800/30 bg-amber-800/5 p-4 text-center text-sm text-night-700/60 dark:border-night-700 dark:bg-night-900 dark:text-cream-50/60">
+                                بارگذاری آمار ممکن نشد.
+                            </p>
+                        )}
+                    </>
+                )}
+
+                {(isUser || isMaintenance) && (
                     <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         {infoItems.map((item) => {
                             const Icon = item.icon;

@@ -28,7 +28,7 @@ function UpBtn() {
             {/* dir=rtl: آیکون سمت راست می‌ماند و متن به سمت چپ باز می‌شود */}
             <div
                 dir="rtl"
-                className="fixed bottom-4 right-4 z-30 flex flex-col items-start gap-3 md:bottom-6 md:right-6"
+                className="fixed bottom-4 left-4 z-30 flex flex-col items-start gap-3 md:bottom-6 md:left-6"
             >
                 {/* ۱) پشتیبانی */}
                 <FloatingButton

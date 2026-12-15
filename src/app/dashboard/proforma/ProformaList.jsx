@@ -1,0 +1,206 @@
+// app/dashboard/proforma/ProformaList.jsx
+import Accordion from "@/app/components/Accordion";
+import {
+    FaCheckCircle,
+    FaRegCircle,
+    FaRegClock,
+    FaTimesCircle,
+    FaBan,
+    FaFileInvoiceDollar,
+} from "react-icons/fa";
+import { getProformas } from "@/_lib/services/proforma-service";
+import { getCurrentProfile } from "@/_lib/services/profile-service";
+import ProformaActions from "./ProformaActions";
+
+function formatRial(value) {
+    if (value === null || value === undefined) return "—";
+    return `${Number(value).toLocaleString("fa-IR")} ریال`;
+}
+
+function formatDateTime(dateString) {
+    if (!dateString) return "—";
+    return new Intl.DateTimeFormat("fa-IR", {
+        calendar: "persian",
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        timeZone: "Asia/Tehran",
+    }).format(new Date(dateString));
+}
+
+const STATUS_MAP = {
+    pending: {
+        label: "در انتظار تایید",
+        icon: <FaRegCircle className="text-xs" />,
+        classes:
+            "border-amber-600/40 bg-amber-500/10 text-amber-700 dark:text-amber-300",
+        stripe: "bg-amber-500/80 border border-amber-600",
+    },
+    approved: {
+        label: "تاییدشده",
+        icon: <FaCheckCircle className="text-xs" />,
+        classes:
+            "border-emerald-600/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+        stripe: "bg-emerald-600/80 border border-emerald-600",
+    },
+    rejected: {
+        label: "ردشده",
+        icon: <FaTimesCircle className="text-xs" />,
+        classes:
+            "border-rose-600/40 bg-rose-500/10 text-rose-700 dark:text-rose-300",
+        stripe: "bg-rose-500/80 border border-rose-600",
+    },
+    cancelled: {
+        label: "ابطال‌شده",
+        icon: <FaBan className="text-xs" />,
+        classes:
+            "border-slate-500/40 bg-slate-500/10 text-slate-700 dark:text-slate-300",
+        stripe: "bg-slate-500/80 border border-slate-600",
+    },
+};
+
+function DetailItem({ label, children }) {
+    return (
+        <div className="flex flex-col gap-1 rounded-lg border border-cream-300 bg-cream-50 px-3 py-2.5 dark:border-night-700 dark:bg-night-800">
+            <dt className="text-[11px] text-night-700/60 dark:text-cream-50/50">
+                {label}
+            </dt>
+            <dd className="text-sm font-medium text-night-900 dark:text-cream-50">
+                {children}
+            </dd>
+        </div>
+    );
+}
+
+export default async function ProformaList({ searchParams }) {
+    const resolvedParams = await searchParams;
+    const statusParam = resolvedParams?.status;
+    const status = statusParam && statusParam !== "all" ? statusParam : null;
+    const page = Number(resolvedParams?.page) || 1;
+    const limit = 10;
+
+    const profile = await getCurrentProfile();
+    const viewerRole = profile?.role ?? "user";
+
+    let result;
+    try {
+        result = await getProformas({ page, limit, status });
+    } catch (error) {
+        console.error("ProformaList:", error);
+        return (
+            <div className="p-6 text-red-500">خطا در دریافت پیش‌فاکتورها.</div>
+        );
+    }
+
+    const { proformas } = result;
+
+    return (
+        <div className="space-y-3 sm:space-y-4">
+            {proformas.map((p) => {
+                const statusInfo = STATUS_MAP[p.status] || {
+                    ...STATUS_MAP.pending,
+                    label: p.status,
+                };
+                const customerName =
+                    `${p.profiles?.first_name ?? ""} ${
+                        p.profiles?.last_name ?? ""
+                    }`.trim() || "کاربر نامشخص";
+                const contractNumberLabel = p.contracts?.contract_number
+                    ? `قرارداد شماره ${Number(
+                          p.contracts.contract_number,
+                      ).toLocaleString("fa-IR")}`
+                    : "قرارداد بدون شماره";
+                const proformaNumberLabel = p.proforma_number
+                    ? `پیش‌فاکتور شماره ${Number(
+                          p.proforma_number,
+                      ).toLocaleString("fa-IR")}`
+                    : "پیش‌فاکتور بدون شماره";
+
+                return (
+                    <Accordion
+                        key={p.id}
+                        summary={
+                            <>
+                                <span
+                                    aria-hidden="true"
+                                    className={`absolute inset-y-0 start-0 w-0.5 ${statusInfo.stripe}`}
+                                />
+                                <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-sky-700/50 bg-sky-100 text-sky-700 sm:h-12 sm:w-12 dark:bg-sky-500/20 dark:text-sky-300">
+                                    <FaFileInvoiceDollar />
+                                </span>
+                                <span className="block min-w-0">
+                                    <span className="flex items-center gap-2 truncate text-base text-night-900 dark:text-cream-50">
+                                        {proformaNumberLabel}
+                                    </span>
+                                    <span className="mt-0.5 flex items-center gap-1.5 text-xs text-night-700/70 dark:text-cream-50/60">
+                                        <span className="truncate">
+                                            {customerName} —{" "}
+                                            {contractNumberLabel}
+                                        </span>
+                                    </span>
+                                </span>
+                                <span className="order-last col-span-3 flex items-center justify-between gap-4 border-t border-cream-300/70 pt-3 sm:order-none sm:col-span-1 sm:justify-end sm:gap-5 sm:border-0 sm:pt-0 dark:border-night-700/70">
+                                    <span
+                                        className={`inline-flex items-center gap-1.5 rounded-sm border px-2.5 py-1 text-[11px] font-medium ${statusInfo.classes}`}
+                                    >
+                                        {statusInfo.icon} {statusInfo.label}
+                                    </span>
+                                    <span className="flex flex-col gap-1 text-[11px] text-night-700/70 dark:text-cream-50/60">
+                                        <span className="inline-flex items-center gap-1.5">
+                                            <FaRegClock className="shrink-0" />
+                                            {formatDateTime(p.created_at)}
+                                        </span>
+                                    </span>
+                                </span>
+                            </>
+                        }
+                    >
+                        <div>
+                            <dl className="grid grid-cols-2 gap-3 bg-amber-800/10 px-3 py-4 sm:grid-cols-3 sm:px-5 dark:bg-night-900/50">
+                                <DetailItem label="شماره پیش‌فاکتور">
+                                    {proformaNumberLabel}
+                                </DetailItem>
+                                <DetailItem label="مربوط به قرارداد">
+                                    {contractNumberLabel}
+                                </DetailItem>
+                                <DetailItem label="کاربر">
+                                    {customerName}
+                                </DetailItem>
+                                <DetailItem label="عنوان">
+                                    {p.title || "—"}
+                                </DetailItem>
+                                <DetailItem label="مبلغ">
+                                    {formatRial(p.amount)}
+                                </DetailItem>
+                                <DetailItem label="تاریخ ثبت">
+                                    {formatDateTime(p.created_at)}
+                                </DetailItem>
+                            </dl>
+                            <div className="border-t border-cream-300 bg-amber-800/5 px-4 py-3 sm:px-5 dark:border-night-700 dark:bg-night-900/60">
+                                <ProformaActions
+                                    proformaId={p.id}
+                                    currentStatus={p.status}
+                                    viewerRole={viewerRole}
+                                    isOwner={false}
+                                />
+                            </div>
+                        </div>
+                    </Accordion>
+                );
+            })}
+
+            {proformas.length === 0 && (
+                <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-cream-300 bg-cream-50 px-6 py-14 text-center dark:border-night-700 dark:bg-night-800">
+                    <span className="flex h-12 w-12 items-center justify-center rounded-full bg-cream-200/70 text-xl text-night-700/60 dark:bg-night-700 dark:text-cream-50/50">
+                        <FaFileInvoiceDollar />
+                    </span>
+                    <p className="text-sm text-night-700/70 dark:text-cream-50/60">
+                        هیچ پیش‌فاکتوری یافت نشد.
+                    </p>
+                </div>
+            )}
+        </div>
+    );
+}

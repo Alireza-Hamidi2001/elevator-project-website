@@ -6,7 +6,7 @@ import { createPortal } from "react-dom";
 import { FaTimes, FaTrash, FaExclamationTriangle } from "react-icons/fa";
 import { toast } from "@/app/components/toast";
 import SpinnerMini from "@/app/components/SpinnerMini";
-import { deleteReviewAction } from "@/app/dashboard/admin/reviews/actions";
+import { deleteReviewAction } from "@/app/dashboard/reviews/actions";
 import { estedad } from "@/app/_fonts/fonts";
 
 export default function DeleteReviewModal({ review, open, onClose }) {

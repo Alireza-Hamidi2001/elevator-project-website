@@ -1,41 +1,47 @@
-// app/login/LoginForm.jsx
 "use client";
 
-import { useActionState, useEffect } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
-import Link from "next/link";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "@/app/components/toast";
 import PasswordInput from "../components/PasswordInput";
-import { loginAction } from "./actions";
 import SpinnerMini from "../components/SpinnerMini";
 import { FaArrowRight } from "react-icons/fa";
 import { almarai } from "@/app/_fonts/fonts";
 import { FiLogIn } from "react-icons/fi";
+import Link from "next/link";
 
 export default function LoginForm() {
-    const [state, formAction, pending] = useActionState(loginAction, {
-        ok: null,
-        message: "",
-        ts: null,
-    });
-    const params = useSearchParams();
+    const [pending, setPending] = useState(false);
     const router = useRouter();
 
-    useEffect(() => {
-        if (params.get("error") === "inactive") {
-            toast.error("حساب شما غیرفعال شده است. با پشتیبانی تماس بگیرید.");
-            // پاک کردن پارامتر از URL
-            router.replace("/login");
-        }
-    }, [params, router]);
+    async function handleSubmit(e) {
+        e.preventDefault();
+        setPending(true);
 
-    useEffect(() => {
-        if (state.message && !state.ok) toast.error(state.message);
-    }, [state.ts]);
+        try {
+            const formData = new FormData(e.currentTarget);
+            const res = await fetch("/api/login", {
+                method: "POST",
+                body: formData,
+            });
+            const data = await res.json();
+
+            if (!data.ok) {
+                toast.error(data.message || "خطا در ورود");
+                setPending(false);
+                return;
+            }
+
+            router.push(data.redirectTo || "/dashboard");
+            router.refresh();
+        } catch {
+            toast.error("اتصال به سرور برقرار نشد. دوباره تلاش کنید.");
+            setPending(false);
+        }
+    }
 
     return (
         <div className="relative flex flex-col">
-            {/* هدر فرم: دکمه بازگشت */}
             <div className="flex items-center justify-between p-4 border-b border-night-700/5 dark:border-cream-50/5 bg-white/50 dark:bg-night-800/50 backdrop-blur-sm">
                 <Link
                     href="/"
@@ -46,9 +52,8 @@ export default function LoginForm() {
                 </Link>
             </div>
 
-            {/* بدنه فرم */}
             <form
-                action={formAction}
+                onSubmit={handleSubmit}
                 className="flex flex-col justify-center gap-5 p-6 md:p-8 bg-white/80 dark:bg-night-800/80 backdrop-blur-md"
             >
                 <div className="text-center mb-2">

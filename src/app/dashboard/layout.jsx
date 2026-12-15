@@ -8,6 +8,7 @@ import SideNavigation from "@/app/components/SideNavigation";
 import WelcomeToast from "@/app/components/WelcomeToast";
 import ContractAlert from "@/app/components/ContractAlert";
 import HeaderDashboard from "../components/HeaderDashboard";
+import { getUserBadges } from "@/_lib/services/profile-service";
 
 /* ─────────────────────────────────────────────
    داده‌ی مشترک: در هر request فقط یک بار به Supabase می‌رود
@@ -20,10 +21,12 @@ const getCurrentProfile = cache(async () => {
 
     const {
         data: { user },
+        error,
     } = await supabase.auth.getUser();
 
-    if (!user) return null;
+    console.log("[layout] user:", user?.id, "| error:", error?.message);
 
+    if (!user) return null;
     return getProfile(user.id);
 });
 
@@ -48,7 +51,6 @@ function getRemainingDays(contractEndDate) {
 
     return days > 30 ? null : days;
 }
-
 
 export default function DashboardLayout({ children }) {
     return (
@@ -85,34 +87,52 @@ async function Welcome() {
 }
 
 async function Sidebar() {
-    const { role } = await requireProfile();
+    const profile = await requireProfile();
+    const { id, role } = profile;
 
-    if (role !== "admin") {
+    if (role === "admin") {
         return (
-            <SideNavigation
-                role={role}
-                badges={{}}
-            />
+            <Suspense
+                fallback={
+                    <SideNavigation
+                        role={role}
+                        badges={{}}
+                    />
+                }
+            >
+                <AdminSidebar role={role} />
+            </Suspense>
+        );
+    }
+
+    if (role === "user") {
+        return (
+            <Suspense
+                fallback={
+                    <SideNavigation
+                        role={role}
+                        badges={{}}
+                    />
+                }
+            >
+                <UserSidebar
+                    userId={id}
+                    role={role}
+                />
+            </Suspense>
         );
     }
 
     return (
-        <Suspense
-            fallback={
-                <SideNavigation
-                    role={role}
-                    badges={{}}
-                />
-            }
-        >
-            <AdminSidebar role={role} />
-        </Suspense>
+        <SideNavigation
+            role={role}
+            badges={{}}
+        />
     );
 }
 
 async function AdminSidebar({ role }) {
     const badges = await getAdminBadges();
-
     return (
         <SideNavigation
             role={role}
@@ -120,6 +140,17 @@ async function AdminSidebar({ role }) {
         />
     );
 }
+
+async function UserSidebar({ userId, role }) {
+    const badges = await getUserBadges(userId);
+    return (
+        <SideNavigation
+            role={role}
+            badges={badges}
+        />
+    );
+}
+
 
 async function Contract() {
     const profile = await getCurrentProfile();
