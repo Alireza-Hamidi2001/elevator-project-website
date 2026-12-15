@@ -15,6 +15,7 @@ import {
     FaTimesCircle,
     FaFileInvoiceDollar,
 } from "react-icons/fa";
+import ProformaCard from "@/app/components/ProformaCard";
 
 function formatDay(dateString, timeZone = "UTC") {
     if (!dateString) return "—";
@@ -248,84 +249,19 @@ export default async function MyContractList() {
                                         برای این قرارداد پیش‌فاکتوری ثبت نشده.
                                     </p>
                                 ) : (
-                                    <ul className="space-y-2">
-                                        {proformas.map((p) => {
-                                            const ps = PROFORMA_STATUS_MAP[
-                                                p.status
-                                            ] || {
-                                                label: p.status,
-                                                classes:
-                                                    "border-slate-500/40 bg-slate-500/10 text-slate-700",
-                                            };
-                                            const proformaNumberLabel =
-                                                p.proforma_number
-                                                    ? `پیش‌فاکتور شماره ${Number(
-                                                          p.proforma_number,
-                                                      ).toLocaleString(
-                                                          "fa-IR",
-                                                      )}`
-                                                    : "پیش‌فاکتور بدون شماره";
-                                            return (
-                                                <li
-                                                    key={p.id}
-                                                    className="rounded-lg border border-cream-300 bg-cream-50 p-3 dark:border-night-700 dark:bg-night-800"
-                                                >
-                                                    <div className="flex flex-wrap items-start justify-between gap-2">
-                                                        <div className="min-w-0">
-                                                            <p className="flex items-center gap-2 text-sm font-medium text-night-900 dark:text-cream-50">
-                                                                <span>
-                                                                    {
-                                                                        proformaNumberLabel
-                                                                    }
-                                                                </span>
-                                                                <span className="text-[11px] text-night-700/50 dark:text-cream-50/50">
-                                                                    از{" "}
-                                                                    {
-                                                                        contractNumberLabel
-                                                                    }
-                                                                </span>
-                                                            </p>
-                                                            {p.title && (
-                                                                <p className="mt-0.5 truncate text-xs text-night-700/70 dark:text-cream-50/70">
-                                                                    {p.title}
-                                                                </p>
-                                                            )}
-                                                            <p className="mt-1 text-xs text-night-700/60 dark:text-cream-50/60">
-                                                                مبلغ:{" "}
-                                                                {formatRial(
-                                                                    p.amount,
-                                                                )}
-                                                            </p>
-                                                            <p className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-night-700/60 dark:text-cream-50/60">
-                                                                <FaRegClock className="h-2.5 w-2.5" />
-                                                                ثبت در{" "}
-                                                                {formatDateTime(
-                                                                    p.created_at,
-                                                                )}
-                                                            </p>
-                                                        </div>
-                                                        <span
-                                                            className={`inline-flex items-center rounded-sm border px-2 py-0.5 text-[11px] font-medium shrink-0 ${ps.classes}`}
-                                                        >
-                                                            {ps.label}
-                                                        </span>
-                                                    </div>
-                                                    <div className="mt-2">
-                                                        <ProformaActions
-                                                            proformaId={p.id}
-                                                            currentStatus={
-                                                                p.status
-                                                            }
-                                                            viewerRole={
-                                                                profile.role
-                                                            }
-                                                            isOwner={true}
-                                                        />
-                                                    </div>
-                                                </li>
-                                            );
-                                        })}
-                                    </ul>
+                                    <div className="space-y-3">
+                                        {proformas.map((p) => (
+                                            <ProformaCard
+                                                key={p.id}
+                                                proforma={p}
+                                                contractNumberLabel={
+                                                    contractNumberLabel
+                                                }
+                                                viewerRole={viewerRole}
+                                                isOwner={false}
+                                            />
+                                        ))}
+                                    </div>
                                 )}
                             </div>
                         </div>

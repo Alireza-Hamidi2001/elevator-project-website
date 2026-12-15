@@ -1,6 +1,7 @@
-// app/dashboard/admin/users/UserList.jsx
+// app/dashboard/admin/users/UserList.jsx — بازنویسی کامل
+
 import { almarai, estedad } from "@/app/_fonts/fonts";
-import { CONTRACT_TONE_CLASSES, getContractState } from "@/_lib/contract";
+import { getContractState, CONTRACT_TONE_CLASSES } from "@/_lib/contract";
 import { parseContractFilter } from "@/_lib/contractFilter";
 import { getUsers, getCurrentProfile } from "@/_lib/services/profile-service";
 import { FaUsers } from "react-icons/fa";
@@ -18,6 +19,7 @@ const dateFormatter = new Intl.DateTimeFormat("fa-IR", {
     year: "numeric",
     month: "long",
     day: "numeric",
+    timeZone: "UTC",
 });
 
 function formatDate(value) {
@@ -26,7 +28,6 @@ function formatDate(value) {
     return Number.isNaN(date.getTime()) ? null : dateFormatter.format(date);
 }
 
-// 👈 نقشه نقش‌ها (برچسب + کلاس)
 const ROLE_MAP = {
     admin: {
         label: "مدیر",
@@ -50,6 +51,30 @@ const ROLE_MAP = {
     },
 };
 
+// نقشه‌ی وضعیت قرارداد (بر اساس contracts.status)
+const STATUS_MAP = {
+    draft: {
+        label: "پیش‌نویس",
+        tone: "text-amber-600 dark:text-amber-400",
+        note: "در انتظار تایید",
+    },
+    active: {
+        label: "فعال",
+        tone: "text-emerald-600 dark:text-emerald-400",
+        note: null, // از getContractState استفاده می‌شه
+    },
+    expired: {
+        label: "منقضی‌شده",
+        tone: "text-red-600 dark:text-red-400",
+        note: null,
+    },
+    cancelled: {
+        label: "لغوشده",
+        tone: "text-rose-600 dark:text-rose-400",
+        note: "ابطال شده",
+    },
+};
+
 export default async function UserList({ searchParams }) {
     const resolvedParams = await searchParams;
     const currentProfile = await getCurrentProfile();
@@ -57,6 +82,7 @@ export default async function UserList({ searchParams }) {
     const page = Math.max(1, Number(resolvedParams?.page) || 1);
     const contractFilter = parseContractFilter(resolvedParams?.contract);
     const excludeAdmins = currentProfile?.role === "CommercialSpecialist";
+
     let result;
     try {
         result = await getUsers({
@@ -112,12 +138,41 @@ export default async function UserList({ searchParams }) {
                             const fullName = `${user.first_name ?? ""} ${
                                 user.last_name ?? ""
                             }`.trim();
-                            const contract = getContractState(
-                                user.contract_start_date,
-                                user.contract_end_date,
-                            );
                             const roleInfo =
                                 ROLE_MAP[user.role] || ROLE_MAP.user;
+
+                            // استفاده از latest_contract به‌جای profiles.contract_*
+                            const contract = user.latest_contract || null;
+
+                            // وضعیت: از STATUS_MAP برای draft/cancelled،
+                            // از getContractState برای active (بر اساس تاریخ)
+                            let statusLabel = null;
+                            let statusNote = null;
+                            let statusTone =
+                                "text-night-700/40 dark:text-cream-50/40";
+
+                            if (contract) {
+                                const sm = STATUS_MAP[contract.status];
+                                if (sm) {
+                                    statusLabel = sm.label;
+                                    statusTone = sm.tone;
+                                    statusNote = sm.note;
+                                }
+
+                                // برای active: از getContractState استفاده کن
+                                if (contract.status === "active") {
+                                    const state = getContractState(
+                                        contract.start_date,
+                                        contract.end_date,
+                                    );
+                                    if (state) {
+                                        statusLabel = state.label;
+                                        statusNote = state.note;
+                                        statusTone =
+                                            CONTRACT_TONE_CLASSES[state.tone];
+                                    }
+                                }
+                            }
 
                             return (
                                 <tr
@@ -162,43 +217,57 @@ export default async function UserList({ searchParams }) {
                                     </td>
 
                                     <td className="px-5 py-3.5">
-                                        <div className="flex flex-col gap-1 text-xs">
-                                            <span className="text-night-700/70 dark:text-cream-50/70">
-                                                شروع:{" "}
-                                                <span className="text-night-800 dark:text-cream-50">
-                                                    {formatDate(
-                                                        user.contract_start_date,
-                                                    ) || "—"}
+                                        {contract ? (
+                                            <div className="flex flex-col gap-1 text-xs">
+                                                <span className="text-night-700/70 dark:text-cream-50/70">
+                                                    شروع:{" "}
+                                                    <span className="text-night-800 dark:text-cream-50">
+                                                        {formatDate(
+                                                            contract.start_date,
+                                                        ) || "—"}
+                                                    </span>
                                                 </span>
-                                            </span>
 
-                                            <span className="text-night-700/70 dark:text-cream-50/70">
-                                                پایان:{" "}
-                                                <span className="text-night-800 dark:text-cream-50">
-                                                    {formatDate(
-                                                        user.contract_end_date,
-                                                    ) || "—"}
+                                                <span className="text-night-700/70 dark:text-cream-50/70">
+                                                    پایان:{" "}
+                                                    <span className="text-night-800 dark:text-cream-50">
+                                                        {formatDate(
+                                                            contract.end_date,
+                                                        ) || "—"}
+                                                    </span>
                                                 </span>
+
+                                                {contract.contract_number && (
+                                                    <span className="mt-0.5 text-[11px] text-night-700/50 dark:text-cream-50/50">
+                                                        شماره:{" "}
+                                                        {Number(
+                                                            contract.contract_number,
+                                                        ).toLocaleString(
+                                                            "fa-IR",
+                                                        )}
+                                                    </span>
+                                                )}
+                                            </div>
+                                        ) : (
+                                            <span className="text-xs text-night-700/40 dark:text-cream-50/40">
+                                                قراردادی ثبت نشده
                                             </span>
-                                        </div>
+                                        )}
                                     </td>
 
                                     <td className="hidden whitespace-nowrap px-5 py-3.5 lg:table-cell">
-                                        {contract ? (
+                                        {contract && statusLabel ? (
                                             <div className="flex flex-col gap-0.5">
                                                 <span
-                                                    className={`text-xs ${
-                                                        CONTRACT_TONE_CLASSES[
-                                                            contract.tone
-                                                        ]
-                                                    }`}
+                                                    className={`text-xs font-medium ${statusTone}`}
                                                 >
-                                                    {contract.label}
+                                                    {statusLabel}
                                                 </span>
-
-                                                <span className="text-xs text-night-700/60 dark:text-cream-50/60">
-                                                    {contract.note}
-                                                </span>
+                                                {statusNote && (
+                                                    <span className="text-xs text-night-700/60 dark:text-cream-50/60">
+                                                        {statusNote}
+                                                    </span>
+                                                )}
                                             </div>
                                         ) : (
                                             <span className="text-night-700/40 dark:text-cream-50/40">

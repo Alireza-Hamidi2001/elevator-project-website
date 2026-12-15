@@ -9,7 +9,6 @@ import {
     FaEnvelope,
     FaBriefcase,
     FaMapMarkerAlt,
-    FaCalendarAlt,
 } from "react-icons/fa";
 
 const ROLE_LABEL = {
@@ -19,14 +18,9 @@ const ROLE_LABEL = {
     MaintenanceSpecialist: "کارشناس تعمیرات و تکنسین",
 };
 
-function formatDate(value) {
-    if (!value) return "—";
-    return new Intl.DateTimeFormat("fa-IR", {
-        calendar: "persian",
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-    }).format(new Date(value));
+function toFaDigits(s) {
+    if (!s) return "—";
+    return String(s).replace(/[0-9]/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
 }
 
 function InfoRow({ icon, label, children }) {
@@ -111,15 +105,15 @@ export default async function UserInfo({ userId }) {
             <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 <InfoRow
                     icon={<FaPhone />}
-                    label="تلفن"
+                    label="تلفن همراه"
                 >
-                    <span dir="ltr">{user.phone}</span>
+                    <span dir="ltr">{toFaDigits(user.phone)}</span>
                 </InfoRow>
                 <InfoRow
                     icon={<FaIdCard />}
                     label="کد ملی"
                 >
-                    <span dir="ltr">{user.national_id}</span>
+                    <span dir="ltr">{toFaDigits(user.national_id)}</span>
                 </InfoRow>
                 <InfoRow
                     icon={<FaEnvelope />}
@@ -142,24 +136,6 @@ export default async function UserInfo({ userId }) {
                         : user.gender === "female"
                         ? "زن"
                         : null}
-                </InfoRow>
-                <InfoRow
-                    icon={<FaMapMarkerAlt />}
-                    label="آدرس"
-                >
-                    {user.address}
-                </InfoRow>
-                <InfoRow
-                    icon={<FaCalendarAlt />}
-                    label="شروع قرارداد"
-                >
-                    {formatDate(user.contract_start_date)}
-                </InfoRow>
-                <InfoRow
-                    icon={<FaCalendarAlt />}
-                    label="پایان قرارداد"
-                >
-                    {formatDate(user.contract_end_date)}
                 </InfoRow>
             </div>
         </section>

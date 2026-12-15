@@ -1,9 +1,9 @@
 // app/dashboard/contracts/DeleteContractButton.jsx
 "use client";
 
+import DeleteContractModal from "@/app/components/DeleteContractModal";
 import { useState } from "react";
 import { FaTrashAlt } from "react-icons/fa";
-import DeleteContractModal from "./DeleteContractModal";
 
 export default function DeleteContractButton({ contract }) {
     const [open, setOpen] = useState(false);

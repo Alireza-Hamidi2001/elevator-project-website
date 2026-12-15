@@ -8,7 +8,6 @@ import { getCurrentProfile } from "@/_lib/services/profile-service";
 import UserInfo from "./UserInfo";
 import UserFinancialSummary from "./UserFinancialSummary";
 import UserContracts from "./UserContracts";
-import UserProformas from "./UserProformas";
 import { FaArrowRight } from "react-icons/fa";
 
 export const metadata = { title: "جزئیات کاربر" };
@@ -60,15 +59,6 @@ export default async function UserDetailPage({ params }) {
                     fallback={<Fallback message="در حال دریافت قراردادها" />}
                 >
                     <UserContracts
-                        userId={id}
-                        viewerRole={profile.role}
-                    />
-                </Suspense>
-
-                <Suspense
-                    fallback={<Fallback message="در حال دریافت پیش‌فاکتورها" />}
-                >
-                    <UserProformas
                         userId={id}
                         viewerRole={profile.role}
                     />

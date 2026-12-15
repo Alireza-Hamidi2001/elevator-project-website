@@ -75,7 +75,7 @@ function SideNavigation({ role, badges = {} }) {
                     <Theme />
                 </div>
 
-                <ul className="flex flex-col gap-1 text-[1rem] flex-1 h-full overflow-auto scrollbar-gutter:stable">
+                <ul className="flex flex-col gap-1 text-[1rem] flex-1  h-full overflow-y-auto [scrollbar-gutter:stable]">
                     {links.map((item) => {
                         // 👈 منوی آکاردئونی
                         if (item.children) {

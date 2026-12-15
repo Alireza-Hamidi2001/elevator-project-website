@@ -7,41 +7,78 @@ import { applyContractFilter } from "@/_lib/contractFilter";
 const LIST_COLUMNS =
     "id, first_name, last_name, phone,national_id, job_title, role, is_active, avatar_url, created_at, contract_start_date, contract_end_date";
 
-// ─────────────────────────────────────────────
-// Query ها
-// ─────────────────────────────────────────────
+// lib/services/profile-service.js — جایگزین getUsers
+
+// lib/services/profile-service.js — getUsers با فیلتر قرارداد درست
 
 export async function getUsers({
     page = 1,
     limit = 10,
     contractFilter = null,
-    excludeAdmins = false, // 👈 پارامتر جدید
+    excludeAdmins = false,
 }) {
     const supabase = await getSupabase();
     const { page: safePage, from, to } = getPaginationRange(page, limit);
 
-    let query = supabase
-        .from("profiles")
-        .select(LIST_COLUMNS, { count: "exact" });
+    // ۱. اول کاربران رو بگیر
+    let q = supabase.from("profiles").select(LIST_COLUMNS, { count: "exact" });
 
-    query = applyContractFilter(query, contractFilter);
-
-    // 👈 اگر excludeAdmins true بود، adminها را فیلتر کن
     if (excludeAdmins) {
-        query = query.neq("role", "admin");
+        q = q.neq("role", "admin");
     }
 
-    const { data, error, count } = await query
+    const { data: users, error, count } = await q
         .order("created_at", { ascending: false })
         .range(from, to);
 
     throwIfError(error, "getUsers");
 
-    const total = count ?? 0;
+    // ۲. آخرین قرارداد هر کاربر
+    const userIds = (users ?? []).map((u) => u.id);
+    const contractsByUser = {};
+    if (userIds.length > 0) {
+        const { data: contracts } = await supabase
+            .from("contracts")
+            .select("id, user_id, contract_number, status, start_date, end_date, created_at")
+            .in("user_id", userIds)
+            .order("created_at", { ascending: false });
+
+        const priority = { active: 1, draft: 2, expired: 3, cancelled: 4 };
+        for (const c of contracts ?? []) {
+            const prev = contractsByUser[c.user_id];
+            if (!prev || (priority[c.status] ?? 9) < (priority[prev.status] ?? 9)) {
+                contractsByUser[c.user_id] = c;
+            }
+        }
+    }
+
+    let enriched = (users ?? []).map((u) => ({
+        ...u,
+        latest_contract: contractsByUser[u.id] || null,
+    }));
+
+    // ۳. فیلتر بر اساس قرارداد (اگه active)
+    if (contractFilter) {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const warning = new Date(today);
+        warning.setDate(warning.getDate() + 15);
+
+        enriched = enriched.filter((u) => {
+            const c = u.latest_contract;
+            if (!c || c.status !== "active") return false;
+            const end = new Date(c.end_date).getTime();
+            if (contractFilter === "expired") return end < today.getTime();
+            if (contractFilter === "warning") return end >= today.getTime() && end <= warning.getTime();
+            if (contractFilter === "ok") return end > warning.getTime();
+            return true;
+        });
+    }
+
     return {
-        users: data ?? [],
-        total,
-        totalPages: Math.ceil(total / limit),
+        users: enriched,
+        total: count ?? 0,
+        totalPages: Math.ceil((count ?? 0) / limit),
         page: safePage,
     };
 }

@@ -2,12 +2,13 @@
 import { almarai } from "@/app/_fonts/fonts";
 import Accordion from "@/app/components/Accordion";
 import PersianNumber from "@/app/components/PersianNumber";
+import ProformaCard from "@/app/components/ProformaCard";
 import { getContracts } from "@/_lib/services/contract-service";
 import { getCurrentProfile } from "@/_lib/services/profile-service";
 import { getProformasByContract } from "@/_lib/services/proforma-service";
+import { getSupabase } from "@/_lib/services/_shared";
 import ContractActions from "./ContractActions";
-import DeleteContractButton from "./DeleteContractButton";
-import ProformaActions from "../proforma/ProformaActions";
+import ContractMenu from "./ContractMenu";
 import {
     FaCheckCircle,
     FaFileContract,
@@ -17,6 +18,7 @@ import {
     FaRegClock,
     FaTimesCircle,
     FaFileInvoiceDollar,
+    FaTools,
 } from "react-icons/fa";
 
 function formatDay(dateString, timeZone = "UTC") {
@@ -79,34 +81,21 @@ const STATUS_MAP = {
     },
 };
 
-const PROFORMA_STATUS_MAP = {
-    pending: {
-        label: "در انتظار",
-        classes:
-            "border-amber-600/40 bg-amber-500/10 text-amber-700 dark:text-amber-300",
-    },
-    approved: {
-        label: "تاییدشده",
-        classes:
-            "border-emerald-600/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
-    },
-    rejected: {
-        label: "ردشده",
-        classes:
-            "border-rose-600/40 bg-rose-500/10 text-rose-700 dark:text-rose-300",
-    },
-    cancelled: {
-        label: "ابطال‌شده",
-        classes:
-            "border-slate-500/40 bg-slate-500/10 text-slate-700 dark:text-slate-300",
-    },
-};
-
 const SERVICE_LEVELS = {
     standard: "استاندارد",
     advanced: "پیشرفته",
     gold: "طلایی",
     other: "سایر",
+};
+
+const USAGE_LABEL = {
+    residential: "مسکونی",
+    commercial: "تجاری",
+};
+
+const DOOR_LABEL = {
+    automatic: "اتوماتیک",
+    semi_automatic: "نیمه‌اتوماتیک",
 };
 
 function DetailItem({ label, children }) {
@@ -115,9 +104,96 @@ function DetailItem({ label, children }) {
             <dt className="text-[11px] text-night-700/60 dark:text-cream-50/50">
                 {label}
             </dt>
-            <dd className="text-sm font-medium text-night-900 dark:text-cream-50">
-                {children}
+            <dd className="text-sm font-medium text-night-900 dark:text-cream-50 break-words">
+                {children || "—"}
             </dd>
+        </div>
+    );
+}
+
+function EquipmentTable({ equipment }) {
+    if (!equipment || equipment.length === 0) {
+        return (
+            <p className="rounded-lg border border-dashed border-cream-300 bg-cream-50 px-3 py-4 text-center text-xs text-night-700/60 dark:border-night-700 dark:bg-night-800 dark:text-cream-50/50">
+                تجهیزاتی برای این قرارداد ثبت نشده.
+            </p>
+        );
+    }
+    return (
+        <div className="overflow-x-auto rounded-lg border border-cream-300 dark:border-night-700">
+            <table className="w-full min-w-[640px] border-collapse text-xs">
+                <thead className="bg-amber-800/15 text-night-900 dark:bg-night-800 dark:text-cream-50">
+                    <tr>
+                        <th className="border border-cream-300 px-3 py-2.5 text-center font-semibold dark:border-night-700">
+                            نوع دستگاه
+                        </th>
+                        <th className="border border-cream-300 px-3 py-2.5 text-center font-semibold dark:border-night-700">
+                            تعداد
+                        </th>
+                        <th className="border border-cream-300 px-3 py-2.5 text-center font-semibold dark:border-night-700">
+                            کاربری
+                        </th>
+                        <th className="border border-cream-300 px-3 py-2.5 text-center font-semibold dark:border-night-700">
+                            ظرفیت (نفر)
+                        </th>
+                        <th className="border border-cream-300 px-3 py-2.5 text-center font-semibold dark:border-night-700">
+                            ظرفیت (کیلوگرم)
+                        </th>
+                        <th className="border border-cream-300 px-3 py-2.5 text-center font-semibold dark:border-night-700">
+                            تعداد توقف
+                        </th>
+                        <th className="border border-cream-300 px-3 py-2.5 text-center font-semibold dark:border-night-700">
+                            نوع درب
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {equipment.map((eq, idx) => (
+                        <tr
+                            key={eq.id ?? idx}
+                            className="odd:bg-white even:bg-amber-800/5 dark:odd:bg-night-900/40 dark:even:bg-night-800/60"
+                        >
+                            <td className="border border-cream-300 px-3 py-2 text-center text-night-900 dark:border-night-700 dark:text-cream-50">
+                                {eq.device_type || "—"}
+                            </td>
+                            <td className="border border-cream-300 px-3 py-2 text-center text-night-900 dark:border-night-700 dark:text-cream-50">
+                                {eq.quantity != null
+                                    ? Number(eq.quantity).toLocaleString(
+                                          "fa-IR",
+                                      )
+                                    : "—"}
+                            </td>
+                            <td className="border border-cream-300 px-3 py-2 text-center text-night-900 dark:border-night-700 dark:text-cream-50">
+                                {USAGE_LABEL[eq.usage_type] || "—"}
+                            </td>
+                            <td className="border border-cream-300 px-3 py-2 text-center text-night-900 dark:border-night-700 dark:text-cream-50">
+                                {eq.capacity_persons != null
+                                    ? Number(
+                                          eq.capacity_persons,
+                                      ).toLocaleString("fa-IR")
+                                    : "—"}
+                            </td>
+                            <td className="border border-cream-300 px-3 py-2 text-center text-night-900 dark:border-night-700 dark:text-cream-50">
+                                {eq.capacity_kg != null
+                                    ? Number(eq.capacity_kg).toLocaleString(
+                                          "fa-IR",
+                                      )
+                                    : "—"}
+                            </td>
+                            <td className="border border-cream-300 px-3 py-2 text-center text-night-900 dark:border-night-700 dark:text-cream-50">
+                                {eq.stops_count != null
+                                    ? Number(eq.stops_count).toLocaleString(
+                                          "fa-IR",
+                                      )
+                                    : "—"}
+                            </td>
+                            <td className="border border-cream-300 px-3 py-2 text-center text-night-900 dark:border-night-700 dark:text-cream-50">
+                                {DOOR_LABEL[eq.door_type] || "—"}
+                            </td>
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
         </div>
     );
 }
@@ -155,6 +231,40 @@ export default async function ContractList({ searchParams }) {
         }),
     );
 
+    const supabase = await getSupabase();
+    const equipmentByContract = {};
+    await Promise.all(
+        contracts.map(async (c) => {
+            try {
+                const { data } = await supabase
+                    .from("contract_equipment")
+                    .select("*")
+                    .eq("contract_id", c.id);
+                equipmentByContract[c.id] = data ?? [];
+            } catch {
+                equipmentByContract[c.id] = [];
+            }
+        }),
+    );
+
+    const userIds = [...new Set(contracts.map((c) => c.user_id))];
+    const customerByUserId = {};
+    if (userIds.length > 0) {
+        try {
+            const { data } = await supabase
+                .from("profiles")
+                .select(
+                    "id, first_name, last_name, national_id, phone, address",
+                )
+                .in("id", userIds);
+            for (const p of data ?? []) {
+                customerByUserId[p.id] = p;
+            }
+        } catch {
+            // ignore
+        }
+    }
+
     return (
         <div className="space-y-3 sm:space-y-4">
             {contracts.map((contract) => {
@@ -173,6 +283,12 @@ export default async function ContractList({ searchParams }) {
                         ? contract.other_service_level || SERVICE_LEVELS.other
                         : SERVICE_LEVELS[contract.service_level] || "—";
                 const proformas = proformasByContract[contract.id] || [];
+                const equipment = equipmentByContract[contract.id] || [];
+                const customer = customerByUserId[contract.user_id] || {
+                    first_name: contract.profiles?.first_name,
+                    last_name: contract.profiles?.last_name,
+                    phone: contract.profiles?.phone,
+                };
                 const contractNumberLabel = contract.contract_number
                     ? `قرارداد شماره ${Number(
                           contract.contract_number,
@@ -227,6 +343,7 @@ export default async function ContractList({ searchParams }) {
                         }
                     >
                         <div>
+                            {/* هدر اطلاعات */}
                             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 bg-amber-800/10 px-4 py-3 text-xs text-night-700/80 sm:px-5 dark:bg-night-900/30 dark:text-cream-50/70">
                                 <h3
                                     className={`${almarai.className} text-sm font-bold text-night-900 dark:text-cream-50`}
@@ -251,9 +368,19 @@ export default async function ContractList({ searchParams }) {
                                     <FaRegClock />
                                     ثبت در {formatDateTime(contract.created_at)}
                                 </span>
+
+                                <span className="mr-auto">
+                                    <ContractMenu
+                                        contract={contract}
+                                        customer={customer}
+                                        equipment={equipment}
+                                        canDelete={canDelete}
+                                    />
+                                </span>
                             </div>
 
-                            <dl className="grid grid-cols-2 gap-3 bg-amber-800/10 px-3 py-4 sm:grid-cols-3 sm:px-5 dark:bg-night-900/50">
+                            {/* اطلاعات کامل قرارداد — گرید ۵تایی */}
+                            <dl className="grid grid-cols-2 gap-3 bg-amber-800/10 px-3 py-4 sm:grid-cols-3 sm:px-5 lg:grid-cols-5 dark:bg-night-900/50">
                                 <DetailItem label="مدت قرارداد">
                                     {contract.duration_months
                                         ? `${contract.duration_months.toLocaleString(
@@ -261,14 +388,19 @@ export default async function ContractList({ searchParams }) {
                                           )} ماه`
                                         : "—"}
                                 </DetailItem>
+                                <DetailItem label="سطح خدمات">
+                                    {serviceLabel}
+                                </DetailItem>
                                 <DetailItem label="قیمت واحد">
                                     {formatRial(contract.unit_price)}
                                 </DetailItem>
                                 <DetailItem label="تخفیف">
-                                    {Number(
-                                        contract.discount_percent || 0,
-                                    ).toLocaleString("fa-IR")}
-                                    ٪
+                                    {contract.discount_percent !== null &&
+                                    contract.discount_percent !== undefined
+                                        ? `${Number(
+                                              contract.discount_percent,
+                                          ).toLocaleString("fa-IR")} ٪`
+                                        : "—"}
                                 </DetailItem>
                                 <DetailItem label="مبلغ ماهیانه">
                                     {formatRial(contract.monthly_total)}
@@ -276,33 +408,52 @@ export default async function ContractList({ searchParams }) {
                                 <DetailItem label="مبلغ کل قرارداد">
                                     {formatRial(contract.total_amount)}
                                 </DetailItem>
-                                <DetailItem label="سطح خدمات">
-                                    {serviceLabel}
+                                <DetailItem label="تاریخ شروع">
+                                    {formatDay(contract.start_date)}
+                                </DetailItem>
+                                <DetailItem label="تاریخ پایان">
+                                    {formatDay(contract.end_date)}
+                                </DetailItem>
+                                <DetailItem label="تاریخ ثبت">
+                                    {formatDateTime(contract.created_at)}
+                                </DetailItem>
+                                <DetailItem label="تاریخ بروزرسانی">
+                                    {formatDateTime(contract.updated_at)}
                                 </DetailItem>
                             </dl>
 
-                            {/* دکمه‌های تایید/ابطال + حذف */}
-                            <div className="border-t border-cream-300 bg-amber-800/5 px-4 py-3 sm:px-5 dark:border-night-700 dark:bg-night-900/60">
-                                <div className="flex flex-wrap items-center gap-3">
-                                    <ContractActions
-                                        contractId={contract.id}
-                                        currentStatus={contract.status}
-                                        viewerRole={viewerRole}
-                                    />
-                                    {canDelete && (
-                                        <DeleteContractButton
-                                            contract={{
-                                                id: contract.id,
-                                                contract_number:
-                                                    contract.contract_number,
-                                                profiles: contract.profiles,
-                                            }}
-                                        />
-                                    )}
+                            {/* آدرس — یک سطر کامل */}
+                            <div className="border-t border-cream-300 bg-amber-800/5 px-3 py-3 sm:px-5 dark:border-night-700 dark:bg-night-900/60">
+                                <div className="rounded-lg border border-cream-300 bg-cream-50 px-3 py-2.5 dark:border-night-700 dark:bg-night-800">
+                                    <dt className="text-[11px] text-night-700/60 dark:text-cream-50/50">
+                                        آدرس
+                                    </dt>
+                                    <dd className="mt-1 text-sm font-medium text-night-900 dark:text-cream-50">
+                                        {contract.address || "—"}
+                                    </dd>
                                 </div>
                             </div>
 
-                            {/* پیش‌فاکتورهای این قرارداد */}
+                            {/* تجهیزات */}
+                            <div className="border-t border-cream-300 bg-amber-800/5 px-3 py-4 sm:px-5 dark:border-night-700 dark:bg-night-900/60">
+                                <h4 className="mb-3 flex items-center gap-2 text-sm font-semibold text-night-800 dark:text-cream-50">
+                                    <FaTools className="h-4 w-4" />
+                                    تجهیزات (
+                                    {equipment.length.toLocaleString("fa-IR")})
+                                </h4>
+                                <EquipmentTable equipment={equipment} />
+                            </div>
+
+                            {/* دکمه‌های تایید/ابطال */}
+                            <div className="border-t border-cream-300 bg-amber-800/5 px-4 py-3 sm:px-5 dark:border-night-700 dark:bg-night-900/60">
+                                <ContractActions
+                                    contractId={contract.id}
+                                    currentStatus={contract.status}
+                                    viewerRole={viewerRole}
+                                />
+                            </div>
+
+                            {/* پیش‌فاکتورها — با کارت */}
                             <div className="border-t border-cream-300 bg-amber-800/5 px-4 py-4 sm:px-5 dark:border-night-700 dark:bg-night-900/60">
                                 <h4 className="mb-3 flex items-center gap-2 text-sm font-semibold text-night-800 dark:text-cream-50">
                                     <FaFileInvoiceDollar className="h-4 w-4" />
@@ -314,84 +465,19 @@ export default async function ContractList({ searchParams }) {
                                         برای این قرارداد پیش‌فاکتوری ثبت نشده.
                                     </p>
                                 ) : (
-                                    <ul className="space-y-2">
-                                        {proformas.map((p) => {
-                                            const ps = PROFORMA_STATUS_MAP[
-                                                p.status
-                                            ] || {
-                                                label: p.status,
-                                                classes:
-                                                    "border-slate-500/40 bg-slate-500/10 text-slate-700",
-                                            };
-                                            const proformaNumberLabel =
-                                                p.proforma_number
-                                                    ? `پیش‌فاکتور شماره ${Number(
-                                                          p.proforma_number,
-                                                      ).toLocaleString(
-                                                          "fa-IR",
-                                                      )}`
-                                                    : "پیش‌فاکتور بدون شماره";
-                                            return (
-                                                <li
-                                                    key={p.id}
-                                                    className="rounded-lg border border-cream-300 bg-cream-50 p-3 dark:border-night-700 dark:bg-night-800"
-                                                >
-                                                    <div className="flex flex-wrap items-start justify-between gap-2">
-                                                        <div className="min-w-0">
-                                                            <p className="flex items-center gap-2 text-sm font-medium text-night-900 dark:text-cream-50">
-                                                                <span>
-                                                                    {
-                                                                        proformaNumberLabel
-                                                                    }
-                                                                </span>
-                                                                <span className="text-[11px] text-night-700/50 dark:text-cream-50/50">
-                                                                    از{" "}
-                                                                    {
-                                                                        contractNumberLabel
-                                                                    }
-                                                                </span>
-                                                            </p>
-                                                            {p.title && (
-                                                                <p className="mt-0.5 truncate text-xs text-night-700/70 dark:text-cream-50/70">
-                                                                    {p.title}
-                                                                </p>
-                                                            )}
-                                                            <p className="mt-1 text-xs text-night-700/60 dark:text-cream-50/60">
-                                                                مبلغ:{" "}
-                                                                {formatRial(
-                                                                    p.amount,
-                                                                )}
-                                                            </p>
-                                                            <p className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-night-700/60 dark:text-cream-50/60">
-                                                                <FaRegClock className="h-2.5 w-2.5" />
-                                                                ثبت در{" "}
-                                                                {formatDateTime(
-                                                                    p.created_at,
-                                                                )}
-                                                            </p>
-                                                        </div>
-                                                        <span
-                                                            className={`inline-flex items-center rounded-sm border px-2 py-0.5 text-[11px] font-medium shrink-0 ${ps.classes}`}
-                                                        >
-                                                            {ps.label}
-                                                        </span>
-                                                    </div>
-                                                    <div className="mt-2">
-                                                        <ProformaActions
-                                                            proformaId={p.id}
-                                                            currentStatus={
-                                                                p.status
-                                                            }
-                                                            viewerRole={
-                                                                viewerRole
-                                                            }
-                                                            isOwner={false}
-                                                        />
-                                                    </div>
-                                                </li>
-                                            );
-                                        })}
-                                    </ul>
+                                    <div className="space-y-3">
+                                        {proformas.map((p) => (
+                                            <ProformaCard
+                                                key={p.id}
+                                                proforma={p}
+                                                contractNumberLabel={
+                                                    contractNumberLabel
+                                                }
+                                                viewerRole={viewerRole}
+                                                isOwner={false}
+                                            />
+                                        ))}
+                                    </div>
                                 )}
                             </div>
                         </div>

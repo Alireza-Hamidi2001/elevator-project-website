@@ -7,16 +7,23 @@ import { getSupabase } from "@/_lib/services/_shared";
 
 const getText = (formData, key) => formData.get(key)?.toString().trim() || null;
 
-// خالی یا صفر => null
 const getOptionalNumber = (formData, key) =>
     Number(formData.get(key) || 0) || null;
 
-// خالی => 0
 const getAmount = (formData, key) => Number(formData.get(key) || 0);
 
-const fail = (message) => ({ ok: false, message, ts: Date.now() });
+const fail = (message, errors = null) => ({
+    ok: false,
+    message,
+    ts: Date.now(),
+    errors,
+});
 
 function readContract(formData, userId) {
+    const unitPrice = getAmount(formData, "unit_price");
+    const discountAmount = getAmount(formData, "discount_amount");
+    const totalAmount = Math.max(0, unitPrice - discountAmount);
+
     return {
         user_id: userId,
         start_date: getText(formData, "start_date"),
@@ -24,10 +31,11 @@ function readContract(formData, userId) {
         duration_months: getOptionalNumber(formData, "duration_months"),
         service_level: getText(formData, "service_level") || "standard",
         other_service_level: getText(formData, "other_service_level"),
-        unit_price: getAmount(formData, "unit_price"),
-        discount_percent: getAmount(formData, "discount_percent"),
-        monthly_total: getAmount(formData, "monthly_total"),
-        total_amount: getAmount(formData, "total_amount"),
+        address: getText(formData, "address"),
+        unit_price: unitPrice,
+        discount_percent: discountAmount,
+        monthly_total: 0,
+        total_amount: totalAmount,
         status: "draft",
     };
 }
@@ -47,11 +55,95 @@ function readEquipment(formData, contractId) {
     }));
 }
 
+// اعتبارسنجی سمت سرور
+function validateContract(formData) {
+    const errors = {};
+
+    const userId = getText(formData, "user_id");
+    if (!userId) errors.user_id = "این فیلد الزامی است";
+
+    const startDate = getText(formData, "start_date");
+    if (!startDate) errors.start_date = "این فیلد الزامی است";
+
+    const endDate = getText(formData, "end_date");
+    if (!endDate) errors.end_date = "این فیلد الزامی است";
+
+    const durationMonths = Number(formData.get("duration_months") || 0);
+    if (!durationMonths || durationMonths <= 0) {
+        errors.duration_months = "این فیلد الزامی است";
+    }
+
+    const serviceLevel = getText(formData, "service_level");
+    if (!serviceLevel) errors.service_level = "این فیلد الزامی است";
+    if (serviceLevel === "other" && !getText(formData, "other_service_level")) {
+        errors.other_service_level = "این فیلد الزامی است";
+    }
+
+    const address = getText(formData, "address");
+    if (!address) errors.address = "این فیلد الزامی است";
+
+    const unitPrice = Number(formData.get("unit_price") || 0);
+    if (!unitPrice || unitPrice <= 0) {
+        errors.unit_price = "این فیلد الزامی است";
+    }
+
+    const discountAmount = Number(formData.get("discount_amount") || 0);
+    if (discountAmount > unitPrice) {
+        errors.discount_amount = "تخفیف نمی‌تواند بیشتر از قیمت واحد باشد";
+    }
+
+    // تجهیزات
+    const equipmentCount = Number(formData.get("equipment_count") || 0);
+    if (equipmentCount <= 0) {
+        errors.equipment = "حداقل یک تجهیز لازم است";
+    } else {
+        for (let i = 0; i < equipmentCount; i++) {
+            if (!getText(formData, `device_type_${i}`)) {
+                errors[`equipment_${i}_device_type`] = "این فیلد الزامی است";
+            }
+            const qty = Number(formData.get(`quantity_${i}`) || 0);
+            if (!qty || qty <= 0) {
+                errors[`equipment_${i}_quantity`] = "این فیلد الزامی است";
+            }
+            if (!getText(formData, `usage_type_${i}`)) {
+                errors[`equipment_${i}_usage_type`] = "این فیلد الزامی است";
+            }
+            const cp = Number(formData.get(`capacity_persons_${i}`) || 0);
+            if (!cp || cp <= 0) {
+                errors[`equipment_${i}_capacity_persons`] =
+                    "این فیلد الزامی است";
+            }
+            const ck = Number(formData.get(`capacity_kg_${i}`) || 0);
+            if (!ck || ck <= 0) {
+                errors[`equipment_${i}_capacity_kg`] = "این فیلد الزامی است";
+            }
+            const sc = Number(formData.get(`stops_count_${i}`) || 0);
+            if (!sc || sc <= 0) {
+                errors[`equipment_${i}_stops_count`] = "این فیلد الزامی است";
+            }
+            if (!getText(formData, `door_type_${i}`)) {
+                errors[`equipment_${i}_door_type`] = "این فیلد الزامی است";
+            }
+        }
+    }
+
+    return errors;
+}
+
 export async function createContractAction(prevState, formData) {
     try {
-        const userId = getText(formData, "user_id");
-        if (!userId) return fail("کاربر انتخاب نشده.");
+        // اعتبارسنجی سمت سرور
+        const errors = validateContract(formData);
+        if (Object.keys(errors).length > 0) {
+            return fail(
+                `${Object.keys(errors).length.toLocaleString(
+                    "fa-IR",
+                )} فیلد الزامی تکمیل نشده است.`,
+                errors,
+            );
+        }
 
+        const userId = getText(formData, "user_id");
         const contractId = await createContract(readContract(formData, userId));
 
         const equipment = readEquipment(formData, contractId);

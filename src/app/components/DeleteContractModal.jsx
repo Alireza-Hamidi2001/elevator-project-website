@@ -5,7 +5,7 @@ import { useState, useTransition, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { LuX } from "react-icons/lu";
 import { FaTrashAlt, FaExclamationTriangle } from "react-icons/fa";
-import { deleteContract } from "./actions";
+import { deleteContract } from "../dashboard/contracts/actions";
 import { toast } from "@/app/components/toast";
 import SpinnerMini from "@/app/components/SpinnerMini";
 import { useRouter } from "next/navigation";
@@ -70,17 +70,19 @@ export default function DeleteContractModal({ contract, open, onClose }) {
                     حذف قرارداد
                 </h2>
 
-                <div className="mb-4 mt-4 rounded-lg border border-rose-600/30 bg-rose-500/10 p-3 text-sm text-rose-700 dark:border-rose-500/30 dark:text-rose-300">
+                {/* هشدار */}
+                <div className="mb-4 mt-4 p-3 rounded-lg border border-rose-600/30 bg-rose-500/10 text-sm text-rose-700 dark:text-rose-300">
                     <p className="flex items-center gap-2 font-medium">
                         <FaExclamationTriangle className="h-4 w-4" />
                         هشدار
                     </p>
-                    <p className="mt-1 text-xs">
+                    <p className="mt-1 text-xs leading-6">
                         این عملیات قابل بازگشت نیست. با حذف قرارداد، تمام
                         پیش‌فاکتورها و تجهیزات مربوط به آن هم حذف می‌شوند.
                     </p>
                 </div>
 
+                {/* اطلاعات قرارداد */}
                 <div className="mb-4 p-3 bg-amber-800/5 dark:bg-night-900 rounded-lg text-sm text-night-700/70 dark:text-cream-50/60 border border-amber-800/30 dark:border-night-700">
                     <p className="font-medium text-night-900 dark:text-cream-50 mb-1">
                         &bull; قرارداد شماره{" "}

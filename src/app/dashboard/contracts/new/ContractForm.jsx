@@ -1,27 +1,23 @@
 // app/dashboard/contracts/new/ContractForm.jsx
 "use client";
 
-import { useActionState, useEffect, useMemo, useRef, useState } from "react";
-import { useFormStatus } from "react-dom";
-import Image from "next/image";
 import CustomSelect from "@/app/components/CustomSelect";
+import MoneyInput from "@/app/components/MoneyInput";
 import PersianDatePicker from "@/app/components/PersianDatePicker";
 import SpinnerMini from "@/app/components/SpinnerMini";
-import MoneyInput from "@/app/components/MoneyInput";
 import { toast } from "@/app/components/toast";
+import Image from "next/image";
+import { useActionState, useEffect, useMemo, useRef, useState } from "react";
+import { useFormStatus } from "react-dom";
+import { FaCheck, FaChevronDown, FaIdCard, FaPhoneAlt } from "react-icons/fa";
 import { IoStarSharp } from "react-icons/io5";
-import {
-    FaChevronDown,
-    FaCheck,
-    FaIdCard,
-    FaPhoneAlt,
-    FaUser,
-} from "react-icons/fa";
 import { createContractAction } from "./actions";
 
 const labelClass = "flex gap-1 text-[1rem] font-medium";
 const inputClass =
     "w-full h-[50px] border rounded-md px-3 py-2 text-sm bg-transparent outline-none focus:ring-1 transition-all duration-300 placeholder:text-[0.8rem] border-night-700/10 dark:border-cream-50/10 focus:ring-night-700/50 dark:focus:ring-cream-50/30";
+const inputErrorClass =
+    "border-red-500 focus:ring-red-500/50 dark:border-red-500/70";
 const sectionClass =
     "flex flex-col gap-4 rounded-lg border border-night-700/10 dark:border-cream-50/10 p-4";
 const sectionTitleClass =
@@ -37,7 +33,6 @@ const serviceLevelOptions = [
 const usageTypeOptions = [
     { value: "residential", label: "مسکونی" },
     { value: "commercial", label: "تجاری" },
-    { value: "government", label: "دولتی" },
 ];
 
 const doorTypeOptions = [
@@ -48,6 +43,19 @@ const doorTypeOptions = [
 function RequiredStar() {
     return (
         <IoStarSharp className="w-2 h-2 text-amber-600 dark:text-amber-500" />
+    );
+}
+
+// متن خطا — با min-h ثابت تا layout جابه‌جا نشه
+function FieldError({ error }) {
+    return (
+        <div className="min-h-[18px] mt-0.5">
+            {error && (
+                <p className="text-[11px] font-medium text-red-500 dark:text-red-400">
+                    {error}
+                </p>
+            )}
+        </div>
     );
 }
 
@@ -97,7 +105,7 @@ function UserAvatar({ user, size = "md" }) {
     );
 }
 
-// دراپ‌داون با سرچ (کلاینتی) — بازطراحی‌شده
+// دراپ‌داون با سرچ (کلاینتی)
 function UserSearchSelect({ users, value, onChange, error }) {
     const [open, setOpen] = useState(false);
     const [query, setQuery] = useState("");
@@ -145,7 +153,7 @@ function UserSearchSelect({ users, value, onChange, error }) {
                 className={`w-full flex items-center justify-between px-3 py-2 text-sm rounded-md border transition-all duration-300 outline-none focus:ring-1 
                     ${
                         error
-                            ? "border-red-500 focus:ring-red-500/50"
+                            ? inputErrorClass
                             : "border-night-700/10 dark:border-cream-50/10 focus:ring-blue-500/50 hover:border-night-700/30 dark:hover:border-cream-50/30"
                     }
                     ${
@@ -225,13 +233,11 @@ function UserSearchSelect({ users, value, onChange, error }) {
                                                 : "hover:bg-cream-100 dark:hover:bg-night-700"
                                         }`}
                                     >
-                                        {/* آواتار */}
                                         <UserAvatar
                                             user={u}
                                             size="md"
                                         />
 
-                                        {/* نام + بج نقش */}
                                         <div className="min-w-0 flex w-full">
                                             <div className="flex items-center gap-2 w-full">
                                                 <span
@@ -249,7 +255,6 @@ function UserSearchSelect({ users, value, onChange, error }) {
                                                     </span>
                                                 )}
                                             </div>
-                                            {/* کد ملی + تلفن — ستونی زیر هم، کم‌رنگ‌تر، سمت چپ */}
                                             <div className="mt-1 flex flex-col gap-0.5 text-[11px] text-night-700/55 dark:text-cream-50/55">
                                                 {u.national_id && (
                                                     <span className="inline-flex items-center gap-1.5">
@@ -270,7 +275,6 @@ function UserSearchSelect({ users, value, onChange, error }) {
                                             </div>
                                         </div>
 
-                                        {/* تیک انتخاب */}
                                         {isSelected && (
                                             <FaCheck className="h-3 w-3 text-blue-600 dark:text-blue-400 shrink-0" />
                                         )}
@@ -290,17 +294,19 @@ export default function ContractForm({ users = [] }) {
         ok: null,
         message: "",
         ts: null,
+        errors: null,
     });
 
     const [selectedUserId, setSelectedUserId] = useState("");
-    const [startDate, setStartDate] = useState(state.values?.start_date || "");
-    const [endDate, setEndDate] = useState(state.values?.end_date || "");
-    const [serviceLevel, setServiceLevel] = useState(
-        state.values?.service_level || "standard",
-    );
+    const [startDate, setStartDate] = useState("");
+    const [endDate, setEndDate] = useState("");
+    const [durationMonths, setDurationMonths] = useState("");
+    const [serviceLevel, setServiceLevel] = useState("standard");
+    const [otherServiceLevel, setOtherServiceLevel] = useState("");
+    const [address, setAddress] = useState("");
     const [unitPrice, setUnitPrice] = useState("");
-    const [monthlyTotal, setMonthlyTotal] = useState("");
-    const [totalAmount, setTotalAmount] = useState("");
+    const [discountAmount, setDiscountAmount] = useState("");
+
     const [equipment, setEquipment] = useState([
         {
             device_type: "",
@@ -313,91 +319,287 @@ export default function ContractForm({ users = [] }) {
         },
     ]);
 
+    // خطاهای سمت کاربر
+    const [errors, setErrors] = useState({});
+
+    // مبلغ کل
+    const computedTotal = Math.max(
+        0,
+        Number(unitPrice || 0) - Number(discountAmount || 0),
+    );
+
+    // چک تخفیف: نباید از قیمت واحد بیشتر بشه
+    const discountTooHigh =
+        Number(discountAmount || 0) > Number(unitPrice || 0) &&
+        Number(discountAmount || 0) > 0;
+
     function updateEquipment(index, field, value) {
         setEquipment((prev) =>
             prev.map((item, i) =>
                 i === index ? { ...item, [field]: value } : item,
             ),
         );
+        // خطای این فیلد رو پاک کن
+        setErrors((prev) => {
+            const key = `equipment_${index}_${field}`;
+            if (!prev[key]) return prev;
+            const next = { ...prev };
+            delete next[key];
+            return next;
+        });
     }
 
+    // پاک کردن خطای فیلد هنگام تایپ
+    function clearError(key) {
+        setErrors((prev) => {
+            if (!prev[key]) return prev;
+            const next = { ...prev };
+            delete next[key];
+            return next;
+        });
+    }
+
+    function addEquipment() {
+        setEquipment((prev) => [
+            ...prev,
+            {
+                device_type: "",
+                quantity: 1,
+                usage_type: "residential",
+                capacity_persons: "",
+                capacity_kg: "",
+                stops_count: "",
+                door_type: "automatic",
+            },
+        ]);
+    }
+
+    // اعتبارسنجی سمت کاربر — قبل از ارسال
+    function validate() {
+        const errs = {};
+
+        if (!selectedUserId) errs.user_id = "این فیلد الزامی است";
+        if (!startDate) errs.start_date = "این فیلد الزامی است";
+        if (!endDate) errs.end_date = "این فیلد الزامی است";
+        if (!durationMonths || Number(durationMonths) <= 0)
+            errs.duration_months = "این فیلد الزامی است";
+        if (!serviceLevel) errs.service_level = "این فیلد الزامی است";
+        if (serviceLevel === "other" && !otherServiceLevel)
+            errs.other_service_level = "این فیلد الزامی است";
+        if (!address || address.trim() === "")
+            errs.address = "این فیلد الزامی است";
+        if (!unitPrice || Number(unitPrice) <= 0)
+            errs.unit_price = "این فیلد الزامی است";
+
+        // چک تخفیف
+        if (discountTooHigh) {
+            errs.discount_amount = "تخفیف نمی‌تواند بیشتر از قیمت واحد باشد";
+        }
+
+        // تجهیزات
+        equipment.forEach((eq, i) => {
+            if (!eq.device_type || eq.device_type.trim() === "") {
+                errs[`equipment_${i}_device_type`] = "این فیلد الزامی است";
+            }
+            if (!eq.quantity || Number(eq.quantity) <= 0) {
+                errs[`equipment_${i}_quantity`] = "این فیلد الزامی است";
+            }
+            if (!eq.usage_type) {
+                errs[`equipment_${i}_usage_type`] = "این فیلد الزامی است";
+            }
+            if (!eq.capacity_persons || Number(eq.capacity_persons) <= 0) {
+                errs[`equipment_${i}_capacity_persons`] = "این فیلد الزامی است";
+            }
+            if (!eq.capacity_kg || Number(eq.capacity_kg) <= 0) {
+                errs[`equipment_${i}_capacity_kg`] = "این فیلد الزامی است";
+            }
+            if (!eq.stops_count || Number(eq.stops_count) <= 0) {
+                errs[`equipment_${i}_stops_count`] = "این فیلد الزامی است";
+            }
+            if (!eq.door_type) {
+                errs[`equipment_${i}_door_type`] = "این فیلد الزامی است";
+            }
+        });
+
+        return errs;
+    }
+
+    // ارسال فرم — اعتبارسنجی قبل از formAction
+    function handleSubmit(e) {
+        e.preventDefault();
+        const errs = validate();
+        setErrors(errs);
+
+        const errorCount = Object.keys(errs).length;
+        if (errorCount > 0) {
+            toast.error(
+                `${errorCount.toLocaleString(
+                    "fa-IR",
+                )} فیلد الزامی تکمیل نشده است.`,
+            );
+            // اسکرول به اولین خطا
+            const firstKey = Object.keys(errs)[0];
+            const el = document.querySelector(`[data-error-key="${firstKey}"]`);
+            if (el) {
+                el.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+            return;
+        }
+
+        // اگه همه معتبر بودن، formData رو جمع کن و ارسال کن
+        const formData = new FormData(e.currentTarget);
+        formAction(formData);
+    }
+
+    // نمایش خطای سرور (اگه بود)
     useEffect(() => {
         if (state.message && state.ts) {
-            state.ok
-                ? toast.success(state.message)
-                : toast.error(state.message);
+            if (state.ok) {
+                toast.success(state.message);
+                // ریست فرم
+                setSelectedUserId("");
+                setStartDate("");
+                setEndDate("");
+                setDurationMonths("");
+                setServiceLevel("standard");
+                setOtherServiceLevel("");
+                setAddress("");
+                setUnitPrice("");
+                setDiscountAmount("");
+                setEquipment([
+                    {
+                        device_type: "",
+                        quantity: 1,
+                        usage_type: "residential",
+                        capacity_persons: "",
+                        capacity_kg: "",
+                        stops_count: "",
+                        door_type: "automatic",
+                    },
+                ]);
+                setErrors({});
+            } else {
+                toast.error(state.message);
+            }
         }
-    }, [state.ts, state.ok, state.message]);
+        if (state.errors) {
+            setErrors((prev) => ({ ...prev, ...state.errors }));
+        }
+    }, [state.ts, state.ok, state.message, state.errors]);
 
     return (
         <form
-            action={formAction}
+            onSubmit={handleSubmit}
+            noValidate
             className="flex flex-col gap-5 max-w-3xl mx-auto my-6 px-3 sm:px-0 text-night-700 dark:text-cream-50"
         >
             {/* انتخاب کاربر */}
-            <div className="flex flex-col gap-2">
+            <div
+                className="flex flex-col gap-2"
+                data-error-key="user_id"
+            >
                 <label className={labelClass}>
                     &bull; کاربر <RequiredStar />
                 </label>
                 <UserSearchSelect
                     users={users}
                     value={selectedUserId}
-                    onChange={setSelectedUserId}
-                    error={state.errors?.user_id}
+                    onChange={(v) => {
+                        setSelectedUserId(v);
+                        clearError("user_id");
+                    }}
+                    error={errors.user_id}
                 />
                 <input
                     type="hidden"
                     name="user_id"
                     value={selectedUserId}
                 />
-                {state.errors?.user_id && (
-                    <span className="text-xs text-red-400">
-                        {state.errors.user_id}
-                    </span>
-                )}
+                <FieldError error={errors.user_id} />
             </div>
 
             {/* مدت قرارداد */}
             <div className={sectionClass}>
                 <h2 className={sectionTitleClass}>مدت قرارداد</h2>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div className="flex flex-col gap-2">
-                        <label className={labelClass}>&bull; تاریخ شروع</label>
-                        <PersianDatePicker
-                            name="start_date"
-                            value={startDate}
-                            onChange={setStartDate}
-                        />
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-start">
+                    {/* تاریخ شروع */}
+                    <div
+                        className="flex flex-col gap-2"
+                        data-error-key="start_date"
+                    >
+                        <label className={labelClass}>
+                            &bull; تاریخ شروع <RequiredStar />
+                        </label>
+                        <div className={errors.start_date ? "rounded-md" : ""}>
+                            <PersianDatePicker
+                                name="start_date"
+                                value={startDate}
+                                onChange={(v) => {
+                                    setStartDate(v);
+                                    clearError("start_date");
+                                }}
+                            />
+                        </div>
+                        <FieldError error={errors.start_date} />
                     </div>
-                    <div className="flex flex-col gap-2">
-                        <label className={labelClass}>&bull; تاریخ پایان</label>
+
+                    {/* تاریخ پایان */}
+                    <div
+                        className="flex flex-col gap-2"
+                        data-error-key="end_date"
+                    >
+                        <label className={labelClass}>
+                            &bull; تاریخ پایان <RequiredStar />
+                        </label>
                         <PersianDatePicker
                             name="end_date"
                             value={endDate}
-                            onChange={setEndDate}
+                            onChange={(v) => {
+                                setEndDate(v);
+                                clearError("end_date");
+                            }}
                         />
+                        <FieldError error={errors.end_date} />
                     </div>
-                    <div className="flex flex-col gap-2">
+
+                    {/* مدت (ماه) */}
+                    <div
+                        className="flex flex-col gap-2"
+                        data-error-key="duration_months"
+                    >
                         <label
                             htmlFor="duration_months"
                             className={labelClass}
                         >
-                            &bull; مدت (ماه)
+                            &bull; مدت (ماه) <RequiredStar />
                         </label>
                         <input
                             id="duration_months"
                             name="duration_months"
                             type="number"
+                            value={durationMonths}
+                            onChange={(e) => {
+                                setDurationMonths(e.target.value);
+                                clearError("duration_months");
+                            }}
                             placeholder="مثلاً: ۱۲"
-                            className={inputClass}
+                            className={`${inputClass} ${
+                                errors.duration_months ? inputErrorClass : ""
+                            }`}
                         />
+                        <FieldError error={errors.duration_months} />
                     </div>
                 </div>
             </div>
 
             {/* سطح خدمات */}
-            <div className="flex flex-col gap-2">
-                <span className={labelClass}>&bull; سطح خدمات</span>
+            <div
+                className="flex flex-col gap-2"
+                data-error-key="service_level"
+            >
+                <span className={labelClass}>
+                    &bull; سطح خدمات <RequiredStar />
+                </span>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     {serviceLevelOptions.map((opt) => {
                         const isSelected = serviceLevel === opt.value;
@@ -405,7 +607,10 @@ export default function ContractForm({ users = [] }) {
                             <button
                                 key={opt.value}
                                 type="button"
-                                onClick={() => setServiceLevel(opt.value)}
+                                onClick={() => {
+                                    setServiceLevel(opt.value);
+                                    clearError("service_level");
+                                }}
                                 aria-pressed={isSelected}
                                 className={`rounded-md px-3 py-2.5 border text-sm font-medium transition-all duration-300 ${
                                     isSelected
@@ -423,6 +628,68 @@ export default function ContractForm({ users = [] }) {
                     name="service_level"
                     value={serviceLevel}
                 />
+                <FieldError error={errors.service_level} />
+            </div>
+
+            {/* سطح خدمات دیگر (اگه other) */}
+            {serviceLevel === "other" && (
+                <div
+                    className="flex flex-col gap-2"
+                    data-error-key="other_service_level"
+                >
+                    <label
+                        htmlFor="other_service_level"
+                        className={labelClass}
+                    >
+                        &bull; توضیح سطح خدمات <RequiredStar />
+                    </label>
+                    <input
+                        id="other_service_level"
+                        name="other_service_level"
+                        type="text"
+                        value={otherServiceLevel}
+                        onChange={(e) => {
+                            setOtherServiceLevel(e.target.value);
+                            clearError("other_service_level");
+                        }}
+                        placeholder="سطح خدمات را شرح دهید"
+                        className={`${inputClass} ${
+                            errors.other_service_level ? inputErrorClass : ""
+                        }`}
+                    />
+                    <FieldError error={errors.other_service_level} />
+                </div>
+            )}
+
+            {/* آدرس */}
+            <div className={sectionClass}>
+                <h2 className={sectionTitleClass}>آدرس</h2>
+                <div
+                    className="flex flex-col gap-2"
+                    data-error-key="address"
+                >
+                    <label
+                        htmlFor="address"
+                        className={labelClass}
+                    >
+                        &bull; آدرس قرارداد <RequiredStar />
+                    </label>
+                    <textarea
+                        id="address"
+                        name="address"
+                        rows={3}
+                        value={address}
+                        onChange={(e) => {
+                            setAddress(e.target.value);
+                            clearError("address");
+                        }}
+                        placeholder="آدرس دقیق را وارد کنید"
+                        className={`${inputClass} h-auto py-2.5 resize-none ${
+                            errors.address ? inputErrorClass : ""
+                        }`}
+                    />
+                    <FieldError error={errors.address} />
+                </div>
             </div>
 
             {/* تجهیزات */}
@@ -436,39 +703,82 @@ export default function ContractForm({ users = [] }) {
                         <h3 className={sectionTitleClass}>
                             دستگاه {(i + 1).toLocaleString("fa-IR")}
                         </h3>
-                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                            <div className="col-span-2 flex flex-col gap-2">
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 items-start">
+                            {/* نوع دستگاه */}
+                            <div
+                                className="col-span-2 flex flex-col gap-2"
+                                data-error-key={`equipment_${i}_device_type`}
+                            >
                                 <label
                                     htmlFor={`device_type_${i}`}
-                                    className="text-sm font-medium"
+                                    className="flex items-center gap-1 text-sm font-medium"
                                 >
-                                    نوع دستگاه
+                                    نوع دستگاه <RequiredStar />
                                 </label>
                                 <input
                                     id={`device_type_${i}`}
                                     name={`device_type_${i}`}
+                                    value={eq.device_type}
+                                    onChange={(e) =>
+                                        updateEquipment(
+                                            i,
+                                            "device_type",
+                                            e.target.value,
+                                        )
+                                    }
                                     placeholder="نوع دستگاه را وارد کنید"
-                                    className={inputClass}
+                                    className={`${inputClass} ${
+                                        errors[`equipment_${i}_device_type`]
+                                            ? inputErrorClass
+                                            : ""
+                                    }`}
+                                />
+                                <FieldError
+                                    error={errors[`equipment_${i}_device_type`]}
                                 />
                             </div>
-                            <div className="flex flex-col gap-2">
+
+                            {/* تعداد */}
+                            <div
+                                className="flex flex-col gap-2"
+                                data-error-key={`equipment_${i}_quantity`}
+                            >
                                 <label
                                     htmlFor={`quantity_${i}`}
-                                    className="text-sm font-medium"
+                                    className="flex items-center gap-1 text-sm font-medium"
                                 >
-                                    تعداد
+                                    تعداد <RequiredStar />
                                 </label>
                                 <input
                                     id={`quantity_${i}`}
                                     name={`quantity_${i}`}
                                     type="number"
-                                    defaultValue={1}
-                                    className={inputClass}
+                                    value={eq.quantity}
+                                    onChange={(e) =>
+                                        updateEquipment(
+                                            i,
+                                            "quantity",
+                                            e.target.value,
+                                        )
+                                    }
+                                    className={`${inputClass} ${
+                                        errors[`equipment_${i}_quantity`]
+                                            ? inputErrorClass
+                                            : ""
+                                    }`}
+                                />
+                                <FieldError
+                                    error={errors[`equipment_${i}_quantity`]}
                                 />
                             </div>
-                            <div className="flex flex-col gap-2">
-                                <span className="text-sm font-medium">
-                                    کاربری
+
+                            {/* کاربری */}
+                            <div
+                                className="flex flex-col gap-2"
+                                data-error-key={`equipment_${i}_usage_type`}
+                            >
+                                <span className="flex items-center gap-1  text-sm font-medium">
+                                    کاربری <RequiredStar />
                                 </span>
                                 <CustomSelect
                                     name={`usage_type_${i}`}
@@ -477,53 +787,128 @@ export default function ContractForm({ users = [] }) {
                                         updateEquipment(i, "usage_type", v)
                                     }
                                     options={usageTypeOptions}
+                                    error={errors[`equipment_${i}_usage_type`]}
+                                />
+                                <FieldError
+                                    error={errors[`equipment_${i}_usage_type`]}
                                 />
                             </div>
-                            <div className="flex flex-col gap-2">
+
+                            {/* ظرفیت نفر */}
+                            <div
+                                className="flex flex-col gap-2"
+                                data-error-key={`equipment_${i}_capacity_persons`}
+                            >
                                 <label
                                     htmlFor={`capacity_persons_${i}`}
-                                    className="text-sm font-medium"
+                                    className="flex items-center gap-1 text-sm font-medium"
                                 >
-                                    ظرفیت (نفر)
+                                    ظرفیت (نفر) <RequiredStar />
                                 </label>
                                 <input
                                     id={`capacity_persons_${i}`}
                                     name={`capacity_persons_${i}`}
                                     type="number"
-                                    className={inputClass}
+                                    value={eq.capacity_persons}
+                                    onChange={(e) =>
+                                        updateEquipment(
+                                            i,
+                                            "capacity_persons",
+                                            e.target.value,
+                                        )
+                                    }
+                                    className={`${inputClass} ${
+                                        errors[
+                                            `equipment_${i}_capacity_persons`
+                                        ]
+                                            ? inputErrorClass
+                                            : ""
+                                    }`}
+                                />
+                                <FieldError
+                                    error={
+                                        errors[
+                                            `equipment_${i}_capacity_persons`
+                                        ]
+                                    }
                                 />
                             </div>
-                            <div className="flex flex-col gap-2">
+
+                            {/* ظرفیت کیلوگرم */}
+                            <div
+                                className="flex flex-col gap-2"
+                                data-error-key={`equipment_${i}_capacity_kg`}
+                            >
                                 <label
                                     htmlFor={`capacity_kg_${i}`}
-                                    className="text-sm font-medium"
+                                    className="flex items-center gap-1 text-sm font-medium"
                                 >
-                                    ظرفیت (کیلوگرم)
+                                    ظرفیت (کیلوگرم) <RequiredStar />
                                 </label>
                                 <input
                                     id={`capacity_kg_${i}`}
                                     name={`capacity_kg_${i}`}
                                     type="number"
-                                    className={inputClass}
+                                    value={eq.capacity_kg}
+                                    onChange={(e) =>
+                                        updateEquipment(
+                                            i,
+                                            "capacity_kg",
+                                            e.target.value,
+                                        )
+                                    }
+                                    className={`${inputClass} ${
+                                        errors[`equipment_${i}_capacity_kg`]
+                                            ? inputErrorClass
+                                            : ""
+                                    }`}
+                                />
+                                <FieldError
+                                    error={errors[`equipment_${i}_capacity_kg`]}
                                 />
                             </div>
-                            <div className="flex flex-col gap-2">
+
+                            {/* تعداد توقف */}
+                            <div
+                                className="flex flex-col gap-2"
+                                data-error-key={`equipment_${i}_stops_count`}
+                            >
                                 <label
                                     htmlFor={`stops_count_${i}`}
-                                    className="text-sm font-medium"
+                                    className="flex items-center gap-1  text-sm font-medium"
                                 >
-                                    تعداد توقف
+                                    تعداد توقف <RequiredStar />
                                 </label>
                                 <input
                                     id={`stops_count_${i}`}
                                     name={`stops_count_${i}`}
                                     type="number"
-                                    className={inputClass}
+                                    value={eq.stops_count}
+                                    onChange={(e) =>
+                                        updateEquipment(
+                                            i,
+                                            "stops_count",
+                                            e.target.value,
+                                        )
+                                    }
+                                    className={`${inputClass} ${
+                                        errors[`equipment_${i}_stops_count`]
+                                            ? inputErrorClass
+                                            : ""
+                                    }`}
+                                />
+                                <FieldError
+                                    error={errors[`equipment_${i}_stops_count`]}
                                 />
                             </div>
-                            <div className="flex flex-col gap-2">
-                                <span className="text-sm font-medium">
-                                    نوع درب
+
+                            {/* نوع درب */}
+                            <div
+                                className="flex flex-col gap-2"
+                                data-error-key={`equipment_${i}_door_type`}
+                            >
+                                <span className="flex items-center gap-1  text-sm font-medium">
+                                    نوع درب <RequiredStar />
                                 </span>
                                 <CustomSelect
                                     name={`door_type_${i}`}
@@ -532,6 +917,10 @@ export default function ContractForm({ users = [] }) {
                                         updateEquipment(i, "door_type", v)
                                     }
                                     options={doorTypeOptions}
+                                    error={errors[`equipment_${i}_door_type`]}
+                                />
+                                <FieldError
+                                    error={errors[`equipment_${i}_door_type`]}
                                 />
                             </div>
                         </div>
@@ -539,20 +928,7 @@ export default function ContractForm({ users = [] }) {
                 ))}
                 <button
                     type="button"
-                    onClick={() =>
-                        setEquipment((prev) => [
-                            ...prev,
-                            {
-                                device_type: "",
-                                quantity: 1,
-                                usage_type: "residential",
-                                capacity_persons: "",
-                                capacity_kg: "",
-                                stops_count: "",
-                                door_type: "automatic",
-                            },
-                        ])
-                    }
+                    onClick={addEquipment}
                     className="w-full rounded-md border border-dashed border-blue-500/40 py-2.5 text-sm font-medium text-blue-600 dark:text-blue-400 transition-all duration-300 hover:bg-blue-50/40 dark:hover:bg-blue-500/5 cursor-pointer"
                 >
                     + افزودن تجهیز
@@ -567,13 +943,17 @@ export default function ContractForm({ users = [] }) {
             {/* مبالغ */}
             <div className={sectionClass}>
                 <h2 className={sectionTitleClass}>مبالغ</h2>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div className="flex flex-col gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+                    {/* قیمت واحد */}
+                    <div
+                        className="flex flex-col gap-2"
+                        data-error-key="unit_price"
+                    >
                         <label
                             htmlFor="unit_price"
                             className={labelClass}
                         >
-                            &bull; قیمت واحد{" "}
+                            &bull; قیمت واحد <RequiredStar />{" "}
                             <span className="text-xs text-amber-600 dark:text-amber-300">
                                 (ریال)
                             </span>
@@ -582,62 +962,77 @@ export default function ContractForm({ users = [] }) {
                             id="unit_price"
                             name="unit_price"
                             value={unitPrice}
-                            onChange={setUnitPrice}
-                            className={inputClass}
+                            onChange={(v) => {
+                                setUnitPrice(v);
+                                clearError("unit_price");
+                                if (discountTooHigh) {
+                                    clearError("discount_amount");
+                                }
+                            }}
+                            className={`${inputClass} ${
+                                errors.unit_price ? inputErrorClass : ""
+                            }`}
                         />
+                        <FieldError error={errors.unit_price} />
                     </div>
-                    <div className="flex flex-col gap-2">
+
+                    {/* تخفیف */}
+                    <div
+                        className="flex flex-col gap-2"
+                        data-error-key="discount_amount"
+                    >
                         <label
-                            htmlFor="discount_percent"
+                            htmlFor="discount_amount"
                             className={labelClass}
                         >
                             &bull; تخفیف{" "}
-                            <span className="text-xs text-amber-600 dark:text-amber-300">
-                                (٪)
-                            </span>
-                        </label>
-                        <input
-                            id="discount_percent"
-                            name="discount_percent"
-                            type="number"
-                            className={inputClass}
-                        />
-                    </div>
-                    <div className="flex flex-col gap-2">
-                        <label
-                            htmlFor="monthly_total"
-                            className={labelClass}
-                        >
-                            &bull; کل ماهیانه{" "}
                             <span className="text-xs text-amber-600 dark:text-amber-300">
                                 (ریال)
                             </span>
                         </label>
                         <MoneyInput
-                            id="monthly_total"
-                            name="monthly_total"
-                            value={monthlyTotal}
-                            onChange={setMonthlyTotal}
-                            className={inputClass}
+                            id="discount_amount"
+                            name="discount_amount"
+                            value={discountAmount}
+                            onChange={(v) => {
+                                setDiscountAmount(v);
+                                clearError("discount_amount");
+                            }}
+                            className={`${inputClass} ${
+                                discountTooHigh || errors.discount_amount
+                                    ? inputErrorClass
+                                    : ""
+                            }`}
+                        />
+                        <FieldError
+                            error={
+                                discountTooHigh
+                                    ? "تخفیف نمی‌تواند بیشتر از قیمت واحد باشد"
+                                    : errors.discount_amount
+                            }
                         />
                     </div>
                 </div>
+
+                {/* مبلغ کل — محاسبه‌ی خودکار */}
                 <div className="flex flex-col gap-2">
-                    <label
-                        htmlFor="total_amount"
-                        className={labelClass}
-                    >
+                    <label className={labelClass}>
                         &bull; مبلغ کل قرارداد{" "}
                         <span className="text-xs text-amber-600 dark:text-amber-300">
                             (ریال)
                         </span>
                     </label>
-                    <MoneyInput
-                        id="total_amount"
+                    <div
+                        className={`flex items-center justify-between rounded-lg border border-amber-600/30 bg-amber-500/10 px-4 py-3 dark:border-amber-500/30 dark:bg-amber-500/5`}
+                    >
+                        <span className="font-bold text-amber-800 dark:text-amber-300">
+                            {computedTotal.toLocaleString("fa-IR")} ریال
+                        </span>
+                    </div>
+                    <input
+                        type="hidden"
                         name="total_amount"
-                        value={totalAmount}
-                        onChange={setTotalAmount}
-                        className={inputClass}
+                        value={computedTotal}
                     />
                 </div>
             </div>

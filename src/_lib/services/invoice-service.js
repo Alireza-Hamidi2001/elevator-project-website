@@ -35,6 +35,8 @@ export async function getInvoicesByUser(userId) {
  */
 // lib/services/invoice-service.js — جایگزین getUserFinancialSummary
 
+// lib/services/invoice-service.js — جایگزین getUserFinancialSummary
+
 export async function getUserFinancialSummary(userId) {
     const supabase = await getSupabase();
 
@@ -73,10 +75,12 @@ export async function getUserFinancialSummary(userId) {
         invoicesDebt += Number(inv.grand_total) - paid;
     }
 
-    // ۳. قراردادهای active (بدهی = total_amount)
+    // ۳. قراردادهای active
     const { data: contracts, error: cErr } = await supabase
         .from("contracts")
-        .select("id, contract_number, total_amount, start_date, end_date, status")
+        .select(
+            "id, contract_number, total_amount, start_date, end_date, status",
+        )
         .eq("user_id", userId)
         .eq("status", "active")
         .order("created_at", { ascending: false });
@@ -87,7 +91,7 @@ export async function getUserFinancialSummary(userId) {
         0,
     );
 
-    // ۴. پیش‌فاکتورهای approved (بدهی = amount)
+    // ۴. پیش‌فاکتورهای approved
     const { data: proformas, error: pErr } = await supabase
         .from("proformas")
         .select("id, title, amount, contract_id, status, created_at")
@@ -101,12 +105,23 @@ export async function getUserFinancialSummary(userId) {
         0,
     );
 
+    // ۵. جمع پرداختی‌ها
+    const totalPaid = allPayments.reduce(
+        (s, p) => s + Number(p.amount || 0),
+        0,
+    );
+
+    // ۶. بدهی کل = قراردادهای active + پیش‌فاکتورهای approved
+    const totalDebt = contractsDebt + proformasDebt;
+
     return {
         invoices: invoicesWithPayments,
         payments: allPayments,
         contracts: contracts ?? [],
         proformas: proformas ?? [],
-        totalDebt: invoicesDebt + contractsDebt + proformasDebt,
+        totalDebt,
+        totalPaid,
+        balance: totalDebt - totalPaid,
         breakdown: {
             invoicesDebt,
             contractsDebt,
