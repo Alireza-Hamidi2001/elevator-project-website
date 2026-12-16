@@ -1,36 +1,14 @@
 // app/dashboard/layout.jsx
-import { cache, Suspense } from "react";
-import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
-import { getSupabase } from "@/_lib/services/_shared";
-import { getProfile, getAdminBadges } from "@/_lib/services/profile-service";
+import { getAdminBadges, getCurrentProfile, getUserBadges } from "@/_lib/services/profile-service";
+import ContractAlert from "@/app/components/ContractAlert";
 import SideNavigation from "@/app/components/SideNavigation";
 import WelcomeToast from "@/app/components/WelcomeToast";
-import ContractAlert from "@/app/components/ContractAlert";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { Suspense } from "react";
 import HeaderDashboard from "../components/HeaderDashboard";
-import { getUserBadges } from "@/_lib/services/profile-service";
 
-/* ─────────────────────────────────────────────
-   داده‌ی مشترک: در هر request فقط یک بار به Supabase می‌رود
-   (چند کامپوننت صدایش بزنند، cache همان promise را برمی‌گرداند)
-   اگر می‌خواهی صفحه‌ها هم از همین cache استفاده کنند،
-   این تابع را به _lib/services منتقل کن و از آنجا import کن.
-───────────────────────────────────────────── */
-const getCurrentProfile = cache(async () => {
-    const supabase = await getSupabase();
 
-    const {
-        data: { user },
-        error,
-    } = await supabase.auth.getUser();
-
-    console.log("[layout] user:", user?.id, "| error:", error?.message);
-
-    if (!user) return null;
-    return getProfile(user.id);
-});
-
-// لایه‌ی دفاعی. گیت اصلی همان middleware است (آنجا کوکی هم پاک می‌شود).
 async function requireProfile() {
     const profile = await getCurrentProfile();
 

@@ -276,7 +276,7 @@ export default async function UserContracts({ userId, viewerRole }) {
         <section className="rounded-2xl border border-cream-300 bg-white p-4 shadow-sm sm:p-5 dark:border-night-700 dark:bg-night-800">
             <h2 className="mb-4 flex items-center gap-2 text-base font-bold text-night-900 dark:text-cream-50">
                 <FaFileContract />
-                قراردادها ({contracts.length.toLocaleString("fa-IR")})
+                قراردادها ( {contracts.length.toLocaleString("fa-IR")} )
             </h2>
 
             {contracts.length === 0 ? (

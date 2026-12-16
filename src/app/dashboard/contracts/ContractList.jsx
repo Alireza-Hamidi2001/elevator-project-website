@@ -5,8 +5,6 @@ import PersianNumber from "@/app/components/PersianNumber";
 import ProformaCard from "@/app/components/ProformaCard";
 import { getContracts } from "@/_lib/services/contract-service";
 import { getCurrentProfile } from "@/_lib/services/profile-service";
-import { getProformasByContract } from "@/_lib/services/proforma-service";
-import { getSupabase } from "@/_lib/services/_shared";
 import ContractActions from "./ContractActions";
 import ContractMenu from "./ContractMenu";
 import {
@@ -21,28 +19,32 @@ import {
     FaTools,
 } from "react-icons/fa";
 
-function formatDay(dateString, timeZone = "UTC") {
+const dayFormatter = new Intl.DateTimeFormat("fa-IR", {
+    calendar: "persian",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    timeZone: "UTC",
+});
+
+const dateTimeFormatter = new Intl.DateTimeFormat("fa-IR", {
+    calendar: "persian",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Asia/Tehran",
+});
+
+function formatDay(dateString) {
     if (!dateString) return "—";
-    return new Intl.DateTimeFormat("fa-IR", {
-        calendar: "persian",
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-        timeZone,
-    }).format(new Date(dateString));
+    return dayFormatter.format(new Date(dateString));
 }
 
 function formatDateTime(dateString) {
     if (!dateString) return "—";
-    return new Intl.DateTimeFormat("fa-IR", {
-        calendar: "persian",
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-        timeZone: "Asia/Tehran",
-    }).format(new Date(dateString));
+    return dateTimeFormatter.format(new Date(dateString));
 }
 
 function formatRial(value) {
@@ -65,8 +67,8 @@ const STATUS_MAP = {
             "border-emerald-600/40 bg-emerald-500/10 text-emerald-700 dark:border-emerald-400/40 dark:bg-emerald-500/15 dark:text-emerald-300",
         stripe: "bg-emerald-600/80 border border-emerald-600",
     },
-    expired: {
-        label: "منقضی‌شده",
+    finished: {
+        label: "پایان‌یافته",
         icon: <FaRegClock className="text-xs" />,
         classes:
             "border-slate-500/40 bg-slate-500/10 text-slate-700 dark:border-slate-400/40 dark:text-slate-300",
@@ -98,6 +100,26 @@ const DOOR_LABEL = {
     semi_automatic: "نیمه‌اتوماتیک",
 };
 
+const EQUIPMENT_HEADERS = [
+    "نوع دستگاه",
+    "تعداد",
+    "کاربری",
+    "ظرفیت (نفر)",
+    "ظرفیت (کیلوگرم)",
+    "تعداد توقف",
+    "نوع درب",
+];
+
+const TH_CLASS =
+    "border border-cream-300 px-3 py-2.5 text-center font-semibold dark:border-night-700";
+
+const TD_CLASS =
+    "border border-cream-300 px-3 py-2 text-center text-night-900 dark:border-night-700 dark:text-cream-50";
+
+function formatNumber(value) {
+    return value != null ? Number(value).toLocaleString("fa-IR") : "—";
+}
+
 function DetailItem({ label, children }) {
     return (
         <div className="flex flex-col gap-1 rounded-lg border border-cream-300 bg-cream-50 px-3 py-2.5 dark:border-night-700 dark:bg-night-800">
@@ -112,82 +134,54 @@ function DetailItem({ label, children }) {
 }
 
 function EquipmentTable({ equipment }) {
-    if (!equipment || equipment.length === 0) {
+    if (equipment.length === 0) {
         return (
             <p className="rounded-lg border border-dashed border-cream-300 bg-cream-50 px-3 py-4 text-center text-xs text-night-700/60 dark:border-night-700 dark:bg-night-800 dark:text-cream-50/50">
                 تجهیزاتی برای این قرارداد ثبت نشده.
             </p>
         );
     }
+
     return (
         <div className="overflow-x-auto rounded-lg border border-cream-300 dark:border-night-700">
             <table className="w-full min-w-[640px] border-collapse text-xs">
                 <thead className="bg-amber-800/15 text-night-900 dark:bg-night-800 dark:text-cream-50">
                     <tr>
-                        <th className="border border-cream-300 px-3 py-2.5 text-center font-semibold dark:border-night-700">
-                            نوع دستگاه
-                        </th>
-                        <th className="border border-cream-300 px-3 py-2.5 text-center font-semibold dark:border-night-700">
-                            تعداد
-                        </th>
-                        <th className="border border-cream-300 px-3 py-2.5 text-center font-semibold dark:border-night-700">
-                            کاربری
-                        </th>
-                        <th className="border border-cream-300 px-3 py-2.5 text-center font-semibold dark:border-night-700">
-                            ظرفیت (نفر)
-                        </th>
-                        <th className="border border-cream-300 px-3 py-2.5 text-center font-semibold dark:border-night-700">
-                            ظرفیت (کیلوگرم)
-                        </th>
-                        <th className="border border-cream-300 px-3 py-2.5 text-center font-semibold dark:border-night-700">
-                            تعداد توقف
-                        </th>
-                        <th className="border border-cream-300 px-3 py-2.5 text-center font-semibold dark:border-night-700">
-                            نوع درب
-                        </th>
+                        {EQUIPMENT_HEADERS.map((header) => (
+                            <th
+                                key={header}
+                                className={TH_CLASS}
+                            >
+                                {header}
+                            </th>
+                        ))}
                     </tr>
                 </thead>
                 <tbody>
-                    {equipment.map((eq, idx) => (
+                    {equipment.map((eq) => (
                         <tr
-                            key={eq.id ?? idx}
+                            key={eq.id}
                             className="odd:bg-white even:bg-amber-800/5 dark:odd:bg-night-900/40 dark:even:bg-night-800/60"
                         >
-                            <td className="border border-cream-300 px-3 py-2 text-center text-night-900 dark:border-night-700 dark:text-cream-50">
+                            <td className={TD_CLASS}>
                                 {eq.device_type || "—"}
                             </td>
-                            <td className="border border-cream-300 px-3 py-2 text-center text-night-900 dark:border-night-700 dark:text-cream-50">
-                                {eq.quantity != null
-                                    ? Number(eq.quantity).toLocaleString(
-                                          "fa-IR",
-                                      )
-                                    : "—"}
+                            <td className={TD_CLASS}>
+                                {formatNumber(eq.quantity)}
                             </td>
-                            <td className="border border-cream-300 px-3 py-2 text-center text-night-900 dark:border-night-700 dark:text-cream-50">
+                            <td className={TD_CLASS}>
                                 {USAGE_LABEL[eq.usage_type] || "—"}
                             </td>
-                            <td className="border border-cream-300 px-3 py-2 text-center text-night-900 dark:border-night-700 dark:text-cream-50">
-                                {eq.capacity_persons != null
-                                    ? Number(
-                                          eq.capacity_persons,
-                                      ).toLocaleString("fa-IR")
-                                    : "—"}
+                            <td className={TD_CLASS}>
+                                {formatNumber(eq.capacity_persons)}
                             </td>
-                            <td className="border border-cream-300 px-3 py-2 text-center text-night-900 dark:border-night-700 dark:text-cream-50">
-                                {eq.capacity_kg != null
-                                    ? Number(eq.capacity_kg).toLocaleString(
-                                          "fa-IR",
-                                      )
-                                    : "—"}
+                            <td className={TD_CLASS}>
+                                {formatNumber(eq.capacity_kg)}
                             </td>
-                            <td className="border border-cream-300 px-3 py-2 text-center text-night-900 dark:border-night-700 dark:text-cream-50">
-                                {eq.stops_count != null
-                                    ? Number(eq.stops_count).toLocaleString(
-                                          "fa-IR",
-                                      )
-                                    : "—"}
+                            <td className={TD_CLASS}>
+                                {formatNumber(eq.stops_count)}
                             </td>
-                            <td className="border border-cream-300 px-3 py-2 text-center text-night-900 dark:border-night-700 dark:text-cream-50">
+                            <td className={TD_CLASS}>
                                 {DOOR_LABEL[eq.door_type] || "—"}
                             </td>
                         </tr>
@@ -203,67 +197,25 @@ export default async function ContractList({ searchParams }) {
 
     const statusParam = resolvedParams?.status;
     const status = statusParam && statusParam !== "all" ? statusParam : null;
-    const page = Number(resolvedParams?.page) || 1;
+    const page = Math.max(1, Number(resolvedParams?.page) || 1);
     const limit = 5;
 
-    const profile = await getCurrentProfile();
-    const viewerRole = profile?.role ?? "user";
-    const canDelete = ["admin", "CommercialSpecialist"].includes(viewerRole);
-
+    let profile;
     let result;
     try {
-        result = await getContracts({ page, limit, status });
+        // هر دو هم‌زمان گرفته می‌شوند
+        [profile, result] = await Promise.all([
+            getCurrentProfile(),
+            getContracts({ page, limit, status }),
+        ]);
     } catch (error) {
         console.error("ContractList:", error);
         return <div className="p-6 text-red-500">خطا در دریافت قراردادها.</div>;
     }
 
+    const viewerRole = profile?.role ?? "user";
+    const canDelete = ["admin", "CommercialSpecialist"].includes(viewerRole);
     const { contracts } = result;
-
-    const proformasByContract = {};
-    await Promise.all(
-        contracts.map(async (c) => {
-            try {
-                proformasByContract[c.id] = await getProformasByContract(c.id);
-            } catch {
-                proformasByContract[c.id] = [];
-            }
-        }),
-    );
-
-    const supabase = await getSupabase();
-    const equipmentByContract = {};
-    await Promise.all(
-        contracts.map(async (c) => {
-            try {
-                const { data } = await supabase
-                    .from("contract_equipment")
-                    .select("*")
-                    .eq("contract_id", c.id);
-                equipmentByContract[c.id] = data ?? [];
-            } catch {
-                equipmentByContract[c.id] = [];
-            }
-        }),
-    );
-
-    const userIds = [...new Set(contracts.map((c) => c.user_id))];
-    const customerByUserId = {};
-    if (userIds.length > 0) {
-        try {
-            const { data } = await supabase
-                .from("profiles")
-                .select(
-                    "id, first_name, last_name, national_id, phone, address",
-                )
-                .in("id", userIds);
-            for (const p of data ?? []) {
-                customerByUserId[p.id] = p;
-            }
-        } catch {
-            // ignore
-        }
-    }
 
     return (
         <div className="space-y-3 sm:space-y-4">
@@ -272,23 +224,19 @@ export default async function ContractList({ searchParams }) {
                     ...STATUS_MAP.draft,
                     label: contract.status,
                 };
+                const customer = contract.profiles ?? {};
+                const proformas = contract.proformas ?? [];
+                const equipment = contract.contract_equipment ?? [];
                 const customerName =
-                    `${contract.profiles?.first_name ?? ""} ${
-                        contract.profiles?.last_name ?? ""
+                    `${customer.first_name ?? ""} ${
+                        customer.last_name ?? ""
                     }`.trim() || "کاربر نامشخص";
-                const phone = contract.profiles?.phone;
-                const initial = contract.profiles?.first_name?.charAt(0) || "?";
+                const phone = customer.phone;
+                const initial = customer.first_name?.charAt(0) || "?";
                 const serviceLabel =
                     contract.service_level === "other"
                         ? contract.other_service_level || SERVICE_LEVELS.other
                         : SERVICE_LEVELS[contract.service_level] || "—";
-                const proformas = proformasByContract[contract.id] || [];
-                const equipment = equipmentByContract[contract.id] || [];
-                const customer = customerByUserId[contract.user_id] || {
-                    first_name: contract.profiles?.first_name,
-                    last_name: contract.profiles?.last_name,
-                    phone: contract.profiles?.phone,
-                };
                 const contractNumberLabel = contract.contract_number
                     ? `قرارداد شماره ${Number(
                           contract.contract_number,
@@ -395,16 +343,8 @@ export default async function ContractList({ searchParams }) {
                                     {formatRial(contract.unit_price)}
                                 </DetailItem>
                                 <DetailItem label="تخفیف">
-                                    {contract.discount_percent !== null &&
-                                    contract.discount_percent !== undefined
-                                        ? `${Number(
-                                              contract.discount_percent,
-                                          ).toLocaleString("fa-IR")} ریال`
-                                        : "—"}
+                                    {formatRial(contract.discount_percent)}
                                 </DetailItem>
-                                {/* <DetailItem label="مبلغ ماهیانه">
-                                    {formatRial(contract.monthly_total)}
-                                </DetailItem> */}
                                 <DetailItem label="مبلغ کل قرارداد">
                                     {formatRial(contract.total_amount)}
                                 </DetailItem>

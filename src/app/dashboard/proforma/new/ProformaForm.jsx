@@ -1,8 +1,14 @@
 // app/dashboard/proforma/new/ProformaForm.jsx
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
-import { useFormStatus } from "react-dom";
+import {
+    useActionState,
+    useEffect,
+    useRef,
+    useState,
+    useTransition,
+} from "react";
+import { useRouter } from "next/navigation";
 import SpinnerMini from "@/app/components/SpinnerMini";
 import MoneyInput from "@/app/components/MoneyInput";
 import CustomSelect from "@/app/components/CustomSelect";
@@ -32,7 +38,6 @@ function RequiredStar() {
     );
 }
 
-// متن خطا — با min-h ثابت تا layout جابه‌جا نشه
 function FieldError({ error }) {
     return (
         <div className="min-h-[18px] mt-0.5">
@@ -45,30 +50,6 @@ function FieldError({ error }) {
     );
 }
 
-function SubmitButton() {
-    const { pending } = useFormStatus();
-    return (
-        <button
-            type="submit"
-            disabled={pending}
-            className={`px-4 py-1.5 rounded-sm text-[1rem] font-medium text-blue-500 border border-blue-600/30 bg-blue-600/15 shadow-sm transition-all duration-200 ${
-                pending
-                    ? "grayscale cursor-not-allowed"
-                    : "cursor-pointer hover:-translate-y-0.5"
-            }`}
-        >
-            {pending ? (
-                <span className="flex items-center justify-center gap-2">
-                    <SpinnerMini />
-                    در حال ثبت
-                </span>
-            ) : (
-                "ثبت پیش‌فاکتور"
-            )}
-        </button>
-    );
-}
-
 function ItemRow({
     index,
     item,
@@ -77,9 +58,14 @@ function ItemRow({
     canRemove,
     errors,
     clearError,
+    disabled,
 }) {
     return (
-        <div className="grid grid-cols-1 gap-3 rounded-lg border border-night-700/10 bg-cream-50 p-3 sm:grid-cols-12 dark:border-cream-50/10 dark:bg-night-900">
+        <div
+            className={`grid grid-cols-1 gap-3 rounded-lg border border-night-700/10 bg-cream-50 p-3 sm:grid-cols-12 dark:border-cream-50/10 dark:bg-night-900 ${
+                disabled ? "opacity-60 pointer-events-none" : ""
+            }`}
+        >
             <div
                 className="sm:col-span-3"
                 data-error-key={`item_${index}_type`}
@@ -145,16 +131,16 @@ function ItemRow({
                 <FieldError error={errors[`item_${index}_amount`]} />
             </div>
 
-            <div className="flex items-end sm:col-span-1">
+            <div className="flex items-center sm:col-span-1">
                 <button
                     type="button"
                     onClick={() => onRemove(index)}
-                    disabled={!canRemove}
+                    disabled={!canRemove || disabled}
                     aria-label="حذف سطر"
                     className={`flex h-[50px] w-full items-center justify-center rounded-md  transition-colors ${
-                        canRemove
+                        canRemove && !disabled
                             ? "text-rose-600 dark:text-rose-300"
-                            : "cursor-not-allowed text-night-700/30 dark:text-cream-50/30"
+                            : "cursor-not-allowedtext-night-700/30 dark:border-cream-50/10 dark:text-cream-50/30"
                     }`}
                 >
                     <FaTrashAlt className="h-4 w-4" />
@@ -165,12 +151,16 @@ function ItemRow({
 }
 
 export default function ProformaForm({ contracts = [] }) {
+    const router = useRouter();
     const [state, formAction] = useActionState(createProformaAction, {
         ok: null,
         message: "",
         ts: null,
         errors: null,
     });
+
+    const [isPending, startTransition] = useTransition();
+    const formRef = useRef(null);
 
     const [contractId, setContractId] = useState("");
     const [title, setTitle] = useState("");
@@ -193,7 +183,6 @@ export default function ProformaForm({ contracts = [] }) {
 
     function removeItem(index) {
         setItems((prev) => prev.filter((_, i) => i !== index));
-        // خطاهای مربوط به این سطر رو پاک کن
         setErrors((prev) => {
             const next = { ...prev };
             for (const k of Object.keys(next)) {
@@ -217,7 +206,6 @@ export default function ProformaForm({ contracts = [] }) {
         });
     }
 
-    // اعتبارسنجی سمت کاربر
     function validate() {
         const errs = {};
 
@@ -242,6 +230,10 @@ export default function ProformaForm({ contracts = [] }) {
 
     function handleSubmit(e) {
         e.preventDefault();
+
+        // اگه قبلاً در حال ارسال بود، دوباره نفرست
+        if (isPending) return;
+
         const errs = validate();
         setErrors(errs);
 
@@ -261,7 +253,9 @@ export default function ProformaForm({ contracts = [] }) {
         }
 
         const formData = new FormData(e.currentTarget);
-        formAction(formData);
+        startTransition(() => {
+            formAction(formData);
+        });
     }
 
     useEffect(() => {
@@ -273,6 +267,8 @@ export default function ProformaForm({ contracts = [] }) {
                 setTitle("");
                 setItems([{ item_type: "", title: "", amount: "" }]);
                 setErrors({});
+                // هدایت به لیست پیش‌فاکتورها
+                router.push("/dashboard/proforma");
             } else {
                 toast.error(state.message);
             }
@@ -280,13 +276,16 @@ export default function ProformaForm({ contracts = [] }) {
         if (state.errors) {
             setErrors((prev) => ({ ...prev, ...state.errors }));
         }
-    }, [state.ts, state.ok, state.message, state.errors]);
+    }, [state.ts, state.ok, state.message, state.errors, router]);
 
     return (
         <form
+            ref={formRef}
             onSubmit={handleSubmit}
             noValidate
-            className="flex flex-col gap-5 max-w-3xl mx-auto my-6 px-3 sm:px-0 text-night-700 dark:text-cream-50"
+            className={`flex flex-col gap-5 max-w-3xl mx-auto my-6 px-3 sm:px-0 text-night-700 dark:text-cream-50 transition-opacity duration-200 ${
+                isPending ? "opacity-60 pointer-events-none select-none" : ""
+            }`}
         >
             {/* انتخاب قرارداد */}
             <div
@@ -307,6 +306,7 @@ export default function ProformaForm({ contracts = [] }) {
                     name="contract_id"
                     value={contractId}
                     onChange={(v) => {
+                        if (isPending) return;
                         setContractId(v);
                         clearError("contract_id");
                     }}
@@ -340,6 +340,7 @@ export default function ProformaForm({ contracts = [] }) {
                     type="text"
                     value={title}
                     onChange={(e) => {
+                        if (isPending) return;
                         setTitle(e.target.value);
                         clearError("title");
                     }}
@@ -373,6 +374,7 @@ export default function ProformaForm({ contracts = [] }) {
                             canRemove={items.length > 1}
                             errors={errors}
                             clearError={clearError}
+                            disabled={isPending}
                         />
                     ))}
                 </div>
@@ -380,7 +382,12 @@ export default function ProformaForm({ contracts = [] }) {
                 <button
                     type="button"
                     onClick={addItem}
-                    className="w-full rounded-md border border-dashed border-blue-500/40 py-2.5 text-sm font-medium text-blue-600 transition-all duration-300 hover:bg-blue-50/40 dark:text-blue-400 dark:hover:bg-blue-500/5"
+                    disabled={isPending}
+                    className={`w-full rounded-md border border-dashed border-blue-500/40 py-2.5 text-sm font-medium text-blue-600 transition-all duration-300 ${
+                        isPending
+                            ? "cursor-not-allowed opacity-50"
+                            : "hover:bg-blue-50/40 dark:text-blue-400 dark:hover:bg-blue-500/5"
+                    }`}
                 >
                     <span className="inline-flex items-center gap-1.5">
                         <FaPlus className="h-3 w-3" />
@@ -405,7 +412,25 @@ export default function ProformaForm({ contracts = [] }) {
                 </span>
             </div>
 
-            <SubmitButton />
+            {/* دکمه ثبت */}
+            <button
+                type="submit"
+                disabled={isPending}
+                className={`px-4 py-1.5 rounded-sm text-[1rem] font-medium text-blue-500 border border-blue-600/30 bg-blue-600/15 shadow-sm transition-all duration-200 ${
+                    isPending
+                        ? "grayscale cursor-not-allowed"
+                        : "cursor-pointer hover:-translate-y-0.5"
+                }`}
+            >
+                {isPending ? (
+                    <span className="flex items-center justify-center gap-2">
+                        <SpinnerMini />
+                        در حال ثبت
+                    </span>
+                ) : (
+                    "ثبت پیش‌فاکتور"
+                )}
+            </button>
         </form>
     );
 }

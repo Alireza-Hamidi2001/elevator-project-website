@@ -14,10 +14,15 @@ export async function getContracts({
 
     let q = supabase
         .from("contracts")
-        .select("*, profiles:user_id(first_name,last_name,phone)", {
-            count: "exact",
-        })
+        .select(
+            `*,
+             profiles:user_id(first_name,last_name,phone,national_id,address),
+             contract_equipment(*),
+             proformas(*, profiles:user_id(first_name,last_name,phone))`,
+            { count: "exact" },
+        )
         .order("created_at", { ascending: false })
+        .order("created_at", { referencedTable: "proformas", ascending: false })
         .range(from, to);
 
     if (status) q = q.eq("status", status);
@@ -25,6 +30,7 @@ export async function getContracts({
 
     const { data, count, error } = await q;
     throwIfError(error, "getContracts");
+
     return {
         contracts: data ?? [],
         total: count ?? 0,
@@ -138,9 +144,7 @@ export async function getContractsByUser(userId) {
     const supabase = await getSupabase();
     const { data, error } = await supabase
         .from("contracts")
-        .select(
-            `*, profiles:user_id(first_name,last_name,phone)`,
-        )
+        .select(`*, profiles:user_id(first_name,last_name,phone)`)
         .eq("user_id", userId)
         .order("created_at", { ascending: false });
     throwIfError(error, "getContractsByUser");

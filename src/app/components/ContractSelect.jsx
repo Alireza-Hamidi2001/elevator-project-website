@@ -167,9 +167,9 @@ export default function ContractSelect({
                                         </span>
                                     </span>
 
-                                    <span className="flex shrink-0 items-center gap-1.5 text-[11px] text-night-700/60 dark:text-cream-50/60">
+                                    <span className="flex shrink-0 items-center gap-1.5 text-[11px] text-night-700/60 dark:text-cream-50 bg-green-400/20 rounded-full py-1 px-3 border border-green-400/50">
                                         <span
-                                            className={`h-1.5 w-1.5 rounded-full ${status.dot}`}
+                                            className={`h-2 w-2 rounded-full ${status.dot}`}
                                         />
                                         {status.label}
                                     </span>
@@ -177,7 +177,7 @@ export default function ContractSelect({
                                     {/* جای تیک همیشه رزرو است تا ستون وضعیت جابه‌جا نشود */}
                                     <FaCheck
                                         aria-hidden="true"
-                                        className={`h-3 w-3 shrink-0 text-night-900 dark:text-cream-50 ${
+                                        className={`h-3 w-3 shrink-0 text-night-900 dark:text-green-400 ${
                                             isSelected
                                                 ? "opacity-100"
                                                 : "opacity-0"

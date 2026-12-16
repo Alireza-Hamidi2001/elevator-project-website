@@ -134,10 +134,8 @@ export async function createProformaAction(prevState, formData) {
             return fail("خطا در ذخیره‌ی آیتم‌ها.");
         }
 
+        // ⚠️ فقط مسیر مقصد (لیست پیش‌فاکتورها) رو revalidate کن
         revalidatePath("/dashboard/proforma");
-        revalidatePath("/dashboard/my-proformas");
-        revalidatePath("/dashboard/contracts");
-        revalidatePath(`/dashboard/users/${contract.user_id}`);
 
         return {
             ok: true,

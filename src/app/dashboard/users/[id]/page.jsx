@@ -1,9 +1,7 @@
 // app/dashboard/users/[id]/page.jsx
-import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { almarai } from "@/app/_fonts/fonts";
-import { Fallback } from "@/app/components/Fallback";
 import { getCurrentProfile } from "@/_lib/services/profile-service";
 import UserInfo from "./UserInfo";
 import UserFinancialSummary from "./UserFinancialSummary";
@@ -43,26 +41,12 @@ export default async function UserDetailPage({ params }) {
                     </Link>
                 </div>
 
-                <Suspense
-                    fallback={
-                        <Fallback message="در حال دریافت اطلاعات کاربر" />
-                    }
-                >
-                    <UserInfo userId={id} />
-                </Suspense>
-
-                <Suspense fallback={<Fallback variant="cards" />}>
-                    <UserFinancialSummary userId={id} />
-                </Suspense>
-
-                <Suspense
-                    fallback={<Fallback message="در حال دریافت قراردادها" />}
-                >
-                    <UserContracts
-                        userId={id}
-                        viewerRole={profile.role}
-                    />
-                </Suspense>
+                <UserInfo userId={id} />
+                <UserFinancialSummary userId={id} />
+                <UserContracts
+                    userId={id}
+                    viewerRole={profile.role}
+                />
             </div>
         </div>
     );

@@ -1,3 +1,4 @@
+// app/dashboard/admin/users/(main)/loading.jsx
 import Skeleton from "@/app/components/Skeleton";
 import { almarai, estedad } from "@/app/_fonts/fonts";
 
@@ -8,7 +9,7 @@ export default function Loading() {
     return (
         <div className="py-6 px-4 sm:px-6 bg-white dark:bg-night-900 shadow-sm overflow-auto h-[calc(100vh-4rem)]">
             <div className="max-w-5xl mx-auto space-y-6">
-                {/* 👇 متن واقعی — از page.js (بدون await) */}
+                {/* هدر — دقیقاً مثل page.js */}
                 <div>
                     <h1
                         className={`${almarai.className} text-xl sm:text-2xl font-bold text-night-900 dark:text-cream-50`}
@@ -23,7 +24,7 @@ export default function Loading() {
                     </p>
                 </div>
 
-                {/* 👇 فیلتر: متن دکمه‌ها واقعی، ولی مقدار «فعال» را نمی‌دانیم → فقط باکس‌ها */}
+                {/* فیلتر — متن‌ها واقعی، دکمه‌ها غیرفعال */}
                 <div className="grid grid-cols-2 sm:grid-cols-[3fr_1fr_1fr_1fr_1fr] items-center gap-2">
                     <span className="text-sm col-span-2 sm:col-auto font-medium text-night-700 dark:text-cream-50 ml-1">
                         وضعیت قرارداد:
@@ -40,14 +41,15 @@ export default function Loading() {
                     )}
                 </div>
 
-                {/* 👇 شمارنده: مقدارش از دیتابیس است → Skeleton */}
+                {/* شمارنده */}
                 <Skeleton
                     variant="rect"
                     width={140}
                     height={28}
+                    className="rounded-full"
                 />
 
-                {/* 👇 جدول: برچسب ستون‌ها واقعی، سلول‌ها Skeleton */}
+                {/* جدول */}
                 <div className="overflow-x-auto rounded-md border border-cream-200 bg-white shadow-sm dark:border-night-700 dark:bg-night-900">
                     <table
                         className={`w-full min-w-[44rem] border border-white/5 text-sm ${estedad.className}`}
@@ -73,6 +75,7 @@ export default function Loading() {
                                     key={row}
                                     className="odd:bg-white even:bg-amber-800/10 dark:odd:bg-night-950/10 dark:even:bg-night-950/60"
                                 >
+                                    {/* ردیف */}
                                     <td className="whitespace-nowrap px-5 py-3.5 text-center">
                                         <Skeleton
                                             variant="text"
@@ -81,6 +84,8 @@ export default function Loading() {
                                             className="mx-auto"
                                         />
                                     </td>
+
+                                    {/* کاربر — آواتار + نام + عنوان شغلی */}
                                     <td className="px-5 py-3.5">
                                         <div className="flex items-center gap-3">
                                             <Skeleton
@@ -102,8 +107,10 @@ export default function Loading() {
                                             </div>
                                         </div>
                                     </td>
+
+                                    {/* تاریخ قرارداد — ۳ خط (شروع/پایان/شماره) */}
                                     <td className="px-5 py-3.5">
-                                        <div className="space-y-2">
+                                        <div className="space-y-1.5">
                                             <Skeleton
                                                 variant="text"
                                                 width={130}
@@ -113,11 +120,18 @@ export default function Loading() {
                                                 variant="text"
                                                 width={130}
                                                 height={12}
+                                            />
+                                            <Skeleton
+                                                variant="text"
+                                                width={90}
+                                                height={11}
                                             />
                                         </div>
                                     </td>
+
+                                    {/* وضعیت قرارداد — ۲ خط */}
                                     <td className="hidden lg:table-cell px-5 py-3.5">
-                                        <div className="space-y-2">
+                                        <div className="space-y-1.5">
                                             <Skeleton
                                                 variant="text"
                                                 width={70}
@@ -130,14 +144,18 @@ export default function Loading() {
                                             />
                                         </div>
                                     </td>
+
+                                    {/* نقش — پیل */}
                                     <td className="px-5 py-3.5">
                                         <Skeleton
                                             variant="rect"
-                                            width={56}
+                                            width={100}
                                             height={24}
                                             className="mx-auto rounded-full"
                                         />
                                     </td>
+
+                                    {/* وضعیت حساب — پیل با نقطه */}
                                     <td className="px-5 py-3.5">
                                         <Skeleton
                                             variant="rect"
@@ -146,11 +164,13 @@ export default function Loading() {
                                             className="mx-auto rounded-full"
                                         />
                                     </td>
+
+                                    {/* عملیات — دکمه سه‌نقطه */}
                                     <td className="px-5 py-3.5 text-center">
                                         <Skeleton
                                             variant="circle"
-                                            width={28}
-                                            height={28}
+                                            width={32}
+                                            height={32}
                                             className="mx-auto"
                                         />
                                     </td>

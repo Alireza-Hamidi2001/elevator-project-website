@@ -1,9 +1,7 @@
-// app/dashboard/admin/users/page.jsx
+// app/dashboard/admin/users/(main)/page.jsx
 import { almarai, estedad } from "@/app/_fonts/fonts";
-import { Fallback } from "@/app/components/Fallback";
-import { Suspense } from "react";
-import UserContractFilter from "./UserContractFilter";
-import UserList from "./UserList";
+import UserContractFilter from "../UserContractFilter";
+import UserList from "../UserList";
 
 export const metadata = { title: "مدیریت کاربران" };
 
@@ -26,17 +24,7 @@ export default function AdminUsersPage({ searchParams }) {
                 </div>
 
                 <UserContractFilter />
-
-                <Suspense
-                    fallback={
-                        <Fallback
-                            variant="table"
-                            message="در حال دریافت لیست کاربران"
-                        />
-                    }
-                >
-                    <UserList searchParams={searchParams} />
-                </Suspense>
+                <UserList searchParams={searchParams} />
             </div>
         </div>
     );

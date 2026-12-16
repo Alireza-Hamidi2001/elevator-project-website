@@ -1,6 +1,7 @@
+// app/components/Accordion.jsx
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { FaChevronDown } from "react-icons/fa";
 
 export default function Accordion({
@@ -10,29 +11,6 @@ export default function Accordion({
     className = "",
 }) {
     const [open, setOpen] = useState(defaultOpen);
-    const contentRef = useRef(null);
-    const [height, setHeight] = useState(defaultOpen ? "auto" : 0);
-
-    useEffect(() => {
-        const el = contentRef.current;
-        if (!el) return;
-
-        if (open) {
-            const target = el.scrollHeight;
-            setHeight(target);
-            const t = setTimeout(() => setHeight("auto"), 300);
-            return () => clearTimeout(t);
-        } else {
-            if (height === "auto") {
-                setHeight(el.scrollHeight);
-                void el.offsetHeight;
-                requestAnimationFrame(() => setHeight(0));
-            } else {
-                setHeight(0);
-            }
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [open]);
 
     return (
         <div
@@ -56,16 +34,20 @@ export default function Accordion({
                 </span>
             </button>
 
+            {/* ارتفاع با خود CSS مدیریت می‌شود، بدون اندازه‌گیری با JS */}
             <div
-                ref={contentRef}
-                style={{
-                    maxHeight:
-                        typeof height === "number" ? `${height}px` : height,
-                }}
-                className="overflow-hidden transition-[max-height] duration-300 ease-in-out motion-reduce:transition-none"
+                className={`grid transition-[grid-template-rows] duration-300 ease-in-out motion-reduce:transition-none ${
+                    open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+                }`}
             >
-                <div className="border-t border-cream-300 dark:border-night-700">
-                    {children}
+                {/* inert: دکمه‌های داخل آکوردیون بسته فوکوس نمی‌گیرند */}
+                <div
+                    className="min-h-0 overflow-hidden"
+                    inert={!open}
+                >
+                    <div className="border-t border-cream-300 dark:border-night-700">
+                        {children}
+                    </div>
                 </div>
             </div>
         </div>
