@@ -13,8 +13,8 @@ import {
 } from "react-icons/fa";
 import { BiSolidMessageRounded } from "react-icons/bi";
 import { HiMiniCalendarDateRange } from "react-icons/hi2";
-import Pagination from "@/app/dashboard/admin/reviews/Pagination";
 import { getCategoryLabel } from "@/app/constants/ticketCategories";
+import Pagination from "../reviews/Pagination";
 
 function formatDay(dateString) {
     return new Intl.DateTimeFormat("fa-IR", {

@@ -18,8 +18,8 @@ import {
     FaUser,
     FaUserShield,
 } from "react-icons/fa";
-import Pagination from "../reviews/Pagination";
 import ReplyTicketButton from "./ReplyTicketButton";
+import Pagination from "../reviews/Pagination";
 
 function formatDay(dateString) {
     return new Intl.DateTimeFormat("fa-IR", {

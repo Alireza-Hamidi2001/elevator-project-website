@@ -3,24 +3,17 @@
 
 import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
-import {
-    FaChevronDown,
-    FaCheck,
-    FaFileContract,
-    FaPhoneAlt,
-} from "react-icons/fa";
+import { FaChevronDown, FaCheck } from "react-icons/fa";
 import { estedad } from "../_fonts/fonts";
+import PersianNumber from "@/app/components/PersianNumber";
 
-const STATUS_BADGE = {
-    draft: {
-        label: "پیش‌نویس",
-        cls: "border-amber-600/40 bg-amber-500/10 text-amber-700 dark:text-amber-300",
-    },
-    active: {
-        label: "فعال",
-        cls: "border-emerald-600/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
-    },
+const STATUS = {
+    draft: { label: "پیش‌نویس", dot: "bg-amber-500" },
+    active: { label: "فعال", dot: "bg-emerald-500" },
 };
+
+const formatNumber = (n) =>
+    n?.toLocaleString("fa-IR", { useGrouping: false }) || "—";
 
 export default function ContractSelect({
     name,
@@ -39,9 +32,15 @@ export default function ContractSelect({
                 setOpen(false);
             }
         }
+        function handleEscape(e) {
+            if (e.key === "Escape") setOpen(false);
+        }
         document.addEventListener("mousedown", handleClickOutside);
-        return () =>
+        document.addEventListener("keydown", handleEscape);
+        return () => {
             document.removeEventListener("mousedown", handleClickOutside);
+            document.removeEventListener("keydown", handleEscape);
+        };
     }, []);
 
     const selected = contracts.find((c) => c.id === value);
@@ -60,36 +59,30 @@ export default function ContractSelect({
             <button
                 type="button"
                 onClick={() => setOpen((p) => !p)}
-                className={`w-full flex items-center justify-between px-3 py-2 text-sm rounded-md border transition-all duration-300 outline-none focus:ring-1 
+                aria-haspopup="listbox"
+                aria-expanded={open}
+                className={`flex min-h-14 w-full items-center justify-between gap-3 rounded-xl border bg-white px-3 py-2 text-right text-sm outline-none transition-colors duration-200 dark:bg-night-800
                     ${
                         error
-                            ? "border-red-500 focus:ring-red-500/50"
-                            : "border-night-700/10 dark:border-cream-50/10 focus:ring-blue-500/50 hover:border-night-700/30 dark:hover:border-cream-50/30"
+                            ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/15"
+                            : open
+                            ? "border-night-700/30 ring-4 ring-night-700/5 dark:border-cream-50/30 dark:ring-cream-50/5"
+                            : "border-night-700/10 hover:border-night-700/25 focus-visible:border-night-700/30 focus-visible:ring-4 focus-visible:ring-night-700/5 dark:border-cream-50/10 dark:hover:border-cream-50/25 dark:focus-visible:border-cream-50/30 dark:focus-visible:ring-cream-50/5"
                     }
-                    ${
-                        open
-                            ? "bg-cream-100 dark:bg-night-800 ring-2 ring-blue-500/20"
-                            : "bg-transparent"
-                    }
-                    text-night-700 dark:text-cream-50
                 `}
             >
                 {selected ? (
-                    <span className="flex min-w-0 items-center gap-2">
+                    <span className="flex min-w-0 items-center gap-3">
                         <Avatar
                             avatarUrl={selected.user_avatar}
                             initial={selected.user_initial}
-                            size="sm"
                         />
-                        <span className="min-w-0 flex flex-col text-right">
-                            <span className="truncate text-sm font-medium">
-                                قرارداد شماره{" "}
-                                {selected.contract_number?.toLocaleString(
-                                    "fa-IR",
-                                ) || "—"}
+                        <span className="flex min-w-0 flex-col">
+                            <span className="truncate font-semibold text-night-900 dark:text-cream-50">
+                                {selected.user_name || "—"}
                             </span>
-                            <span className="truncate text-[11px] text-night-700/60 dark:text-cream-50/60">
-                                {selected.user_name}
+                            <span className="truncate text-xs text-night-700/50 dark:text-cream-50/50">
+                                قرارداد {formatNumber(selected.contract_number)}
                             </span>
                         </span>
                     </span>
@@ -99,87 +92,97 @@ export default function ContractSelect({
                     </span>
                 )}
 
-                <span className="border border-amber-800/30 dark:border-white/20 flex h-8 w-8 items-center justify-center rounded-full bg-amber-800/10 text-night-700/70 dark:bg-night-700 dark:text-cream-50/70 shrink-0">
-                    <FaChevronDown
-                        className={`w-3 h-3 transition-transform duration-300 ${
-                            open
-                                ? "rotate-180 text-blue-500"
-                                : "text-night-700/40 dark:text-cream-50/40"
-                        }`}
-                    />
-                </span>
+                <FaChevronDown
+                    className={`ml-1 h-3 w-3 shrink-0 text-night-700/40 transition-transform duration-200 dark:text-cream-50/40 ${
+                        open ? "rotate-180" : ""
+                    }`}
+                />
             </button>
 
             <div
-                className={`absolute z-50 w-full mt-1.5 bg-white dark:bg-night-800 border border-night-700/10 dark:border-cream-50/10 rounded-lg shadow-xl overflow-hidden transition-all duration-200 ease-out origin-top
+                className={`absolute z-50 mt-2 w-full rounded-xl border border-night-700/10 bg-white p-1.5 shadow-lg shadow-night-900/5 transition-all duration-150 ease-out dark:border-cream-50/10 dark:bg-night-800 dark:shadow-black/30
                     ${
                         open
-                            ? "opacity-100 scale-y-100 translate-y-0 visible"
-                            : "opacity-0 scale-y-95 -translate-y-2 invisible pointer-events-none"
+                            ? "visible translate-y-0 opacity-100"
+                            : "pointer-events-none invisible -translate-y-1 opacity-0"
                     }
                 `}
             >
-                <ul className="max-h-72 overflow-y-auto py-1">
+                <ul
+                    role="listbox"
+                    className="max-h-72 space-y-0.5 overflow-y-auto"
+                >
                     {contracts.length === 0 && (
-                        <li className="px-3 py-4 text-center text-sm text-night-700/50 dark:text-cream-50/50">
+                        <li className="px-3 py-6 text-center text-sm text-night-700/40 dark:text-cream-50/40">
                             قراردادی موجود نیست.
                         </li>
                     )}
                     {contracts.map((c) => {
                         const isSelected = value === c.id;
-                        const st = STATUS_BADGE[c.status] || STATUS_BADGE.draft;
+                        const status = STATUS[c.status] || STATUS.draft;
                         return (
                             <li key={c.id}>
                                 <button
                                     type="button"
+                                    role="option"
+                                    aria-selected={isSelected}
                                     onClick={() => {
                                         onChange(c.id);
                                         setOpen(false);
                                     }}
-                                    className={`w-full flex items-center gap-3 px-3 py-2.5 text-right transition-colors duration-150 ${
+                                    className={`flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-right outline-none transition-colors ${
                                         isSelected
-                                            ? "bg-blue-50 dark:bg-blue-900/30"
-                                            : "hover:bg-cream-100 dark:hover:bg-night-700"
+                                            ? "bg-night-700/5 dark:bg-cream-50/10"
+                                            : "hover:bg-night-700/[0.03] focus-visible:bg-night-700/[0.03] dark:hover:bg-cream-50/5 dark:focus-visible:bg-cream-50/5"
                                     }`}
                                 >
                                     <Avatar
                                         avatarUrl={c.user_avatar}
                                         initial={c.user_initial}
-                                        size="md"
                                     />
-                                    <div className="min-w-0 flex-1">
-                                        <div className="flex items-center gap-2">
-                                            <FaFileContract className="h-3 w-3 text-primary-600 shrink-0" />
-                                            <span className="truncate text-sm font-medium text-night-900 dark:text-cream-50">
-                                                قرارداد شماره{" "}
-                                                {c.contract_number?.toLocaleString(
-                                                    "fa-IR",
-                                                ) || "—"}
-                                            </span>
-                                            <span
-                                                className={`rounded-sm border px-1.5 py-0.5 text-[10px] font-medium shrink-0 ${st.cls}`}
-                                            >
-                                                {st.label}
-                                            </span>
-                                        </div>
-                                        <div className="mt-0.5 flex items-center gap-2 text-[11px] text-night-700/60 dark:text-cream-50/60">
-                                            <span className="truncate">
-                                                {c.user_name}
+
+                                    <span className="min-w-0 flex-1">
+                                        <span className="block truncate text-sm font-semibold text-night-900 dark:text-cream-50">
+                                            {c.user_name || "—"}
+                                        </span>
+                                        <span className="mt-0.5 flex items-center gap-1.5 text-xs text-night-700/50 dark:text-cream-50/50">
+                                            <span>
+                                                قرارداد{" "}
+                                                {formatNumber(
+                                                    c.contract_number,
+                                                )}
                                             </span>
                                             {c.user_phone && (
-                                                <span
-                                                    className="inline-flex items-center gap-1"
-                                                    dir="ltr"
-                                                >
-                                                    <FaPhoneAlt className="h-2.5 w-2.5" />
-                                                    {c.user_phone}
-                                                </span>
+                                                <>
+                                                    <span aria-hidden="true">
+                                                        ·
+                                                    </span>
+                                                    <span dir="ltr">
+                                                        <PersianNumber
+                                                            value={c.user_phone}
+                                                        />
+                                                    </span>
+                                                </>
                                             )}
-                                        </div>
-                                    </div>
-                                    {isSelected && (
-                                        <FaCheck className="h-3 w-3 text-blue-600 dark:text-blue-400 shrink-0" />
-                                    )}
+                                        </span>
+                                    </span>
+
+                                    <span className="flex shrink-0 items-center gap-1.5 text-[11px] text-night-700/60 dark:text-cream-50/60">
+                                        <span
+                                            className={`h-1.5 w-1.5 rounded-full ${status.dot}`}
+                                        />
+                                        {status.label}
+                                    </span>
+
+                                    {/* جای تیک همیشه رزرو است تا ستون وضعیت جابه‌جا نشود */}
+                                    <FaCheck
+                                        aria-hidden="true"
+                                        className={`h-3 w-3 shrink-0 text-night-900 dark:text-cream-50 ${
+                                            isSelected
+                                                ? "opacity-100"
+                                                : "opacity-0"
+                                        }`}
+                                    />
                                 </button>
                             </li>
                         );
@@ -190,17 +193,15 @@ export default function ContractSelect({
     );
 }
 
-function Avatar({ avatarUrl, initial, size = "md" }) {
-    const sizeCls = size === "sm" ? "h-8 w-8 text-xs" : "h-10 w-10 text-sm";
+function Avatar({ avatarUrl, initial }) {
     return (
-        <span
-            className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-full border border-sky-700/40 bg-sky-100 font-bold text-sky-700 dark:bg-sky-500/20 dark:text-sky-300 ${sizeCls}`}
-        >
+        <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-night-700/5 text-sm font-semibold text-night-700/70 dark:bg-cream-50/10 dark:text-cream-50/70">
             {avatarUrl ? (
                 <Image
                     src={avatarUrl}
                     alt=""
                     fill
+                    sizes="36px"
                     className="object-cover"
                 />
             ) : (

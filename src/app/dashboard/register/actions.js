@@ -29,7 +29,6 @@ export async function registerAction(prevState, formData) {
     const email = formData.get("email")?.toString().trim() || null;
     const role = formData.get("role")?.toString() || "user";
     const jobTitle = formData.get("jobTitle")?.toString().trim() || null;
-    const address = formData.get("address")?.toString().trim() || null;
     const password = formData.get("password")?.toString();
     const confirmPassword = formData.get("confirmPassword")?.toString();
 
@@ -137,7 +136,6 @@ export async function registerAction(prevState, formData) {
 
     const newUserId = authData.user.id;
 
-    // 👈 بدون تاریخ‌های قرارداد (تاریخ‌ها در جدول contracts ثبت می‌شوند)
     const insertData = {
         id: newUserId,
         first_name: firstName,
@@ -148,7 +146,6 @@ export async function registerAction(prevState, formData) {
         email: email,
         role: role,
         job_title: jobTitle,
-        address: role === "user" ? null : address,
         is_active: true,
     };
 

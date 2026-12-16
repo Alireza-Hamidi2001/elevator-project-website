@@ -15,6 +15,8 @@ import { createProformaAction } from "./actions";
 const labelClass = "flex gap-1 text-[1rem] font-medium";
 const inputClass =
     "w-full h-[50px] border rounded-md px-3 py-2 text-sm bg-transparent outline-none focus:ring-1 transition-all duration-300 placeholder:text-[0.8rem] border-night-700/10 dark:border-cream-50/10 focus:ring-night-700/50 dark:focus:ring-cream-50/30";
+const inputErrorClass =
+    "border-red-500 focus:ring-red-500/50 dark:border-red-500/70";
 const sectionClass =
     "flex flex-col gap-4 rounded-lg border border-night-700/10 dark:border-cream-50/10 p-4";
 
@@ -27,6 +29,19 @@ const ITEM_TYPES = [
 function RequiredStar() {
     return (
         <IoStarSharp className="w-2 h-2 text-amber-600 dark:text-amber-500" />
+    );
+}
+
+// متن خطا — با min-h ثابت تا layout جابه‌جا نشه
+function FieldError({ error }) {
+    return (
+        <div className="min-h-[18px] mt-0.5">
+            {error && (
+                <p className="text-[11px] font-medium text-red-500 dark:text-red-400">
+                    {error}
+                </p>
+            )}
+        </div>
     );
 }
 
@@ -54,10 +69,21 @@ function SubmitButton() {
     );
 }
 
-function ItemRow({ index, item, onChange, onRemove, canRemove }) {
+function ItemRow({
+    index,
+    item,
+    onChange,
+    onRemove,
+    canRemove,
+    errors,
+    clearError,
+}) {
     return (
         <div className="grid grid-cols-1 gap-3 rounded-lg border border-night-700/10 bg-cream-50 p-3 sm:grid-cols-12 dark:border-cream-50/10 dark:bg-night-900">
-            <div className="sm:col-span-3">
+            <div
+                className="sm:col-span-3"
+                data-error-key={`item_${index}_type`}
+            >
                 <label className="mb-1 flex gap-1 text-xs font-medium text-night-700/80 dark:text-cream-50/80">
                     &bull; نوع
                     <IoStarSharp className="w-2 h-2 text-amber-600 dark:text-amber-500" />
@@ -65,15 +91,26 @@ function ItemRow({ index, item, onChange, onRemove, canRemove }) {
                 <CustomSelect
                     name={`item_type_${index}`}
                     value={item.item_type}
-                    onChange={(v) => onChange(index, "item_type", v)}
+                    onChange={(v) => {
+                        onChange(index, "item_type", v);
+                        clearError(`item_${index}_type`);
+                    }}
                     options={ITEM_TYPES}
                     placeholder="انتخاب نوع"
+                    error={errors[`item_${index}_type`]}
                 />
+                <FieldError error={errors[`item_${index}_type`]} />
             </div>
 
-            <div className="sm:col-span-5">
+            <div
+                className="sm:col-span-5"
+                data-error-key={`item_${index}_title`}
+            >
                 <label className="mb-1 block text-xs text-night-700/60 dark:text-cream-50/60">
-                    عنوان
+                    عنوان{" "}
+                    <span className="text-[10px] text-night-700/40 dark:text-cream-50/40">
+                        (اختیاری)
+                    </span>
                 </label>
                 <input
                     type="text"
@@ -83,9 +120,13 @@ function ItemRow({ index, item, onChange, onRemove, canRemove }) {
                     placeholder="اختیاری — مثلاً: سرویس کامل آسانسور"
                     className={inputClass}
                 />
+                <FieldError />
             </div>
 
-            <div className="sm:col-span-3">
+            <div
+                className="sm:col-span-3"
+                data-error-key={`item_${index}_amount`}
+            >
                 <label className="mb-1 flex gap-1 text-xs font-medium text-night-700/80 dark:text-cream-50/80">
                     &bull; مبلغ (ریال)
                     <IoStarSharp className="w-2 h-2 text-amber-600 dark:text-amber-500" />
@@ -93,9 +134,15 @@ function ItemRow({ index, item, onChange, onRemove, canRemove }) {
                 <MoneyInput
                     name={`item_amount_${index}`}
                     value={item.amount}
-                    onChange={(v) => onChange(index, "amount", v)}
-                    className={inputClass}
+                    onChange={(v) => {
+                        onChange(index, "amount", v);
+                        clearError(`item_${index}_amount`);
+                    }}
+                    className={`${inputClass} ${
+                        errors[`item_${index}_amount`] ? inputErrorClass : ""
+                    }`}
                 />
+                <FieldError error={errors[`item_${index}_amount`]} />
             </div>
 
             <div className="flex items-end sm:col-span-1">
@@ -104,10 +151,10 @@ function ItemRow({ index, item, onChange, onRemove, canRemove }) {
                     onClick={() => onRemove(index)}
                     disabled={!canRemove}
                     aria-label="حذف سطر"
-                    className={`flex h-[50px] w-full items-center justify-center rounded-md border transition-colors ${
+                    className={`flex h-[50px] w-full items-center justify-center rounded-md  transition-colors ${
                         canRemove
-                            ? "border-rose-600/30 bg-rose-500/10 text-rose-600 hover:bg-rose-500/20 dark:text-rose-300"
-                            : "cursor-not-allowed border-night-700/10 bg-night-700/5 text-night-700/30 dark:border-cream-50/10 dark:bg-cream-50/5 dark:text-cream-50/30"
+                            ? "text-rose-600 dark:text-rose-300"
+                            : "cursor-not-allowed text-night-700/30 dark:text-cream-50/30"
                     }`}
                 >
                     <FaTrashAlt className="h-4 w-4" />
@@ -122,12 +169,15 @@ export default function ProformaForm({ contracts = [] }) {
         ok: null,
         message: "",
         ts: null,
+        errors: null,
     });
 
     const [contractId, setContractId] = useState("");
+    const [title, setTitle] = useState("");
     const [items, setItems] = useState([
         { item_type: "", title: "", amount: "" },
     ]);
+    const [errors, setErrors] = useState({});
 
     const totalAmount = items.reduce((s, it) => s + Number(it.amount || 0), 0);
 
@@ -143,23 +193,106 @@ export default function ProformaForm({ contracts = [] }) {
 
     function removeItem(index) {
         setItems((prev) => prev.filter((_, i) => i !== index));
+        // خطاهای مربوط به این سطر رو پاک کن
+        setErrors((prev) => {
+            const next = { ...prev };
+            for (const k of Object.keys(next)) {
+                if (
+                    k.startsWith(`item_${index}_`) ||
+                    k.startsWith(`item_${index + 1}_`)
+                ) {
+                    delete next[k];
+                }
+            }
+            return next;
+        });
+    }
+
+    function clearError(key) {
+        setErrors((prev) => {
+            if (!prev[key]) return prev;
+            const next = { ...prev };
+            delete next[key];
+            return next;
+        });
+    }
+
+    // اعتبارسنجی سمت کاربر
+    function validate() {
+        const errs = {};
+
+        if (!contractId) {
+            errs.contract_id = "این فیلد الزامی است";
+        }
+        if (!title || title.trim() === "") {
+            errs.title = "این فیلد الزامی است";
+        }
+
+        items.forEach((it, i) => {
+            if (!it.item_type) {
+                errs[`item_${i}_type`] = "این فیلد الزامی است";
+            }
+            if (!it.amount || Number(it.amount) <= 0) {
+                errs[`item_${i}_amount`] = "این فیلد الزامی است";
+            }
+        });
+
+        return errs;
+    }
+
+    function handleSubmit(e) {
+        e.preventDefault();
+        const errs = validate();
+        setErrors(errs);
+
+        const errorCount = Object.keys(errs).length;
+        if (errorCount > 0) {
+            toast.error(
+                `${errorCount.toLocaleString(
+                    "fa-IR",
+                )} فیلد الزامی تکمیل نشده است.`,
+            );
+            const firstKey = Object.keys(errs)[0];
+            const el = document.querySelector(`[data-error-key="${firstKey}"]`);
+            if (el) {
+                el.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+            return;
+        }
+
+        const formData = new FormData(e.currentTarget);
+        formAction(formData);
     }
 
     useEffect(() => {
         if (state.message && state.ts) {
-            state.ok
-                ? toast.success(state.message)
-                : toast.error(state.message);
+            if (state.ok) {
+                toast.success(state.message);
+                // ریست فرم
+                setContractId("");
+                setTitle("");
+                setItems([{ item_type: "", title: "", amount: "" }]);
+                setErrors({});
+            } else {
+                toast.error(state.message);
+            }
         }
-    }, [state.ts, state.ok, state.message]);
+        if (state.errors) {
+            setErrors((prev) => ({ ...prev, ...state.errors }));
+        }
+    }, [state.ts, state.ok, state.message, state.errors]);
 
     return (
         <form
-            action={formAction}
+            onSubmit={handleSubmit}
+            noValidate
             className="flex flex-col gap-5 max-w-3xl mx-auto my-6 px-3 sm:px-0 text-night-700 dark:text-cream-50"
         >
             {/* انتخاب قرارداد */}
-            <div className="flex flex-col gap-2">
+            <div
+                className="flex flex-col gap-2"
+                data-error-key="contract_id"
+            >
                 <label className={labelClass}>
                     &bull; قرارداد <RequiredStar />
                 </label>
@@ -173,33 +306,49 @@ export default function ProformaForm({ contracts = [] }) {
                 <ContractSelect
                     name="contract_id"
                     value={contractId}
-                    onChange={setContractId}
+                    onChange={(v) => {
+                        setContractId(v);
+                        clearError("contract_id");
+                    }}
                     contracts={contracts}
                     placeholder="انتخاب قرارداد فعال..."
+                    error={errors.contract_id}
                 />
                 {contracts.length === 0 && (
-                    <p className="text-xs text-rose-500">
+                    <p className="text-xs text-rose-400">
                         هیچ قرارداد فعالی وجود ندارد. ابتدا یک قرارداد ایجاد و
                         تایید کنید.
                     </p>
                 )}
+                <FieldError error={errors.contract_id} />
             </div>
 
             {/* عنوان */}
-            <div className="flex flex-col gap-2">
+            <div
+                className="flex flex-col gap-2"
+                data-error-key="title"
+            >
                 <label
                     htmlFor="title"
                     className={labelClass}
                 >
-                    &bull; عنوان پیش‌فاکتور
+                    &bull; عنوان پیش‌فاکتور <RequiredStar />
                 </label>
                 <input
                     id="title"
                     name="title"
                     type="text"
+                    value={title}
+                    onChange={(e) => {
+                        setTitle(e.target.value);
+                        clearError("title");
+                    }}
                     placeholder="مثلاً: پیش‌فاکتور تجهیزات"
-                    className={inputClass}
+                    className={`${inputClass} ${
+                        errors.title ? inputErrorClass : ""
+                    }`}
                 />
+                <FieldError error={errors.title} />
             </div>
 
             {/* آیتم‌ها */}
@@ -222,6 +371,8 @@ export default function ProformaForm({ contracts = [] }) {
                             onChange={updateItem}
                             onRemove={removeItem}
                             canRemove={items.length > 1}
+                            errors={errors}
+                            clearError={clearError}
                         />
                     ))}
                 </div>

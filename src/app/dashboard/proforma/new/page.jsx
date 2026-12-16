@@ -1,7 +1,5 @@
 // app/dashboard/proforma/new/page.jsx
-import { Suspense } from "react";
 import { almarai } from "@/app/_fonts/fonts";
-import { Fallback } from "@/app/components/Fallback";
 import ProformaFormLoader from "./ProformaFormLoader";
 
 export const metadata = { title: "ایجاد پیش‌فاکتور" };
@@ -20,16 +18,7 @@ export default function NewProformaPage() {
                         پیش‌فاکتور باید به یک قرارداد موجود متصل باشد.
                     </p>
                 </div>
-                <Suspense
-                    fallback={
-                        <Fallback
-                            variant="form"
-                            message="در حال آماده‌سازی فرم"
-                        />
-                    }
-                >
-                    <ProformaFormLoader />
-                </Suspense>
+                <ProformaFormLoader />
             </div>
         </div>
     );

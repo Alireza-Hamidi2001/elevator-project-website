@@ -34,7 +34,7 @@ export default function ContractActions({
     if (viewerRole === "admin") {
         if (currentStatus !== "active") {
             buttons.push({
-                label: "تایید",
+                label: "تایید قرارداد",
                 status: "active",
                 icon: <FaCheck className="text-xs" />,
                 cls: "border-emerald-600/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/25",
@@ -42,7 +42,7 @@ export default function ContractActions({
         }
         if (currentStatus !== "cancelled") {
             buttons.push({
-                label: "ابطال",
+                label: "ابطال قرارداد",
                 status: "cancelled",
                 icon: <FaTimes className="text-xs" />,
                 cls: "border-rose-600/40 bg-rose-500/15 text-rose-700 dark:text-rose-300 hover:bg-rose-500/25",

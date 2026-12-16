@@ -116,7 +116,7 @@ export default function DeleteContractModal({ contract, open, onClose }) {
                         type="button"
                         onClick={handleDelete}
                         disabled={pending}
-                        className={`flex-1 px-4 py-2 rounded-sm text-sm font-medium text-rose-500 border border-rose-600/30 bg-rose-600/15 shadow-sm transition-all duration-200 ${
+                        className={`flex-1 px-4 py-2 rounded-sm text-sm font-medium text-red-400 border border-rose-600/30 bg-rose-600/5 shadow-sm transition-all duration-200 ${
                             pending
                                 ? "grayscale cursor-not-allowed"
                                 : "hover:-translate-y-0.5"

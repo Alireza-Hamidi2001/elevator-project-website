@@ -1,7 +1,5 @@
 // app/dashboard/contracts/new/page.jsx
 import { almarai } from "@/app/_fonts/fonts";
-import { Fallback } from "@/app/components/Fallback";
-import { Suspense } from "react";
 import ContractFormLoader from "./ContractFormLoader";
 
 export const metadata = { title: "ایجاد قرارداد" };
@@ -20,16 +18,7 @@ export default function NewContractPage() {
                         اطلاعات قرارداد و تجهیزات را وارد کنید.
                     </p>
                 </div>
-                <Suspense
-                    fallback={
-                        <Fallback
-                            variant="form"
-                            message="در حال آماده‌سازی فرم"
-                        />
-                    }
-                >
-                    <ContractFormLoader />
-                </Suspense>
+                <ContractFormLoader />
             </div>
         </div>
     );

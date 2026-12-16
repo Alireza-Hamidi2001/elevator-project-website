@@ -7,7 +7,12 @@ import { getCurrentProfile } from "@/_lib/services/profile-service";
 
 const getText = (formData, key) => formData.get(key)?.toString().trim() || null;
 
-const fail = (message) => ({ ok: false, message, ts: Date.now() });
+const fail = (message, errors = null) => ({
+    ok: false,
+    message,
+    ts: Date.now(),
+    errors,
+});
 
 const ITEM_TYPES = ["service", "part", "periodic_service"];
 
@@ -26,8 +31,46 @@ export async function createProformaAction(prevState, formData) {
             return fail("شما اجازه‌ی ثبت پیش‌فاکتور را ندارید.");
         }
 
+        // ============================================
+        // اعتبارسنجی سمت سرور
+        // ============================================
+        const errors = {};
+
         const contractId = getText(formData, "contract_id");
-        if (!contractId) return fail("قرارداد انتخاب نشده.");
+        if (!contractId) {
+            errors.contract_id = "این فیلد الزامی است";
+        }
+
+        const title = getText(formData, "title");
+        if (!title) {
+            errors.title = "این فیلد الزامی است";
+        }
+
+        const itemsCount = Number(formData.get("items_count") || 0);
+        if (itemsCount <= 0) {
+            errors.items = "حداقل یک آیتم لازم است";
+        } else {
+            for (let i = 0; i < itemsCount; i++) {
+                const type = getText(formData, `item_type_${i}`);
+                const amount = Number(formData.get(`item_amount_${i}`) || 0);
+
+                if (!type || !ITEM_TYPES.includes(type)) {
+                    errors[`item_${i}_type`] = "این فیلد الزامی است";
+                }
+                if (!amount || amount <= 0) {
+                    errors[`item_${i}_amount`] = "این فیلد الزامی است";
+                }
+            }
+        }
+
+        if (Object.keys(errors).length > 0) {
+            return fail(
+                `${Object.keys(errors).length.toLocaleString(
+                    "fa-IR",
+                )} فیلد الزامی تکمیل نشده است.`,
+                errors,
+            );
+        }
 
         const supabase = await getSupabase();
 
@@ -40,29 +83,14 @@ export async function createProformaAction(prevState, formData) {
         if (cErr || !contract) return fail("قرارداد یافت نشد.");
 
         // خواندن آیتم‌ها
-        const itemsCount = Number(formData.get("items_count") || 0);
-        if (itemsCount <= 0) return fail("حداقل یک آیتم لازم است.");
-
         const items = [];
         for (let i = 0; i < itemsCount; i++) {
             const type = getText(formData, `item_type_${i}`);
-            const title = getText(formData, `item_title_${i}`);
+            const itemTitle = getText(formData, `item_title_${i}`);
             const amount = Number(formData.get(`item_amount_${i}`) || 0);
 
-            // نوع الزامی
-            if (!type || !ITEM_TYPES.includes(type)) {
-                return fail(`سطر ${i + 1}: نوع را انتخاب کنید.`);
-            }
-
-            // مبلغ الزامی
-            if (!amount || amount <= 0) {
-                return fail(
-                    `سطر ${i + 1}: مبلغ را وارد کنید (بزرگ‌تر از صفر).`,
-                );
-            }
-
             // عنوان اختیاری — اگه خالی باشه، از نوع پر می‌شه
-            const finalTitle = title || ITEM_TYPE_LABEL[type] || "آیتم";
+            const finalTitle = itemTitle || ITEM_TYPE_LABEL[type] || "آیتم";
 
             items.push({
                 item_type: type,
@@ -79,7 +107,7 @@ export async function createProformaAction(prevState, formData) {
             .insert({
                 contract_id: contractId,
                 user_id: contract.user_id,
-                title: getText(formData, "title") || "پیش‌فاکتور",
+                title,
                 amount: totalAmount,
                 status: "pending",
                 created_by: profile.id,
@@ -102,7 +130,6 @@ export async function createProformaAction(prevState, formData) {
 
         if (iErr) {
             console.error("insert proforma_items:", iErr);
-            // rollback: پیش‌فاکتور رو پاک کن
             await supabase.from("proformas").delete().eq("id", proforma.id);
             return fail("خطا در ذخیره‌ی آیتم‌ها.");
         }

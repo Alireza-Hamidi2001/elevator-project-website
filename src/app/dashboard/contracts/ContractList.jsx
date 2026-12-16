@@ -399,12 +399,12 @@ export default async function ContractList({ searchParams }) {
                                     contract.discount_percent !== undefined
                                         ? `${Number(
                                               contract.discount_percent,
-                                          ).toLocaleString("fa-IR")} ٪`
+                                          ).toLocaleString("fa-IR")} ریال`
                                         : "—"}
                                 </DetailItem>
-                                <DetailItem label="مبلغ ماهیانه">
+                                {/* <DetailItem label="مبلغ ماهیانه">
                                     {formatRial(contract.monthly_total)}
-                                </DetailItem>
+                                </DetailItem> */}
                                 <DetailItem label="مبلغ کل قرارداد">
                                     {formatRial(contract.total_amount)}
                                 </DetailItem>

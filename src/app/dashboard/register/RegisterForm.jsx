@@ -44,7 +44,6 @@ const initialFormState = {
     email: "",
     role: "user",
     jobTitle: "",
-    address: "",
     password: "",
     confirmPassword: "",
 };
@@ -107,8 +106,6 @@ function RegisterFormContent({ onSuccess, currentRole }) {
                       label: "کارشناس تعمیرات و تکنسین",
                   },
               ];
-
-    const showAddress = form.role !== "user";
 
     return (
         <form
@@ -310,34 +307,6 @@ function RegisterFormContent({ onSuccess, currentRole }) {
                     <span className="text-xs text-red-400">{errors.email}</span>
                 )}
             </div>
-
-            {showAddress && (
-                <div className="flex flex-col gap-2">
-                    <label
-                        htmlFor="address"
-                        className="flex gap-1 text-[1rem] font-medium"
-                    >
-                        &bull; آدرس{" "}
-                        <IoStarSharp className="w-2 h-2 text-amber-600 dark:text-amber-500" />
-                    </label>
-                    <textarea
-                        id="address"
-                        name="address"
-                        rows={3}
-                        value={form.address}
-                        onChange={(e) => update("address", e.target.value)}
-                        placeholder="آدرس کامل خود را وارد کنید."
-                        className={`placeholder:text-[0.8rem] resize-none ${baseInput} ${
-                            errors.address ? errorBorder : normalBorder
-                        }`}
-                    />
-                    {errors.address && (
-                        <span className="text-xs text-red-400">
-                            {errors.address}
-                        </span>
-                    )}
-                </div>
-            )}
 
             <PasswordInputWithConfirm
                 password={form.password}

@@ -131,9 +131,9 @@ export default function ContractMenu({
                             <button
                                 type="button"
                                 onClick={handlePrint}
-                                className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-right text-sm text-night-700 transition-colors hover:bg-emerald-500/10 dark:text-cream-50/70"
+                                className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-right text-sm text-night-700 transition-colors hover:bg-blue-500/10 dark:text-cream-50/70"
                             >
-                                <FaPrint className="h-3.5 w-3.5 text-emerald-600" />
+                                <FaPrint className="h-3.5 w-3.5 text-blue-600" />
                                 پرینت قرارداد
                             </button>
                         )}
@@ -142,7 +142,7 @@ export default function ContractMenu({
                             <button
                                 type="button"
                                 onClick={handleDelete}
-                                className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-right text-sm text-rose-600 transition-colors hover:bg-rose-500/10 dark:text-rose-300"
+                                className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-right text-sm text-rose-600 transition-colors hover:bg-rose-500/10 dark:text-red-400"
                             >
                                 <FaTrashAlt className="h-3.5 w-3.5" />
                                 حذف قرارداد
