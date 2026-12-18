@@ -1,4 +1,5 @@
 // app/dashboard/users/[id]/page.jsx
+import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { almarai } from "@/app/_fonts/fonts";
@@ -6,14 +7,15 @@ import { getCurrentProfile } from "@/_lib/services/profile-service";
 import UserInfo from "./UserInfo";
 import UserFinancialSummary from "./UserFinancialSummary";
 import UserContracts from "./UserContracts";
+import SectionSkeleton from "./SectionSkeleton";
 import { FaArrowRight } from "react-icons/fa";
 
 export const metadata = { title: "جزئیات کاربر" };
 
 export default async function UserDetailPage({ params }) {
-    const { id } = await params;
+    // params و پروفایل (cache شده) هم‌زمان
+    const [{ id }, profile] = await Promise.all([params, getCurrentProfile()]);
 
-    const profile = await getCurrentProfile();
     if (!profile || !["admin", "CommercialSpecialist"].includes(profile.role)) {
         notFound();
     }
@@ -41,12 +43,19 @@ export default async function UserDetailPage({ params }) {
                     </Link>
                 </div>
 
-                <UserInfo userId={id} />
-                <UserFinancialSummary userId={id} />
-                <UserContracts
-                    userId={id}
-                    viewerRole={profile.role}
-                />
+                {/* هر بخش جداگانه stream می‌شود و منتظر بقیه نمی‌ماند */}
+                <Suspense fallback={<SectionSkeleton rows={2} />}>
+                    <UserInfo userId={id} />
+                </Suspense>
+                <Suspense fallback={<SectionSkeleton cards />}>
+                    <UserFinancialSummary userId={id} />
+                </Suspense>
+                <Suspense fallback={<SectionSkeleton rows={3} />}>
+                    <UserContracts
+                        userId={id}
+                        viewerRole={profile.role}
+                    />
+                </Suspense>
             </div>
         </div>
     );

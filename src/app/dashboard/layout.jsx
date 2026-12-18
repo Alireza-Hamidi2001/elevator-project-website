@@ -1,5 +1,9 @@
 // app/dashboard/layout.jsx
-import { getAdminBadges, getCurrentProfile, getUserBadges } from "@/_lib/services/profile-service";
+import {
+    getAdminBadges,
+    getCurrentProfile,
+    getUserBadges,
+} from "@/_lib/services/profile-service";
 import ContractAlert from "@/app/components/ContractAlert";
 import SideNavigation from "@/app/components/SideNavigation";
 import WelcomeToast from "@/app/components/WelcomeToast";
@@ -7,7 +11,6 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import HeaderDashboard from "../components/HeaderDashboard";
-
 
 async function requireProfile() {
     const profile = await getCurrentProfile();
@@ -32,7 +35,7 @@ function getRemainingDays(contractEndDate) {
 
 export default function DashboardLayout({ children }) {
     return (
-        <div className="flex min-h-screen">
+        <div className="flex min-h-screen overflow-auto">
             <Suspense fallback={null}>
                 <Welcome />
             </Suspense>
@@ -128,7 +131,6 @@ async function UserSidebar({ userId, role }) {
         />
     );
 }
-
 
 async function Contract() {
     const profile = await getCurrentProfile();

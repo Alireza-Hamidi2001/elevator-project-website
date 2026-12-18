@@ -1,15 +1,21 @@
 // app/dashboard/users/[id]/UserContracts.jsx
 import { almarai } from "@/app/_fonts/fonts";
 import Accordion from "@/app/components/Accordion";
+import ProformaCard from "@/app/components/ProformaCard";
+import ReceiptCard from "@/app/components/ReceiptCard";
 import { getContractsByUser } from "@/_lib/services/contract-service";
-import { getProformasByContract } from "@/_lib/services/proforma-service";
-import { getSupabase } from "@/_lib/services/_shared";
+import {
+    RECEIPT_ALLOWED_CONTRACT_STATUSES,
+    RECEIPT_MANAGER_ROLES,
+    getBalanceState,
+} from "@/_lib/receipt";
+import Link from "next/link";
 import ContractActions from "../../contracts/ContractActions";
-import ProformaActions from "../../proforma/ProformaActions";
 import ContractMenu from "./ContractMenu";
 import {
     FaCheckCircle,
     FaFileContract,
+    FaMoneyBillWave,
     FaRegCalendarAlt,
     FaRegCircle,
     FaRegClock,
@@ -17,30 +23,31 @@ import {
     FaFileInvoiceDollar,
     FaTools,
 } from "react-icons/fa";
-import ProformaCard from "@/app/components/ProformaCard";
+
+const dayFormatter = new Intl.DateTimeFormat("fa-IR", {
+    calendar: "persian",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    timeZone: "UTC",
+});
+
+const dateTimeFormatter = new Intl.DateTimeFormat("fa-IR", {
+    calendar: "persian",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Asia/Tehran",
+});
 
 function formatDay(d) {
-    if (!d) return "—";
-    return new Intl.DateTimeFormat("fa-IR", {
-        calendar: "persian",
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-        timeZone: "UTC",
-    }).format(new Date(d));
+    return d ? dayFormatter.format(new Date(d)) : "—";
 }
 
 function formatDateTime(d) {
-    if (!d) return "—";
-    return new Intl.DateTimeFormat("fa-IR", {
-        calendar: "persian",
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-        timeZone: "Asia/Tehran",
-    }).format(new Date(d));
+    return d ? dateTimeFormatter.format(new Date(d)) : "—";
 }
 
 function fmt(n) {
@@ -80,8 +87,9 @@ const C_STATUS = {
             "border-emerald-600/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
         stripe: "bg-emerald-600/80 border border-emerald-600",
     },
-    expired: {
-        label: "منقضی",
+    // در دیتابیس وضعیت پایان‌یافته «finished» است
+    finished: {
+        label: "پایان‌یافته",
         icon: <FaRegClock className="text-xs" />,
         classes:
             "border-slate-500/40 bg-slate-500/10 text-slate-700 dark:text-slate-300",
@@ -96,36 +104,32 @@ const C_STATUS = {
     },
 };
 
-const P_STATUS = {
-    pending: {
-        label: "در انتظار",
-        classes:
-            "border-amber-600/40 bg-amber-500/10 text-amber-700 dark:text-amber-300",
-    },
-    approved: {
-        label: "تاییدشده",
-        classes:
-            "border-emerald-600/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
-    },
-    rejected: {
-        label: "ردشده",
-        classes:
-            "border-rose-600/40 bg-rose-500/10 text-rose-700 dark:text-rose-300",
-    },
-    cancelled: {
-        label: "ابطال‌شده",
-        classes:
-            "border-slate-500/40 bg-slate-500/10 text-slate-700 dark:text-slate-300",
-    },
-};
+const EQUIPMENT_HEADERS = [
+    "نوع دستگاه",
+    "تعداد",
+    "کاربری",
+    "ظرفیت (نفر)",
+    "ظرفیت (کیلوگرم)",
+    "تعداد توقف",
+    "نوع درب",
+];
+
+const TH_CLASS =
+    "border border-cream-300 px-3 py-2.5 text-center font-semibold dark:border-night-700";
+const TD_CLASS =
+    "border border-cream-300 px-3 py-2 text-center text-night-900 dark:border-night-700 dark:text-cream-50";
+
+function formatNumber(value) {
+    return value != null ? Number(value).toLocaleString("fa-IR") : "—";
+}
 
 function DetailItem({ label, children }) {
     return (
         <div className="flex flex-col gap-1 rounded-lg border border-cream-300 bg-cream-50 px-3 py-2.5 dark:border-night-700 dark:bg-night-800">
-            <dt className="text-[11px] text-night-700/60 dark:text-cream-50/50">
+            <dt className="text-[0.8rem] text-night-700/60 dark:text-cream-50/50">
                 {label}
             </dt>
-            <dd className="text-sm font-medium text-night-900 dark:text-cream-50 break-words">
+            <dd className="text-xs font-medium text-night-900 dark:text-cream-50 break-words">
                 {children || "—"}
             </dd>
         </div>
@@ -134,7 +138,7 @@ function DetailItem({ label, children }) {
 
 // جدول تجهیزات
 function EquipmentTable({ equipment }) {
-    if (!equipment || equipment.length === 0) {
+    if (equipment.length === 0) {
         return (
             <p className="rounded-lg border border-dashed border-cream-300 bg-cream-50 px-3 py-4 text-center text-xs text-night-700/60 dark:border-night-700 dark:bg-night-800 dark:text-cream-50/50">
                 تجهیزاتی برای این قرارداد ثبت نشده.
@@ -147,27 +151,14 @@ function EquipmentTable({ equipment }) {
             <table className="w-full min-w-[640px] border-collapse text-xs">
                 <thead className="bg-amber-800/15 text-night-900 dark:bg-night-800 dark:text-cream-50">
                     <tr>
-                        <th className="border border-cream-300 px-3 py-2.5 text-center font-semibold dark:border-night-700">
-                            نوع دستگاه
-                        </th>
-                        <th className="border border-cream-300 px-3 py-2.5 text-center font-semibold dark:border-night-700">
-                            تعداد
-                        </th>
-                        <th className="border border-cream-300 px-3 py-2.5 text-center font-semibold dark:border-night-700">
-                            کاربری
-                        </th>
-                        <th className="border border-cream-300 px-3 py-2.5 text-center font-semibold dark:border-night-700">
-                            ظرفیت (نفر)
-                        </th>
-                        <th className="border border-cream-300 px-3 py-2.5 text-center font-semibold dark:border-night-700">
-                            ظرفیت (کیلوگرم)
-                        </th>
-                        <th className="border border-cream-300 px-3 py-2.5 text-center font-semibold dark:border-night-700">
-                            تعداد توقف
-                        </th>
-                        <th className="border border-cream-300 px-3 py-2.5 text-center font-semibold dark:border-night-700">
-                            نوع درب
-                        </th>
+                        {EQUIPMENT_HEADERS.map((header) => (
+                            <th
+                                key={header}
+                                className={TH_CLASS}
+                            >
+                                {header}
+                            </th>
+                        ))}
                     </tr>
                 </thead>
                 <tbody>
@@ -176,41 +167,25 @@ function EquipmentTable({ equipment }) {
                             key={eq.id ?? idx}
                             className="odd:bg-white even:bg-amber-800/5 dark:odd:bg-night-900/40 dark:even:bg-night-800/60"
                         >
-                            <td className="border border-cream-300 px-3 py-2 text-center text-night-900 dark:border-night-700 dark:text-cream-50">
+                            <td className={TD_CLASS}>
                                 {eq.device_type || "—"}
                             </td>
-                            <td className="border border-cream-300 px-3 py-2 text-center text-night-900 dark:border-night-700 dark:text-cream-50">
-                                {eq.quantity != null
-                                    ? Number(eq.quantity).toLocaleString(
-                                          "fa-IR",
-                                      )
-                                    : "—"}
+                            <td className={TD_CLASS}>
+                                {formatNumber(eq.quantity)}
                             </td>
-                            <td className="border border-cream-300 px-3 py-2 text-center text-night-900 dark:border-night-700 dark:text-cream-50">
+                            <td className={TD_CLASS}>
                                 {USAGE_LABEL[eq.usage_type] || "—"}
                             </td>
-                            <td className="border border-cream-300 px-3 py-2 text-center text-night-900 dark:border-night-700 dark:text-cream-50">
-                                {eq.capacity_persons != null
-                                    ? Number(
-                                          eq.capacity_persons,
-                                      ).toLocaleString("fa-IR")
-                                    : "—"}
+                            <td className={TD_CLASS}>
+                                {formatNumber(eq.capacity_persons)}
                             </td>
-                            <td className="border border-cream-300 px-3 py-2 text-center text-night-900 dark:border-night-700 dark:text-cream-50">
-                                {eq.capacity_kg != null
-                                    ? Number(eq.capacity_kg).toLocaleString(
-                                          "fa-IR",
-                                      )
-                                    : "—"}
+                            <td className={TD_CLASS}>
+                                {formatNumber(eq.capacity_kg)}
                             </td>
-                            <td className="border border-cream-300 px-3 py-2 text-center text-night-900 dark:border-night-700 dark:text-cream-50">
-                                {eq.stops_count != null
-                                    ? Number(eq.stops_count).toLocaleString(
-                                          "fa-IR",
-                                      )
-                                    : "—"}
+                            <td className={TD_CLASS}>
+                                {formatNumber(eq.stops_count)}
                             </td>
-                            <td className="border border-cream-300 px-3 py-2 text-center text-night-900 dark:border-night-700 dark:text-cream-50">
+                            <td className={TD_CLASS}>
                                 {DOOR_LABEL[eq.door_type] || "—"}
                             </td>
                         </tr>
@@ -224,8 +199,10 @@ function EquipmentTable({ equipment }) {
 export default async function UserContracts({ userId, viewerRole }) {
     let contracts;
     try {
+        // یک کوئری: قرارداد + مشتری + تجهیزات + پیش‌فاکتورها + وصولی‌ها + مانده
         contracts = await getContractsByUser(userId);
-    } catch {
+    } catch (error) {
+        console.error("UserContracts:", error);
         return (
             <div className="rounded-xl border border-rose-600/30 bg-rose-600/10 p-4 text-sm text-rose-600 dark:text-rose-300">
                 خطا در دریافت قراردادها.
@@ -233,44 +210,7 @@ export default async function UserContracts({ userId, viewerRole }) {
         );
     }
 
-    const proformasByContract = {};
-    await Promise.all(
-        contracts.map(async (c) => {
-            try {
-                proformasByContract[c.id] = await getProformasByContract(c.id);
-            } catch {
-                proformasByContract[c.id] = [];
-            }
-        }),
-    );
-
-    const supabase = await getSupabase();
-    const equipmentByContract = {};
-    await Promise.all(
-        contracts.map(async (c) => {
-            try {
-                const { data } = await supabase
-                    .from("contract_equipment")
-                    .select("*")
-                    .eq("contract_id", c.id);
-                equipmentByContract[c.id] = data ?? [];
-            } catch {
-                equipmentByContract[c.id] = [];
-            }
-        }),
-    );
-
-    let customer = null;
-    try {
-        const { data } = await supabase
-            .from("profiles")
-            .select("first_name, last_name, national_id, phone, address")
-            .eq("id", userId)
-            .single();
-        customer = data;
-    } catch {
-        customer = null;
-    }
+    const canDelete = RECEIPT_MANAGER_ROLES.includes(viewerRole);
 
     return (
         <section className="rounded-2xl border border-cream-300 bg-white p-4 shadow-sm sm:p-5 dark:border-night-700 dark:bg-night-800">
@@ -293,8 +233,28 @@ export default async function UserContracts({ userId, viewerRole }) {
                                 "border-slate-500/40 bg-slate-500/10 text-slate-700",
                             stripe: "bg-slate-500/80 border border-slate-600",
                         };
-                        const proformas = proformasByContract[c.id] || [];
-                        const equipment = equipmentByContract[c.id] || [];
+                        const customer = c.profiles ?? null;
+                        const proformas = c.proformas ?? [];
+                        const equipment = c.contract_equipment ?? [];
+                        const receipts = c.receipts ?? [];
+
+                        const balance =
+                            c.balance === null || c.balance === undefined
+                                ? null
+                                : Number(c.balance);
+                        const balanceState = getBalanceState(balance);
+                        const paidTotal = receipts.reduce(
+                            (sum, r) => sum + Number(r.amount ?? 0),
+                            0,
+                        );
+                        const canReceive =
+                            canDelete &&
+                            RECEIPT_ALLOWED_CONTRACT_STATUSES.includes(
+                                c.status,
+                            ) &&
+                            balance !== null &&
+                            balance > 0;
+
                         const contractNumberLabel = c.contract_number
                             ? `قرارداد شماره ${Number(
                                   c.contract_number,
@@ -348,17 +308,14 @@ export default async function UserContracts({ userId, viewerRole }) {
                                                 contract={c}
                                                 customer={customer}
                                                 equipment={equipment}
-                                                canDelete={[
-                                                    "admin",
-                                                    "CommercialSpecialist",
-                                                ].includes(viewerRole)}
+                                                canDelete={canDelete}
                                             />
                                         </span>
                                     </>
                                 }
                             >
                                 <div>
-                                    {/* اطلاعات کامل قرارداد — گرید ۶تایی */}
+                                    {/* اطلاعات کامل قرارداد */}
                                     <dl className="grid grid-cols-2 gap-3 bg-amber-800/10 px-3 py-4 sm:grid-cols-3 sm:px-5 lg:grid-cols-5 dark:bg-night-900/50">
                                         <DetailItem label="مدت قرارداد">
                                             {c.duration_months
@@ -374,18 +331,33 @@ export default async function UserContracts({ userId, viewerRole }) {
                                             {fmt(c.unit_price)}
                                         </DetailItem>
                                         <DetailItem label="تخفیف">
-                                            {c.discount_percent !== null &&
-                                            c.discount_percent !== undefined
-                                                ? `${Number(
-                                                      c.discount_percent,
-                                                  ).toLocaleString("fa-IR")} ٪`
-                                                : "—"}
+                                            {fmt(c.discount_percent)}
                                         </DetailItem>
                                         <DetailItem label="مبلغ ماهیانه">
                                             {fmt(c.monthly_total)}
                                         </DetailItem>
                                         <DetailItem label="مبلغ کل قرارداد">
                                             {fmt(c.total_amount)}
+                                        </DetailItem>
+                                        <DetailItem label="مانده حساب">
+                                            {balanceState ? (
+                                                <span className="flex flex-wrap items-center gap-2">
+                                                    <span
+                                                        className={
+                                                            balanceState.text
+                                                        }
+                                                    >
+                                                        {fmt(balance)}
+                                                    </span>
+                                                    <span
+                                                        className={`rounded-sm border px-1.5 py-0.5 text-[10px] font-medium ${balanceState.classes}`}
+                                                    >
+                                                        {balanceState.label}
+                                                    </span>
+                                                </span>
+                                            ) : (
+                                                "—"
+                                            )}
                                         </DetailItem>
                                         <DetailItem label="تاریخ شروع">
                                             {formatDay(c.start_date)}
@@ -401,7 +373,7 @@ export default async function UserContracts({ userId, viewerRole }) {
                                         </DetailItem>
                                     </dl>
 
-                                    {/* آدرس — یک سطر کامل */}
+                                    {/* آدرس */}
                                     <div className="border-t border-cream-300 bg-amber-800/5 px-3 py-3 sm:px-5 dark:border-night-700 dark:bg-night-900/60">
                                         <div className="rounded-lg border border-cream-300 bg-cream-50 px-3 py-2.5 dark:border-night-700 dark:bg-night-800">
                                             <dt className="text-[11px] text-night-700/60 dark:text-cream-50/50">
@@ -461,6 +433,56 @@ export default async function UserContracts({ userId, viewerRole }) {
                                                         }
                                                         viewerRole={viewerRole}
                                                         isOwner={false}
+                                                    />
+                                                ))}
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    {/* وصولی‌ها */}
+                                    <div className="border-t border-cream-300 bg-amber-800/5 px-4 py-4 sm:px-5 dark:border-night-700 dark:bg-night-900/60">
+                                        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                                            <h4 className="flex items-center gap-2 text-sm font-semibold text-night-800 dark:text-cream-50">
+                                                <FaMoneyBillWave className="h-4 w-4" />
+                                                وصولی‌ها (
+                                                {receipts.length.toLocaleString(
+                                                    "fa-IR",
+                                                )}
+                                                )
+                                            </h4>
+                                            {canReceive && (
+                                                <Link
+                                                    href={`/dashboard/receipts/new?contract=${c.id}`}
+                                                    className={`${almarai.className} rounded-sm border border-blue-600/30 bg-blue-600/15 px-3 py-1 text-xs font-medium text-blue-500 shadow-sm transition-all duration-200 hover:-translate-y-0.5`}
+                                                >
+                                                    + ثبت وصولی
+                                                </Link>
+                                            )}
+                                        </div>
+
+                                        {receipts.length > 0 && (
+                                            <p className="mb-3 text-xs text-night-700/70 dark:text-cream-50/60">
+                                                جمع وصولی‌ها:{" "}
+                                                <span className="font-medium text-night-900 dark:text-cream-50">
+                                                    {fmt(paidTotal)}
+                                                </span>
+                                            </p>
+                                        )}
+
+                                        {receipts.length === 0 ? (
+                                            <p className="rounded-lg border border-dashed border-cream-300 bg-cream-50 px-3 py-4 text-center text-xs text-night-700/60 dark:border-night-700 dark:bg-night-800 dark:text-cream-50/50">
+                                                برای این قرارداد وصولی‌ای ثبت
+                                                نشده.
+                                            </p>
+                                        ) : (
+                                            <div className="space-y-3">
+                                                {receipts.map((r) => (
+                                                    <ReceiptCard
+                                                        key={r.id}
+                                                        receipt={r}
+                                                        contractNumberLabel={
+                                                            contractNumberLabel
+                                                        }
                                                     />
                                                 ))}
                                             </div>

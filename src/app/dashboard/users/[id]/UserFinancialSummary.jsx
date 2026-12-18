@@ -1,29 +1,41 @@
 // app/dashboard/users/[id]/UserFinancialSummary.jsx
-import { getUserFinancialSummary } from "@/_lib/services/invoice-service";
+import { getUserReceiptSummary } from "@/_lib/services/receipt-service";
+import { getBalanceState } from "@/_lib/receipt";
 import { FaMoneyBillWave, FaHandHoldingUsd, FaWallet } from "react-icons/fa";
 
 function fmt(n) {
     return `${Number(n || 0).toLocaleString("fa-IR")} ریال`;
 }
 
-function StatCard({ icon, label, value, tone = "amber" }) {
-    const toneClass = {
-        amber: "border-amber-600/30 bg-amber-500/10 text-amber-700 dark:text-amber-300",
-        emerald:
-            "border-emerald-600/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
-        rose: "border-rose-600/30 bg-rose-500/10 text-rose-700 dark:text-rose-300",
-    }[tone];
+const TONES = {
+    amber: "border-amber-600/30 bg-amber-500/10 text-amber-700 dark:text-amber-300",
+    emerald:
+        "border-emerald-600/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+    rose: "border-rose-600/30 bg-rose-500/10 text-rose-700 dark:text-rose-300",
+    sky: "border-sky-600/30 bg-sky-500/10 text-sky-700 dark:text-sky-300",
+};
 
+// وضعیت مانده → رنگ کارت
+const BALANCE_TONE = { debtor: "rose", settled: "emerald", creditor: "sky" };
+
+function StatCard({ icon, label, value, tone = "amber", badge = null }) {
     return (
         <div
-            className={`flex items-center gap-3 rounded-xl border p-4 ${toneClass}`}
+            className={`flex items-center gap-3 rounded-xl border p-4 ${TONES[tone]}`}
         >
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/40 dark:bg-night-900/40">
                 {icon}
             </span>
             <div className="min-w-0">
                 <p className="text-[11px] opacity-80">{label}</p>
-                <p className="mt-0.5 truncate text-base font-bold">{value}</p>
+                <p className="mt-0.5 flex flex-wrap items-center gap-2 text-base font-bold">
+                    <span className="truncate">{value}</span>
+                    {badge && (
+                        <span className="rounded-sm border border-current/30 px-1.5 py-0.5 text-[10px] font-medium">
+                            {badge}
+                        </span>
+                    )}
+                </p>
             </div>
         </div>
     );
@@ -32,7 +44,7 @@ function StatCard({ icon, label, value, tone = "amber" }) {
 export default async function UserFinancialSummary({ userId }) {
     let data;
     try {
-        data = await getUserFinancialSummary(userId);
+        data = await getUserReceiptSummary(userId);
     } catch (err) {
         console.error("UserFinancialSummary:", err);
         return (
@@ -42,8 +54,7 @@ export default async function UserFinancialSummary({ userId }) {
         );
     }
 
-    // const balanceTone = data.balance > 0 ? "rose" : "emerald";
-    const balanceTone = "rose";
+    const balanceState = getBalanceState(data.balance);
 
     return (
         <section className="space-y-4 rounded-2xl border border-cream-300 bg-white p-4 shadow-sm sm:p-5 dark:border-night-700 dark:bg-night-800">
@@ -61,7 +72,7 @@ export default async function UserFinancialSummary({ userId }) {
                 />
                 <StatCard
                     icon={<FaHandHoldingUsd />}
-                    label="مبلغ کل پرداختی"
+                    label="مبلغ کل پرداختی (وصولی‌ها)"
                     value={fmt(data.totalPaid)}
                     tone="emerald"
                 />
@@ -69,7 +80,8 @@ export default async function UserFinancialSummary({ userId }) {
                     icon={<FaWallet />}
                     label="مانده حساب"
                     value={fmt(data.balance)}
-                    tone={balanceTone}
+                    tone={BALANCE_TONE[balanceState?.key] ?? "rose"}
+                    badge={balanceState?.label}
                 />
             </div>
         </section>

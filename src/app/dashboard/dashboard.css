@@ -1,0 +1,77 @@
+/* app/dashboard/dashboard.css
+   انیمیشن‌های داشبورد — فقط CSS (بدون JS)، فقط روی transform/opacity/stroke تا روان بماند.
+   حرکت فقط جایی است که داده «ساخته می‌شود»: شمارنده، ستون، حلقه، نوار پیشرفت. */
+
+@property --dash-n {
+    syntax: "<integer>";
+    inherits: false;
+    initial-value: 0;
+}
+
+@keyframes dash-count  { from { --dash-n: 0; } }
+@keyframes dash-fade   { from { opacity: 0; } }
+@keyframes dash-reveal { from { opacity: 0; transform: translateY(5px); } }
+@keyframes dash-grow-y { from { transform: scaleY(0); } }
+@keyframes dash-grow-x { from { transform: scaleX(0); } }
+@keyframes dash-donut  { from { stroke-dasharray: 0 400; } }
+@keyframes dash-pop    { from { opacity: 0; transform: scale(.5); } }
+
+/* ورود نرم باکس‌ها هنگام جایگزینی اسکلت با محتوای واقعی (فقط opacity) */
+.dash-fade {
+    animation: dash-fade .4s ease-out both;
+}
+
+/* شمارنده‌ی عددی با ارقام فارسی (برای تعداد؛ مبلغ‌ها با dash-reveal می‌آیند) */
+.dash-count {
+    --dash-n: var(--dash-target, 0);
+    counter-reset: dash-c var(--dash-n);
+    animation: dash-count 1.1s cubic-bezier(.22, 1, .36, 1) .2s both;
+}
+.dash-count::after {
+    content: counter(dash-c, persian);
+}
+
+/* مبلغ‌ها */
+.dash-reveal {
+    animation: dash-reveal .6s cubic-bezier(.22, 1, .36, 1) .25s both;
+}
+
+/* ستون‌های نمودار: از پایین رشد می‌کنند، به‌ترتیب ماه */
+.dash-grow-y {
+    transform-origin: bottom;
+    animation: dash-grow-y .9s cubic-bezier(.22, 1, .36, 1) both;
+    animation-delay: calc(.2s + var(--i, 0) * 45ms);
+}
+
+/* نوارهای افقی: از سمت شروع (راست در RTL) پر می‌شوند */
+.dash-grow-x {
+    transform-origin: left;
+    animation: dash-grow-x 1s cubic-bezier(.22, 1, .36, 1) both;
+    animation-delay: calc(.2s + var(--i, 0) * 70ms);
+}
+[dir="rtl"] .dash-grow-x {
+    transform-origin: right;
+}
+
+/* حلقه‌ی دونات: هر بخش یکی‌یکی کشیده می‌شود */
+.dash-donut {
+    animation: dash-donut 1.1s cubic-bezier(.22, 1, .36, 1) both;
+    animation-delay: calc(.15s + var(--i, 0) * 120ms);
+}
+
+/* دکمه‌ی انتهای نوار پیشرفت قرارداد */
+.dash-pop {
+    animation: dash-pop .45s cubic-bezier(.34, 1.56, .64, 1) 1s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dash-fade,
+    .dash-count,
+    .dash-reveal,
+    .dash-grow-y,
+    .dash-grow-x,
+    .dash-donut,
+    .dash-pop {
+        animation: none;
+    }
+}

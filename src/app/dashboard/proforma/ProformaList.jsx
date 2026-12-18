@@ -64,10 +64,10 @@ const STATUS_MAP = {
 function DetailItem({ label, children }) {
     return (
         <div className="flex flex-col gap-1 rounded-lg border border-cream-300 bg-cream-50 px-3 py-2.5 dark:border-night-700 dark:bg-night-800">
-            <dt className="text-[11px] text-night-700/60 dark:text-cream-50/50">
+            <dt className="text-[0.8rem] text-night-700/60 dark:text-cream-50/50">
                 {label}
             </dt>
-            <dd className="text-sm font-medium text-night-900 dark:text-cream-50">
+            <dd className="text-xs font-medium text-night-900 dark:text-cream-50">
                 {children}
             </dd>
         </div>
@@ -158,7 +158,7 @@ export default async function ProformaList({ searchParams }) {
                         }
                     >
                         <div>
-                            <dl className="grid grid-cols-2 gap-3 bg-amber-800/10 px-3 py-4 sm:grid-cols-3 sm:px-5 dark:bg-night-900/50">
+                            <dl className="grid grid-cols-2 gap-2 bg-amber-800/10 px-3 py-4 sm:grid-cols-6 sm:px-5 dark:bg-night-900/50">
                                 <DetailItem label="شماره پیش‌فاکتور">
                                     {proformaNumberLabel}
                                 </DetailItem>

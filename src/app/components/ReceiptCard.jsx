@@ -1,0 +1,126 @@
+// app/components/ReceiptCard.jsx
+import Accordion from "@/app/components/Accordion";
+import {
+    FaMoneyBillWave,
+    FaRegCalendarAlt,
+    FaRegClock,
+    FaFileContract,
+    FaUser,
+} from "react-icons/fa";
+import {
+    METHOD_LABELS,
+    formatDay,
+    formatTime,
+    formatRial,
+    fullName,
+} from "@/_lib/receipt";
+
+function DetailItem({ label, children, className = "" }) {
+    return (
+        <div
+            className={`flex flex-col gap-1 rounded-lg border border-cream-300 bg-cream-50 px-3 py-2.5 dark:border-night-700 dark:bg-night-800 ${className}`}
+        >
+            <dt className="text-[1rem] text-night-700/60 dark:text-cream-50/50">
+                {label}
+            </dt>
+            <dd className="text-xs font-medium text-night-900 dark:text-cream-50 break-words">
+                {children || "—"}
+            </dd>
+        </div>
+    );
+}
+
+export default function ReceiptCard({
+    receipt,
+    contractNumberLabel,
+    customerName = null,
+}) {
+    const methodLabel = METHOD_LABELS[receipt.method] ?? "—";
+    const creator = fullName(receipt.creator);
+
+    return (
+        <Accordion
+            summary={
+                <>
+                    <span
+                        aria-hidden="true"
+                        className="absolute inset-y-0 start-0 w-0.5 bg-emerald-600/80 border border-emerald-600"
+                    />
+
+                    <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-emerald-700/50 bg-emerald-100 text-emerald-700 sm:h-12 sm:w-12 dark:bg-emerald-500/20 dark:text-emerald-300">
+                        <FaMoneyBillWave />
+                    </span>
+
+                    <span className="block min-w-0">
+                        <span className="flex items-center gap-2 truncate text-base text-night-900 dark:text-cream-50">
+                            {formatRial(receipt.amount)}
+                        </span>
+                        <span className="mt-0.5 flex items-center gap-1.5 text-xs text-night-700/70 dark:text-cream-50/60">
+                            <FaFileContract className="shrink-0 h-2.5 w-2.5" />
+                            <span className="truncate">
+                                {customerName
+                                    ? `${customerName} — ${contractNumberLabel}`
+                                    : contractNumberLabel || "بدون قرارداد"}
+                            </span>
+                        </span>
+                    </span>
+
+                    <span className="order-last col-span-3 flex items-center justify-between gap-4 border-t border-cream-300/70 pt-3 sm:order-none sm:col-span-1 sm:justify-end sm:gap-5 sm:border-0 sm:pt-0 dark:border-night-700/70">
+                        <span className="inline-flex items-center gap-1.5 rounded-sm border border-emerald-600/40 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
+                            {methodLabel}
+                        </span>
+
+                        <span className="flex flex-col gap-1 text-[11px] text-night-700/70 dark:text-cream-50/60">
+                            <span className="inline-flex items-center gap-1.5">
+                                <FaRegCalendarAlt className="shrink-0 text-night-700/50 dark:text-cream-50/40" />
+                                {formatDay(receipt.payment_date)}
+                            </span>
+                            <span className="inline-flex items-center gap-1.5">
+                                <FaRegClock className="shrink-0 text-night-700/50 dark:text-cream-50/40" />
+                                {formatTime(receipt.payment_date)}
+                            </span>
+                        </span>
+                    </span>
+                </>
+            }
+        >
+            <div>
+                <dl className="grid grid-cols-2 gap-3 bg-amber-800/10 px-3 py-4 sm:grid-cols-6 sm:px-5 dark:bg-night-900/50">
+                    <DetailItem label="مبلغ وصولی">
+                        {formatRial(receipt.amount)}
+                    </DetailItem>
+                    <DetailItem label="روش پرداخت">{methodLabel}</DetailItem>
+                    <DetailItem label="مربوط به قرارداد">
+                        {contractNumberLabel}
+                    </DetailItem>
+                    {customerName && (
+                        <DetailItem label="مشتری">{customerName}</DetailItem>
+                    )}
+                    <DetailItem label="تاریخ پرداخت">
+                        {formatDay(receipt.payment_date)}
+                    </DetailItem>
+                    <DetailItem label="تاریخ ثبت">
+                        {formatDay(receipt.created_at)} —{" "}
+                        {formatTime(receipt.created_at)}
+                    </DetailItem>
+                    <DetailItem label="ثبت‌کننده">
+                        {creator ? (
+                            <span className="inline-flex items-center gap-1.5">
+                                <FaUser className="h-3 w-3 opacity-60" />
+                                {creator}
+                            </span>
+                        ) : (
+                            "—"
+                        )}
+                    </DetailItem>
+                    <DetailItem
+                        label="توضیحات"
+                        className="col-span-2 sm:col-span-3"
+                    >
+                        {receipt.note}
+                    </DetailItem>
+                </dl>
+            </div>
+        </Accordion>
+    );
+}

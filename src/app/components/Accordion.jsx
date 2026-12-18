@@ -15,7 +15,7 @@ export default function Accordion({
     return (
         <div
             dir="rtl"
-            className={`overflow-hidden rounded-sm border border-amber-800/30 bg-amber-800/5 dark:border-night-700 dark:bg-night-800 ${className}`}
+            className={`overflow-hidden rounded-sm border border-amber-800/30 bg-amber-800/5 dark:bg-night-700/50 dark:border-night-700  ${className}`}
         >
             <button
                 type="button"

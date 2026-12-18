@@ -24,7 +24,7 @@ export default async function DashboardPage({ searchParams }) {
     }
 
     return (
-        <div className="relative py-6 px-6 bg-white dark:bg-night-900 shadow-sm overflow-auto h-[calc(100vh-4rem)]">
+        <div className="relative py-6 px-4 bg-white dark:bg-night-900 shadow-sm overflow-auto h-[calc(100vh-4rem)]">
             <ProfileCard
                 profile={profile}
                 adminStats={adminStats}

@@ -3,8 +3,15 @@ import { almarai } from "@/app/_fonts/fonts";
 import Accordion from "@/app/components/Accordion";
 import PersianNumber from "@/app/components/PersianNumber";
 import ProformaCard from "@/app/components/ProformaCard";
+import ReceiptCard from "@/app/components/ReceiptCard";
 import { getContracts } from "@/_lib/services/contract-service";
 import { getCurrentProfile } from "@/_lib/services/profile-service";
+import {
+    RECEIPT_ALLOWED_CONTRACT_STATUSES,
+    RECEIPT_MANAGER_ROLES,
+    getBalanceState,
+} from "@/_lib/receipt";
+import Link from "next/link";
 import ContractActions from "./ContractActions";
 import ContractMenu from "./ContractMenu";
 import {
@@ -16,6 +23,7 @@ import {
     FaRegClock,
     FaTimesCircle,
     FaFileInvoiceDollar,
+    FaMoneyBillWave,
     FaTools,
 } from "react-icons/fa";
 
@@ -123,10 +131,10 @@ function formatNumber(value) {
 function DetailItem({ label, children }) {
     return (
         <div className="flex flex-col gap-1 rounded-lg border border-cream-300 bg-cream-50 px-3 py-2.5 dark:border-night-700 dark:bg-night-800">
-            <dt className="text-[11px] text-night-700/60 dark:text-cream-50/50">
+            <dt className="text-[0.8rem] text-night-700/60 dark:text-cream-50/50">
                 {label}
             </dt>
-            <dd className="text-sm font-medium text-night-900 dark:text-cream-50 break-words">
+            <dd className="text-xs font-medium text-night-900 dark:text-cream-50 break-words">
                 {children || "—"}
             </dd>
         </div>
@@ -215,6 +223,7 @@ export default async function ContractList({ searchParams }) {
 
     const viewerRole = profile?.role ?? "user";
     const canDelete = ["admin", "CommercialSpecialist"].includes(viewerRole);
+    const canAddReceipt = RECEIPT_MANAGER_ROLES.includes(viewerRole);
     const { contracts } = result;
 
     return (
@@ -227,6 +236,24 @@ export default async function ContractList({ searchParams }) {
                 const customer = contract.profiles ?? {};
                 const proformas = contract.proformas ?? [];
                 const equipment = contract.contract_equipment ?? [];
+                const receipts = contract.receipts ?? [];
+                // مانده از تابع contract_debt دیتابیس می‌آید (null برای قرارداد ابطال‌شده)
+                const balance =
+                    contract.balance === null || contract.balance === undefined
+                        ? null
+                        : Number(contract.balance);
+                const balanceState = getBalanceState(balance);
+                const paidTotal = receipts.reduce(
+                    (sum, r) => sum + Number(r.amount ?? 0),
+                    0,
+                );
+                const canReceive =
+                    canAddReceipt &&
+                    RECEIPT_ALLOWED_CONTRACT_STATUSES.includes(
+                        contract.status,
+                    ) &&
+                    balance !== null &&
+                    balance > 0;
                 const customerName =
                     `${customer.first_name ?? ""} ${
                         customer.last_name ?? ""
@@ -348,6 +375,22 @@ export default async function ContractList({ searchParams }) {
                                 <DetailItem label="مبلغ کل قرارداد">
                                     {formatRial(contract.total_amount)}
                                 </DetailItem>
+                                <DetailItem label="مانده حساب">
+                                    {balanceState ? (
+                                        <span className="flex flex-wrap items-center gap-2">
+                                            <span className={balanceState.text}>
+                                                {formatRial(balance)}
+                                            </span>
+                                            <span
+                                                className={`rounded-sm border px-1.5 py-0.5 text-[10px] font-medium ${balanceState.classes}`}
+                                            >
+                                                {balanceState.label}
+                                            </span>
+                                        </span>
+                                    ) : (
+                                        "—"
+                                    )}
+                                </DetailItem>
                                 <DetailItem label="تاریخ شروع">
                                     {formatDay(contract.start_date)}
                                 </DetailItem>
@@ -415,6 +458,55 @@ export default async function ContractList({ searchParams }) {
                                                 }
                                                 viewerRole={viewerRole}
                                                 isOwner={false}
+                                            />
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* وصولی‌ها */}
+                            <div className="border-t border-cream-300 bg-amber-800/5 px-4 py-4 sm:px-5 dark:border-night-700 dark:bg-night-900/60">
+                                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                                    <h4 className="flex items-center gap-2 text-sm font-semibold text-night-800 dark:text-cream-50">
+                                        <FaMoneyBillWave className="h-4 w-4" />
+                                        وصولی‌ها (
+                                        {receipts.length.toLocaleString(
+                                            "fa-IR",
+                                        )}
+                                        )
+                                    </h4>
+                                    {canReceive && (
+                                        <Link
+                                            href={`/dashboard/receipts/new?contract=${contract.id}`}
+                                            className="rounded-sm border border-blue-600/30 bg-blue-600/15 px-3 py-1 text-xs font-medium text-blue-600 dark:text-blue-300 shadow-sm transition-all duration-200 hover:-translate-y-0.5"
+                                        >
+                                            + ثبت وصولی
+                                        </Link>
+                                    )}
+                                </div>
+
+                                {receipts.length > 0 && (
+                                    <p className="mb-3 text-xs text-night-700/70 dark:text-cream-50/60 bg-emerald-500/20 border border-emerald-600/60 w-fit py-2 px-4 rounded-md">
+                                        جمع وصولی‌ها:{" "}
+                                        <span className="font-medium text-night-900 dark:text-cream-50">
+                                            {formatRial(paidTotal)}
+                                        </span>
+                                    </p>
+                                )}
+
+                                {receipts.length === 0 ? (
+                                    <p className="rounded-lg border border-dashed border-cream-300 bg-cream-50 px-3 py-4 text-center text-xs text-night-700/60 dark:border-night-700 dark:bg-night-800 dark:text-cream-50/50">
+                                        برای این قرارداد وصولی‌ای ثبت نشده.
+                                    </p>
+                                ) : (
+                                    <div className="space-y-3">
+                                        {receipts.map((r) => (
+                                            <ReceiptCard
+                                                key={r.id}
+                                                receipt={r}
+                                                contractNumberLabel={
+                                                    contractNumberLabel
+                                                }
                                             />
                                         ))}
                                     </div>

@@ -2,6 +2,18 @@
 import "server-only";
 import { getSupabase, throwIfError } from "./_shared";
 
+// ─── ساختار join کامل — مشترک بین getContracts و getContractsByUser ───
+const CONTRACT_FULL_SELECT = `
+    *,
+    profiles:user_id(first_name,last_name,phone,national_id,address),
+    contract_equipment(*),
+    proformas(*, profiles:user_id(first_name,last_name,phone)),
+    receipts(*, creator:created_by(first_name,last_name)),
+    balance:contract_balance,
+    paid:contract_paid,
+    approved:contract_approved_proformas
+`;
+
 export async function getContracts({
     page = 1,
     limit = 10,
@@ -14,14 +26,12 @@ export async function getContracts({
 
     let q = supabase
         .from("contracts")
-        .select(
-            `*,
-             profiles:user_id(first_name,last_name,phone,national_id,address),
-             contract_equipment(*),
-             proformas(*, profiles:user_id(first_name,last_name,phone))`,
-            { count: "exact" },
-        )
+        .select(CONTRACT_FULL_SELECT, { count: "exact" })
         .order("created_at", { ascending: false })
+        .order("payment_date", {
+            referencedTable: "receipts",
+            ascending: false,
+        })
         .order("created_at", { referencedTable: "proformas", ascending: false })
         .range(from, to);
 
@@ -39,13 +49,30 @@ export async function getContracts({
     };
 }
 
+export async function getContractsByUser(userId) {
+    const supabase = await getSupabase();
+    const { data, error } = await supabase
+        .from("contracts")
+        .select(CONTRACT_FULL_SELECT)
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false })
+        .order("payment_date", {
+            referencedTable: "receipts",
+            ascending: false,
+        })
+        .order("created_at", {
+            referencedTable: "proformas",
+            ascending: false,
+        });
+    throwIfError(error, "getContractsByUser");
+    return data ?? [];
+}
+
 export async function getContractById(id) {
     const supabase = await getSupabase();
     const { data, error } = await supabase
         .from("contracts")
-        .select(
-            "*, contract_equipment(*), profiles:user_id(first_name,last_name,phone,national_id,address)",
-        )
+        .select(CONTRACT_FULL_SELECT)
         .eq("id", id)
         .single();
     throwIfError(error, "getContractById");
@@ -137,18 +164,6 @@ export async function createReceipt(payload) {
         .single();
     throwIfError(error, "createReceipt");
     return data.id;
-}
-// اضافه به lib/services/contract-service.js
-
-export async function getContractsByUser(userId) {
-    const supabase = await getSupabase();
-    const { data, error } = await supabase
-        .from("contracts")
-        .select(`*, profiles:user_id(first_name,last_name,phone)`)
-        .eq("user_id", userId)
-        .order("created_at", { ascending: false });
-    throwIfError(error, "getContractsByUser");
-    return data ?? [];
 }
 
 export async function getContractStatusCounts(userId) {

@@ -30,10 +30,10 @@ function InfoRow({ icon, label, children }) {
                 {icon}
             </span>
             <div className="min-w-0 flex-1">
-                <p className="text-[11px] text-night-700/60 dark:text-cream-50/50">
+                <p className="text-[0.8rem] text-night-700/60 dark:text-cream-50/50">
                     {label}
                 </p>
-                <p className="mt-0.5 truncate text-sm font-medium text-night-900 dark:text-cream-50">
+                <p className="mt-0.5 truncate text-xs font-medium text-night-900 dark:text-cream-50">
                     {children || "—"}
                 </p>
             </div>
