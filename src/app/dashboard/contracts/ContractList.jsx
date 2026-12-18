@@ -128,13 +128,15 @@ function formatNumber(value) {
     return value != null ? Number(value).toLocaleString("fa-IR") : "—";
 }
 
-function DetailItem({ label, children }) {
+function DetailItem({ label, children, customClass }) {
     return (
-        <div className="flex flex-col gap-1 rounded-lg border border-cream-300 bg-cream-50 px-3 py-2.5 dark:border-night-700 dark:bg-night-800">
-            <dt className="text-[0.8rem] text-night-700/60 dark:text-cream-50/50">
+        <div
+            className={`flex flex-col gap-1 rounded-lg border border-cream-300 bg-cream-50 p-1.5 sm:px-3 sm:py-2.5 dark:border-night-700 dark:bg-night-800 ${customClass}`}
+        >
+            <dt className="text-[0.5rem] sm:text-xs text-night-700/60 dark:text-cream-50/50">
                 {label}
             </dt>
-            <dd className="text-xs font-medium text-night-900 dark:text-cream-50 break-words">
+            <dd className="text-[0.5rem] sm:text-sm sm:font-medium text-night-900 dark:text-cream-50 break-words">
                 {children || "—"}
             </dd>
         </div>
@@ -274,21 +276,21 @@ export default async function ContractList({ searchParams }) {
                     <Accordion
                         key={contract.id}
                         summary={
-                            <>
+                            <div className="flex items-center justify-center gap-1">
                                 <span
                                     aria-hidden="true"
                                     className={`absolute inset-y-0 start-0 w-0.5 ${statusInfo.stripe}`}
                                 />
 
-                                <span className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-sky-700/50 bg-sky-100 font-bold text-sky-700 sm:h-12 sm:w-12 dark:bg-sky-500/20 dark:text-sky-300">
+                                <span className="relative ml-2 flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full border border-sky-700/50 bg-sky-100 sm:font-bold text-sky-700 sm:h-12 sm:w-12 dark:bg-sky-500/20 dark:text-sky-300">
                                     {initial}
                                 </span>
 
-                                <span className="block min-w-0">
-                                    <span className="flex items-center gap-2 truncate text-base text-night-900 dark:text-cream-50">
+                                <span className="flex flex-col min-w-0">
+                                    <span className="flex items-center gap-2 truncate text-sm sm:text-base text-night-900 dark:text-cream-50">
                                         {customerName}
                                     </span>
-                                    <span className="mt-0.5 flex items-center gap-1.5 text-xs text-night-700/70 dark:text-cream-50/60">
+                                    <span className="flex items-center gap-1 text-[0.5rem] sm:text-xs text-night-700/70 dark:text-cream-50/60">
                                         <FaFileContract className="shrink-0" />
                                         <span className="truncate">
                                             سطح خدمات: {serviceLabel}
@@ -296,14 +298,14 @@ export default async function ContractList({ searchParams }) {
                                     </span>
                                 </span>
 
-                                <span className="order-last col-span-3 flex items-center justify-between gap-4 border-t border-cream-300/70 pt-3 sm:order-none sm:col-span-1 sm:justify-end sm:gap-5 sm:border-0 sm:pt-0 dark:border-night-700/70">
+                                <span className="col-span-3 mr-auto flex items-center justify-between gap-4 border-t border-cream-300/70 sm:col-span-1 sm:justify-end sm:gap-5 sm:border-0 sm:pt-0 dark:border-night-700/70">
                                     <span
-                                        className={`inline-flex items-center gap-1.5 rounded-sm border px-2.5 py-1 text-[11px] font-medium ${statusInfo.classes}`}
+                                        className={`inline-flex items-center gap-1 sm:gap-1.5 rounded-sm border px-1 sm:px-2.5 py-1 text-[0.5rem] sm:text-[11px] sm:font-medium ${statusInfo.classes}`}
                                     >
                                         {statusInfo.icon} {statusInfo.label}
                                     </span>
 
-                                    <span className="flex flex-col gap-1 text-[11px] text-night-700/70 dark:text-cream-50/60">
+                                    <span className="flex flex-col text-[0.6rem] sm:text-xs text-night-700/70 dark:text-cream-50/60">
                                         <span className="inline-flex items-center gap-1.5">
                                             <FaRegCalendarAlt className="shrink-0 text-night-700/50 dark:text-cream-50/40" />
                                             از {formatDay(contract.start_date)}
@@ -314,7 +316,7 @@ export default async function ContractList({ searchParams }) {
                                         </span>
                                     </span>
                                 </span>
-                            </>
+                            </div>
                         }
                     >
                         <div>
@@ -328,7 +330,7 @@ export default async function ContractList({ searchParams }) {
 
                                 {phone && (
                                     <span className="inline-flex items-center gap-1.5">
-                                        <FaPhoneAlt className="text-[11px]" />
+                                        <FaPhoneAlt className="text-[0.8rem]" />
                                         <a
                                             href={`tel:${phone}`}
                                             dir="ltr"
@@ -355,7 +357,7 @@ export default async function ContractList({ searchParams }) {
                             </div>
 
                             {/* اطلاعات کامل قرارداد — گرید ۵تایی */}
-                            <dl className="grid grid-cols-2 gap-3 bg-amber-800/10 px-3 py-4 sm:grid-cols-3 sm:px-5 lg:grid-cols-5 dark:bg-night-900/50">
+                            <dl className="grid grid-cols-4 gap-1 sm:gap-3 bg-amber-800/10 px-3 py-4 sm:grid-cols-3 sm:px-5 lg:grid-cols-5 dark:bg-night-900/50">
                                 <DetailItem label="مدت قرارداد">
                                     {contract.duration_months
                                         ? `${contract.duration_months.toLocaleString(
@@ -375,14 +377,17 @@ export default async function ContractList({ searchParams }) {
                                 <DetailItem label="مبلغ کل قرارداد">
                                     {formatRial(contract.total_amount)}
                                 </DetailItem>
-                                <DetailItem label="مانده حساب">
+                                <DetailItem
+                                    customClass="order-last sm:order-0 col-span-2 sm:col-span-1"
+                                    label="مانده حساب"
+                                >
                                     {balanceState ? (
-                                        <span className="flex flex-wrap items-center gap-2">
+                                        <span className="flex items-center gap-2">
                                             <span className={balanceState.text}>
                                                 {formatRial(balance)}
                                             </span>
                                             <span
-                                                className={`rounded-sm border px-1.5 py-0.5 text-[10px] font-medium ${balanceState.classes}`}
+                                                className={`rounded-sm border px-1 sm:px-1.5 py-0.5 text-[0.6rem] sm:font-medium ${balanceState.classes}`}
                                             >
                                                 {balanceState.label}
                                             </span>
@@ -397,10 +402,13 @@ export default async function ContractList({ searchParams }) {
                                 <DetailItem label="تاریخ پایان">
                                     {formatDay(contract.end_date)}
                                 </DetailItem>
-                                <DetailItem label="تاریخ ثبت">
-                                    {formatDateTime(contract.created_at)}
+                                <DetailItem>
+                                    ثیت در{formatDateTime(contract.created_at)}
                                 </DetailItem>
-                                <DetailItem label="تاریخ بروزرسانی">
+                                <DetailItem
+                                    customClass="order-last sm:order-0 col-span-2 sm:col-span-1"
+                                    label="تاریخ بروزرسانی"
+                                >
                                     {formatDateTime(contract.updated_at)}
                                 </DetailItem>
                             </dl>
@@ -408,10 +416,10 @@ export default async function ContractList({ searchParams }) {
                             {/* آدرس — یک سطر کامل */}
                             <div className="border-t border-cream-300 bg-amber-800/5 px-3 py-3 sm:px-5 dark:border-night-700 dark:bg-night-900/60">
                                 <div className="rounded-lg border border-cream-300 bg-cream-50 px-3 py-2.5 dark:border-night-700 dark:bg-night-800">
-                                    <dt className="text-[11px] text-night-700/60 dark:text-cream-50/50">
+                                    <dt className="text-[0.5rem] text-night-700/60 dark:text-cream-50/50">
                                         آدرس
                                     </dt>
-                                    <dd className="mt-1 text-sm font-medium text-night-900 dark:text-cream-50">
+                                    <dd className="mt-1 text-xs sm:text-sm sm:font-medium text-night-900 dark:text-cream-50">
                                         {contract.address || "—"}
                                     </dd>
                                 </div>
@@ -422,7 +430,7 @@ export default async function ContractList({ searchParams }) {
                                 <h4 className="mb-3 flex items-center gap-2 text-sm font-semibold text-night-800 dark:text-cream-50">
                                     <FaTools className="h-4 w-4" />
                                     تجهیزات (
-                                    {equipment.length.toLocaleString("fa-IR")})
+                                    {equipment.length.toLocaleString("fa-IR")} )
                                 </h4>
                                 <EquipmentTable equipment={equipment} />
                             </div>
@@ -441,7 +449,7 @@ export default async function ContractList({ searchParams }) {
                                 <h4 className="mb-3 flex items-center gap-2 text-sm font-semibold text-night-800 dark:text-cream-50">
                                     <FaFileInvoiceDollar className="h-4 w-4" />
                                     پیش‌فاکتورها (
-                                    {proformas.length.toLocaleString("fa-IR")})
+                                    {proformas.length.toLocaleString("fa-IR")} )
                                 </h4>
                                 {proformas.length === 0 ? (
                                     <p className="rounded-lg border border-dashed border-cream-300 bg-cream-50 px-3 py-4 text-center text-xs text-night-700/60 dark:border-night-700 dark:bg-night-800 dark:text-cream-50/50">
@@ -486,7 +494,7 @@ export default async function ContractList({ searchParams }) {
                                 </div>
 
                                 {receipts.length > 0 && (
-                                    <p className="mb-3 text-xs text-night-700/70 dark:text-cream-50/60 bg-emerald-500/20 border border-emerald-600/60 w-fit py-2 px-4 rounded-md">
+                                    <p className="mb-3 text-[0.6rem] sm:text-sm text-night-700/70 dark:text-cream-50/60 bg-emerald-500/20 border border-emerald-600/60 w-fit py-1 py-2 px-2 sm:px-4 rounded-md">
                                         جمع وصولی‌ها:{" "}
                                         <span className="font-medium text-night-900 dark:text-cream-50">
                                             {formatRial(paidTotal)}

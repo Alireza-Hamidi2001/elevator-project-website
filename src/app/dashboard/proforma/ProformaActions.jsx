@@ -98,15 +98,15 @@ export default function ProformaActions({
     if (buttons.length === 0) return null;
 
     return (
-        <div className="flex flex-col items-start gap-2">
-            <div className="flex flex-wrap gap-2">
+        <div className="flex flex-col items-center sm:items-start gap-2">
+            <div className="flex flex-wrap justify-between  gap-2">
                 {buttons.map((b) => (
                     <button
                         key={b.status}
                         type="button"
                         disabled={pending}
                         onClick={() => run(b.status)}
-                        className={`inline-flex items-center gap-1.5 rounded-sm border px-3 py-1.5 text-xs font-medium transition-all disabled:cursor-not-allowed disabled:opacity-50 ${b.cls}`}
+                        className={`inline-flex items-center gap-1.5 rounded-sm border px-3 py-1.5 text-[0.5rem] sm:text-xs font-medium transition-all disabled:cursor-not-allowed disabled:opacity-50 ${b.cls}`}
                     >
                         {b.icon}
                         {b.label}

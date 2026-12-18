@@ -15,17 +15,17 @@ export default function Accordion({
     return (
         <div
             dir="rtl"
-            className={`overflow-hidden rounded-sm border border-amber-800/30 bg-amber-800/5 dark:bg-night-700/50 dark:border-night-700  ${className}`}
+            className={`overflow-hidden rounded-sm b0order border-amber-800/30 bg-amber-800/5 dark:bg-night-700/50 dark:border-night-700  ${className}`}
         >
             <button
                 type="button"
                 onClick={() => setOpen((v) => !v)}
                 aria-expanded={open}
-                className="relative grid w-full cursor-pointer list-none grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-3 px-4 py-3.5 text-right transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-500/60 sm:grid-cols-[auto_1fr_auto_auto] sm:gap-x-4 sm:px-5"
+                className="relative grid w-full cursor-pointer list-none grid-cols-[1fr_auto] items-center justify-between gap-x-3 gap-y-3 p-3 sm:px-4 sm:py-3.5 text-right transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-500/60 sm:gap-x-4"
             >
                 {summary}
 
-                <span className="flex h-8 w-8 items-center justify-center rounded-full border border-amber-800/30 bg-amber-800/15 text-night-700/70 dark:border-white/20 dark:bg-night-700 dark:text-cream-50/70">
+                <span className="flex h-6 sm:h-10 w-6 sm:w-10 items-center justify-center rounded-full border border-amber-800/30 bg-amber-800/15 text-night-700/70 dark:border-white/20 dark:bg-night-700 dark:text-cream-50/70">
                     <FaChevronDown
                         className={`text-xs transition-transform duration-300 motion-reduce:transition-none ${
                             open ? "rotate-180" : ""
