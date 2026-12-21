@@ -87,7 +87,7 @@ export default async function ProformaList({ searchParams }) {
 
     let result;
     try {
-        result = await getProformas({ page, limit, status , q });
+        result = await getProformas({ page, limit, status, q });
     } catch (error) {
         console.error("ProformaList:", error);
         return (
@@ -109,14 +109,12 @@ export default async function ProformaList({ searchParams }) {
                         p.profiles?.last_name ?? ""
                     }`.trim() || "کاربر نامشخص";
                 const contractNumberLabel = p.contracts?.contract_number
-                    ? `${Number(
-                          p.contracts.contract_number,
-                      ).toLocaleString("fa-IR")}`
+                    ? `${Number(p.contracts.contract_number).toLocaleString(
+                          "fa-IR",
+                      )}`
                     : "قرارداد بدون شماره";
                 const proformaNumberLabel = p.proforma_number
-                    ? `${Number(
-                          p.proforma_number,
-                      ).toLocaleString("fa-IR")}`
+                    ? `${Number(p.proforma_number).toLocaleString("fa-IR")}`
                     : "پیش‌فاکتور بدون شماره";
 
                 return (
@@ -133,12 +131,15 @@ export default async function ProformaList({ searchParams }) {
                                 </span>
                                 <span className="flex flex-col min-w-0">
                                     <span className="flex items-center gap-2 truncate text-[0.6rem] sm:text-base text-night-900 dark:text-cream-50">
-                                        {proformaNumberLabel}
+                                        پیش فاکتور شماره {proformaNumberLabel} -
+                                        <p className="opacity-60 text-xs">
+                                            از قرارداد شماره{" "}
+                                            {contractNumberLabel}{" "}
+                                        </p>
                                     </span>
                                     <span className="flex items-center gap-1.5 text-[0.5rem] sm:text-xs text-night-700/70 dark:text-cream-50/60">
                                         <div className="flex  flex-col sm:flex-row sm:gap-2 truncate">
-                                            <p>&bull; {customerName}</p>
-                                            &bull; {contractNumberLabel}
+                                            <p>{customerName}</p>
                                         </div>
                                     </span>
                                 </span>

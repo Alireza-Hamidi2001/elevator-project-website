@@ -24,14 +24,14 @@ export default function ReceiptsPage({ searchParams }) {
                     </div>
                     <a
                         href="/dashboard/receipts/new"
-                        className="rounded-sm border border-blue-600/30 bg-blue-600/15 px-4 py-1.5 text-sm font-medium text-blue-500 shadow-sm transition-all duration-200 hover:-translate-y-0.5"
+                        className="rounded-sm border border-blue-600/30 bg-blue-600/15 px-4 py-1.5 text-sm text-blue-500 shadow-sm transition-all duration-200 hover:-translate-y-0.5"
                     >
                         + ثبت وصولی
                     </a>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
-                    <ListSearch placeholder="جستجو بر اساس نام مشتری، شماره قرارداد یا توضیحات..." />
+                    <ListSearch placeholder="نام مشتری، شماره همراه، کد ملی" />
                     <ExportExcelButtonServer
                         href="/api/export/receipts"
                         searchParams={searchParams}
@@ -39,11 +39,7 @@ export default function ReceiptsPage({ searchParams }) {
                     />
                 </div>
 
-                <Suspense
-                    fallback={<Fallback message="در حال دریافت وصولی‌ها" />}
-                >
-                    <ReceiptList searchParams={searchParams} />
-                </Suspense>
+                <ReceiptList searchParams={searchParams} />
             </div>
         </div>
     );

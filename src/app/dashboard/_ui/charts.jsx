@@ -1,4 +1,6 @@
 // app/dashboard/_ui/charts.jsx
+// نمودارها روی سرور و با SVG/CSS ساخته می‌شوند → هیچ کتابخانه‌ی نمودار (recharts) در باندل کلاینت نیست.
+// حرکت‌ها در dashboard.css هستند. Tooltip با CSS (hover و focus، یعنی روی موبایل با لمس).
 import { Count, MUTED, STRONG, nf, nfCompact } from "./primitives";
 
 /* ───────── دونات ───────── */

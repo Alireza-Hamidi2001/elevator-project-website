@@ -5,12 +5,15 @@ import { almarai } from "@/app/_fonts/fonts";
 function ContractCardSkeleton() {
     return (
         <div className="overflow-hidden rounded-sm border border-amber-800/30 bg-amber-800/5 dark:border-night-700 dark:bg-night-800">
+            {/* خلاصه‌ی Accordion — همان گرید و پدینگ */}
             <div className="relative grid w-full grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-3 px-4 py-3.5 text-right sm:grid-cols-[auto_1fr_auto_auto] sm:gap-x-4 sm:px-5">
+                {/* نوار وضعیت */}
                 <span
                     aria-hidden="true"
                     className="absolute inset-y-0 start-0 w-0.5 bg-gray-300 dark:bg-night-700"
                 />
 
+                {/* آواتار ۴۸×۴۸ */}
                 <Skeleton
                     variant="circle"
                     width={48}
@@ -18,6 +21,7 @@ function ContractCardSkeleton() {
                     className="shrink-0"
                 />
 
+                {/* نام مشتری + شماره قرارداد */}
                 <div className="min-w-0 space-y-2">
                     <Skeleton
                         variant="text"
@@ -26,11 +30,12 @@ function ContractCardSkeleton() {
                     />
                     <Skeleton
                         variant="text"
-                        width={110}
-                        height={12}
+                        width={130}
+                        height={13}
                     />
                 </div>
 
+                {/* پیل وضعیت + تاریخ‌ها */}
                 <div className="order-last col-span-3 flex items-center justify-between gap-4 border-t border-cream-300/70 pt-3 sm:order-none sm:col-span-1 sm:justify-end sm:gap-5 sm:border-0 sm:pt-0 dark:border-night-700/70">
                     <Skeleton
                         variant="rect"
@@ -52,6 +57,7 @@ function ContractCardSkeleton() {
                     </div>
                 </div>
 
+                {/* دکمه‌ی شورون */}
                 <span className="flex h-8 w-8 items-center justify-center rounded-full border border-amber-800/30 bg-amber-800/15 dark:border-white/20 dark:bg-night-700">
                     <Skeleton
                         variant="circle"
@@ -83,6 +89,22 @@ export default function Loading() {
                     <span className="rounded-sm border border-blue-600/30 bg-blue-600/15 px-4 py-1.5 text-sm font-medium text-blue-500 shadow-sm">
                         + قرارداد جدید
                     </span>
+                </div>
+
+                {/* سرچ + خروجی اکسل — skeleton */}
+                <div className="flex justify-between items-center gap-3">
+                    <Skeleton
+                        variant="rect"
+                        width="60%"
+                        height={44}
+                        className="rounded-md"
+                    />
+                    <Skeleton
+                        variant="rect"
+                        width={120}
+                        height={44}
+                        className="rounded-md"
+                    />
                 </div>
 
                 {/* لیست قراردادها — skeleton */}

@@ -117,7 +117,7 @@ export default function ContractSearchSelect({
     return (
         <div
             ref={ref}
-            className="relative"
+            className="relative bg-cream-200/50 dark:bg-night-700/50"
         >
             <input
                 type="hidden"
@@ -130,7 +130,7 @@ export default function ContractSearchSelect({
                 aria-haspopup="listbox"
                 aria-expanded={open}
                 onClick={() => setOpen((p) => !p)}
-                className={`w-full flex items-center justify-between px-3 py-2 text-sm rounded-md border transition-all duration-300 outline-none focus:ring-1 ${
+                className={`w-full flex items-center justify-between px-3 py-1.5 text-sm rounded-md border transition-all duration-300 outline-none focus:ring-1 ${
                     error
                         ? "border-red-500 focus:ring-red-500/50"
                         : "border-night-700/10 dark:border-cream-50/10 focus:ring-blue-500/50 hover:border-night-700/30 dark:hover:border-cream-50/30"
@@ -157,7 +157,7 @@ export default function ContractSearchSelect({
                     </span>
                 ) : (
                     <span className="text-night-700/40 dark:text-cream-50/40">
-                        انتخاب قرارداد...
+                        قرارداد موردنظر را انتخاب کنید
                     </span>
                 )}
                 <span className="border border-amber-800/30 dark:border-white/20 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-amber-800/10 text-night-700/70 dark:bg-night-700 dark:text-cream-50/70">

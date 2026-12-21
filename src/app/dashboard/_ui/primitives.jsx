@@ -1,5 +1,4 @@
 // app/dashboard/_ui/primitives.jsx
-// المان‌های مشترک داشبورد. همه Server Component هستند → صفر جاوااسکریپت اضافه برای کلاینت.
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -85,6 +84,16 @@ export const TONES = {
         bar: "bg-night-700/40",
         hex: "#64748b",
     },
+};
+
+export const METHOD_LABELS = {
+    cash: "نقد",
+    card: "کارت",
+    pos: "کارت‌خوان",
+    transfer: "انتقال بانکی",
+    cheque: "چک",
+    online: "پرداخت آنلاین",
+    other: "سایر",
 };
 
 export const ROLE_LABELS = {

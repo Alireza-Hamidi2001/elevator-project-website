@@ -1,6 +1,4 @@
 // app/dashboard/_member/MemberSections.jsx
-// بخش‌های داشبورد «کاربر عادی» و «تکنسین».
-// داده‌ی کاربر عادی با RLS فقط مال خودش است؛ هیچ فیلتر امنیتی دستی لازم نیست.
 import Link from "next/link";
 import {
     FaCalendarAlt,
@@ -22,6 +20,7 @@ import {
     Bone,
     CURRENCY,
     Card,
+    Count,
     DonutSkeleton,
     EmptyState,
     INNER,
@@ -110,15 +109,22 @@ export async function MemberStat({ kind, userId }) {
                     value={Math.max(0, billing.balance)}
                     sub={
                         billing.balance < 0
-                            ? `اضافه‌پرداخت: ${nfCompact.format(-billing.balance)} ${CURRENCY}`
-                            : `از مجموع ${nfCompact.format(billing.debt)} ${CURRENCY} بدهی`
+                            ? `اضافه‌پرداخت: ${nfCompact.format(
+                                  -billing.balance,
+                              )} ${CURRENCY}`
+                            : `از مجموع ${nfCompact.format(
+                                  billing.debt,
+                              )} ${CURRENCY} بدهی`
                     }
                 />
             );
         case "paid": {
             const pct =
                 billing.debt > 0
-                    ? Math.min(100, Math.round((billing.paid / billing.debt) * 100))
+                    ? Math.min(
+                          100,
+                          Math.round((billing.paid / billing.debt) * 100),
+                      )
                     : null;
             return (
                 <StatTile
@@ -128,7 +134,11 @@ export async function MemberStat({ kind, userId }) {
                     unit={CURRENCY}
                     label="مجموع پرداختی"
                     value={billing.paid}
-                    sub={pct === null ? "هنوز پرداختی ثبت نشده" : `${nf.format(pct)}٪ از بدهی پرداخت شده`}
+                    sub={
+                        pct === null
+                            ? "هنوز پرداختی ثبت نشده"
+                            : `${nf.format(pct)}٪ از بدهی پرداخت شده`
+                    }
                 />
             );
         }
@@ -183,7 +193,10 @@ export async function ContractCard({ userId }) {
                     هنوز قراردادی برای شما ثبت نشده است.
                 </EmptyState>
             ) : (
-                <ContractBody c={c} others={ov.otherContracts} />
+                <ContractBody
+                    c={c}
+                    others={ov.otherContracts}
+                />
             )}
         </Card>
     );
@@ -191,7 +204,8 @@ export async function ContractCard({ userId }) {
 
 function ContractBody({ c, others }) {
     const t = TONES[CONTRACT_TONE[c.tone]];
-    const showBar = c.progress !== null && ["ok", "warning", "expired"].includes(c.tone);
+    const showBar =
+        c.progress !== null && ["ok", "warning", "expired"].includes(c.tone);
     const pct = showBar ? Math.round(c.progress) : 0;
 
     return (
@@ -216,10 +230,17 @@ function ContractBody({ c, others }) {
             {showBar ? (
                 <div className="mt-6">
                     <div className="flex items-end justify-between gap-3">
-                        <div className={`flex items-baseline gap-1 font-bold ${t.text}`}>
-                            <Count3 value={pct} />
+                        <div
+                            className={`flex items-baseline gap-1 font-bold ${t.text}`}
+                        >
+                            <Count
+                                value={pct}
+                                className="text-4xl leading-none"
+                            />
                             <span className="text-lg leading-none">٪</span>
-                            <span className={`ms-1 text-xs font-medium ${MUTED}`}>
+                            <span
+                                className={`ms-1 text-xs font-medium ${MUTED}`}
+                            >
                                 از زمان قرارداد سپری شده
                             </span>
                         </div>
@@ -246,15 +267,20 @@ function ContractBody({ c, others }) {
                         <span
                             aria-hidden="true"
                             className="dash-pop absolute top-1/2 h-5 w-5 -translate-y-1/2 rounded-full border-[3px] bg-white dark:bg-night-900 ltr:-translate-x-1/2 rtl:translate-x-1/2"
-                            style={{ insetInlineStart: `${pct}%`, borderColor: t.hex }}
+                            style={{
+                                insetInlineStart: `${pct}%`,
+                                borderColor: t.hex,
+                            }}
                         />
                     </div>
                 </div>
             ) : (
                 c.tone === "draft" && (
-                    <p className={`mt-6 rounded-xl border border-dashed border-blue-700/30 p-4 text-sm leading-7 ${MUTED}`}>
-                        این قرارداد هنوز فعال نشده است. پس از تأیید، پیشرفت زمان آن در همین
-                        بخش نمایش داده می‌شود.
+                    <p
+                        className={`mt-6 rounded-xl border border-dashed border-blue-700/30 p-4 text-sm leading-7 ${MUTED}`}
+                    >
+                        این قرارداد هنوز فعال نشده است. پس از تأیید، پیشرفت زمان
+                        آن در همین بخش نمایش داده می‌شود.
                     </p>
                 )
             )}
@@ -284,10 +310,6 @@ function ContractBody({ c, others }) {
     );
 }
 
-// شمارنده‌ی درصد با فونت درشت
-import { Count } from "../_ui/primitives";
-const Count3 = ({ value }) => <Count value={value} className="text-4xl leading-none" />;
-
 export function ContractSkeleton() {
     return (
         <SkelCard>
@@ -311,17 +333,34 @@ export async function AccountCard({ userId }) {
     if (!ov) return <LoadError />;
     const { debt, paid, balance } = ov.billing;
 
-    const pct = debt > 0 ? Math.max(0, Math.min(100, Math.round((paid / debt) * 100))) : 0;
+    const pct =
+        debt > 0
+            ? Math.max(0, Math.min(100, Math.round((paid / debt) * 100)))
+            : 0;
     const items = [
         { key: "debt", label: "کل بدهی", value: debt, color: TONES.info.hex },
         { key: "paid", label: "پرداخت‌شده", value: paid, color: TONES.ok.hex },
         balance < 0
-            ? { key: "over", label: "اضافه‌پرداخت", value: -balance, color: TONES.info.hex }
-            : { key: "balance", label: "مانده", value: balance, color: TONES.warning.hex },
+            ? {
+                  key: "over",
+                  label: "اضافه‌پرداخت",
+                  value: -balance,
+                  color: TONES.info.hex,
+              }
+            : {
+                  key: "balance",
+                  label: "مانده",
+                  value: balance,
+                  color: TONES.warning.hex,
+              },
     ];
 
     return (
-        <Card title="وضعیت حساب" hint="بر اساس قراردادهای تأییدشده" icon={FaWallet}>
+        <Card
+            title="وضعیت حساب"
+            hint="بر اساس قراردادهای تأییدشده"
+            icon={FaWallet}
+        >
             {debt <= 0 && paid <= 0 ? (
                 <EmptyState icon={FaCheckCircle}>
                     هنوز مبلغی برای پرداخت ثبت نشده است.
@@ -330,14 +369,28 @@ export async function AccountCard({ userId }) {
                 <>
                     <DonutChart
                         segments={[
-                            { key: "paid", label: "پرداخت‌شده", value: Math.min(paid, debt), color: TONES.ok.hex },
-                            { key: "rest", label: "مانده", value: Math.max(0, balance), color: TONES.warning.hex },
+                            {
+                                key: "paid",
+                                label: "پرداخت‌شده",
+                                value: Math.min(paid, debt),
+                                color: TONES.ok.hex,
+                            },
+                            {
+                                key: "rest",
+                                label: "مانده",
+                                value: Math.max(0, balance),
+                                color: TONES.warning.hex,
+                            },
                         ]}
                         centerValue={pct}
                         centerSuffix="٪"
                         centerLabel="پرداخت‌شده"
                     />
-                    <Legend className="mt-5" items={items} formatValue={money} />
+                    <Legend
+                        className="mt-5"
+                        items={items}
+                        formatValue={money}
+                    />
                 </>
             )}
         </Card>
@@ -359,7 +412,9 @@ export async function MemberProformasCard({ userId }) {
             action={<SeeAll href={ROUTES.proformas} />}
         >
             {items.length === 0 ? (
-                <EmptyState icon={FaCheckCircle}>پیش‌فاکتوری در انتظار شما نیست.</EmptyState>
+                <EmptyState icon={FaCheckCircle}>
+                    پیش‌فاکتوری در انتظار شما نیست.
+                </EmptyState>
             ) : (
                 <>
                     <ul className="space-y-2">
@@ -372,17 +427,26 @@ export async function MemberProformasCard({ userId }) {
                                     <span
                                         className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${TONES.warning.soft} ${TONES.warning.text}`}
                                     >
-                                        <FaFileInvoiceDollar className="h-4 w-4" aria-hidden="true" />
+                                        <FaFileInvoiceDollar
+                                            className="h-4 w-4"
+                                            aria-hidden="true"
+                                        />
                                     </span>
                                     <div className="min-w-0 flex-1">
-                                        <p className={`truncate text-sm font-medium ${STRONG}`}>
+                                        <p
+                                            className={`truncate text-sm font-medium ${STRONG}`}
+                                        >
                                             {p.title || "پیش‌فاکتور"}
                                         </p>
-                                        <p className={`mt-0.5 truncate text-[11px] ${MUTED}`}>
+                                        <p
+                                            className={`mt-0.5 truncate text-[11px] ${MUTED}`}
+                                        >
                                             {formatDate(p.created_at)}
                                         </p>
                                     </div>
-                                    <span className={`shrink-0 text-xs font-bold ${STRONG}`}>
+                                    <span
+                                        className={`shrink-0 text-xs font-bold ${STRONG}`}
+                                    >
                                         {nfCompact.format(p.amount)}
                                     </span>
                                 </Link>
@@ -391,7 +455,8 @@ export async function MemberProformasCard({ userId }) {
                     </ul>
                     {count > items.length && (
                         <p className={`mt-3 text-center text-xs ${MUTED}`}>
-                            {nf.format(count - items.length)} پیش‌فاکتور دیگر هم در انتظار است.
+                            {nf.format(count - items.length)} پیش‌فاکتور دیگر هم
+                            در انتظار است.
                         </p>
                     )}
                 </>
@@ -413,27 +478,43 @@ export async function ReceiptsCard({ userId }) {
             icon={FaReceipt}
         >
             {ov.receipts.length === 0 ? (
-                <EmptyState icon={FaReceipt}>هنوز پرداختی ثبت نشده است.</EmptyState>
+                <EmptyState icon={FaReceipt}>
+                    هنوز پرداختی ثبت نشده است.
+                </EmptyState>
             ) : (
                 <ul className="space-y-2">
                     {ov.receipts.map((r) => (
-                        <li key={r.id} className={`${ROW} ${ROW_NEUTRAL}`}>
+                        <li
+                            key={r.id}
+                            className={`${ROW} ${ROW_NEUTRAL}`}
+                        >
                             <span
                                 className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${TONES.ok.soft} ${TONES.ok.text}`}
                             >
-                                <FaReceipt className="h-4 w-4" aria-hidden="true" />
+                                <FaReceipt
+                                    className="h-4 w-4"
+                                    aria-hidden="true"
+                                />
                             </span>
                             <div className="min-w-0 flex-1">
-                                <p className={`truncate text-sm font-medium ${STRONG}`}>
-                                    {METHOD_LABELS[r.method] ?? r.method ?? "پرداخت"}
+                                <p
+                                    className={`truncate text-sm font-medium ${STRONG}`}
+                                >
+                                    {METHOD_LABELS[r.method] ??
+                                        r.method ??
+                                        "پرداخت"}
                                 </p>
-                                <p className={`mt-0.5 truncate text-[11px] ${MUTED}`}>
+                                <p
+                                    className={`mt-0.5 truncate text-[11px] ${MUTED}`}
+                                >
                                     {formatDate(r.payment_date)}
                                 </p>
                             </div>
                             <span
                                 className={`shrink-0 text-xs font-bold ${TONES.ok.text}`}
-                                title={`${nf.format(Math.round(r.amount))} ${CURRENCY}`}
+                                title={`${nf.format(
+                                    Math.round(r.amount),
+                                )} ${CURRENCY}`}
                             >
                                 {nfCompact.format(r.amount)}
                             </span>
@@ -449,17 +530,34 @@ export const ReceiptsSkeleton = () => <ListSkeleton rows={4} />;
 /* ═════════════ اطلاعات پروفایل (بدون واکشی؛ از profile) ═════════════ */
 export function ProfileInfoCard({ profile }) {
     const items = [
-        { icon: FaPhone, label: "شماره تلفن", value: profile.phone, ltr: true, numeric: true },
-        { icon: FaIdCard, label: "کد ملی", value: profile.national_id, numeric: true },
+        {
+            icon: FaPhone,
+            label: "شماره تلفن",
+            value: profile.phone,
+            ltr: true,
+            numeric: true,
+        },
+        {
+            icon: FaIdCard,
+            label: "کد ملی",
+            value: profile.national_id,
+            numeric: true,
+        },
         { icon: FaEnvelope, label: "ایمیل", value: profile.email, ltr: true },
         { icon: FaMapMarkerAlt, label: "آدرس", value: profile.address },
     ];
 
     return (
-        <Card title="اطلاعات من" hint="اطلاعات ثبت‌شده در پروفایل شما">
+        <Card
+            title="اطلاعات من"
+            hint="اطلاعات ثبت‌شده در پروفایل شما"
+        >
             <dl className="space-y-2">
                 {items.map(({ icon: Icon, label, value, ltr, numeric }) => (
-                    <div key={label} className={`${INNER} flex items-start gap-3 p-3`}>
+                    <div
+                        key={label}
+                        className={`${INNER} flex items-start gap-3 p-3`}
+                    >
                         <Icon
                             className="mt-1 h-4 w-4 shrink-0 text-amber-800 dark:text-amber-300"
                             aria-hidden="true"
@@ -491,10 +589,14 @@ export function ProfileInfoCard({ profile }) {
 /* ═════════════ تکنسین: جای وظایف (فعلاً خالی) ═════════════ */
 export function TasksPlaceholderCard() {
     return (
-        <Card title="وظایف من" hint="درخواست‌های سرویس و تعمیرات" icon={FaTools}>
+        <Card
+            title="وظایف من"
+            hint="درخواست‌های سرویس و تعمیرات"
+            icon={FaTools}
+        >
             <EmptyState icon={FaTools}>
-                وظایف تکنسین هنوز تعریف نشده است. بعد از تعریف، فهرست کارهای شما در
-                همین بخش نمایش داده می‌شود.
+                وظایف تکنسین هنوز تعریف نشده است. بعد از تعریف، فهرست کارهای شما
+                در همین بخش نمایش داده می‌شود.
             </EmptyState>
         </Card>
     );

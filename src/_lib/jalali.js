@@ -1,6 +1,4 @@
 // _lib/jalali.js
-// توابع تاریخ شمسی و ساعت تهران — بدون وابستگی (فقط Intl).
-// عمداً "server-only" نیست تا هر جایی قابل استفاده باشد.
 
 const TZ = "Asia/Tehran";
 
@@ -46,13 +44,9 @@ const longFmt = (timeZone) =>
     });
 const longTehran = longFmt(TZ);
 const longUtc = longFmt("UTC");
-const todayFmt = new Intl.DateTimeFormat("fa-IR", {
-    calendar: "persian",
+const weekdayFmt = new Intl.DateTimeFormat("fa-IR", {
     timeZone: TZ,
     weekday: "long",
-    year: "numeric",
-    month: "long",
-    day: "numeric",
 });
 
 /** تاریخ امروز به وقت تهران: "2026-12-18" */
@@ -102,7 +96,10 @@ export function formatDate(value) {
 }
 
 /** مثلاً «جمعه ۲۷ آذر ۱۴۰۵» */
-export const formatToday = () => todayFmt.format(new Date());
+export const formatToday = () => {
+    const now = new Date();
+    return `${weekdayFmt.format(now)} ${longTehran.format(now)}`;
+};
 
 export function greeting() {
     const h = Number(hourFmt.format(new Date()));

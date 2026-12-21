@@ -37,7 +37,7 @@ export default function ContractsPage({ searchParams }) {
 
                 {/* سرچ + خروجی اکسل */}
                 <div className="flex justify-between items-center gap-3">
-                    <ListSearch placeholder="جستجو بر اساس نام مشتری، شماره قرارداد، تلفن یا کد ملی..." />
+                    <ListSearch placeholder="نام مشتری، شماره همراه، کد ملی" />
                     <ExportExcelButton
                         href="/api/export/contracts"
                         params={{
@@ -47,11 +47,7 @@ export default function ContractsPage({ searchParams }) {
                     />
                 </div>
 
-                <Suspense
-                    fallback={<Fallback message="در حال دریافت قراردادها" />}
-                >
-                    <ContractList searchParams={searchParams} />
-                </Suspense>
+                <ContractList searchParams={searchParams} />
             </div>
         </div>
     );

@@ -5,17 +5,6 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { FaSearch, FaTimes } from "react-icons/fa";
 
-/**
- * فیلد سرچ بالای لیست‌ها (قرارداد، پیش‌فاکتور، وصولی)
- * - با تایپ، URL آپدیت می‌شه: ?q=...
- * - debounce 400ms
- * - Reset page به 1
- * - دکمه‌ی X برای پاک کردن
- *
- * props:
- *   - placeholder: متن placeholder
- *   - paramName: نام پارامتر URL (پیش‌فرض: "q")
- */
 export default function ListSearch({
     placeholder = "جستجو...",
     paramName = "q",
@@ -23,88 +12,83 @@ export default function ListSearch({
     const router = useRouter();
     const pathname = usePathname();
     const searchParams = useSearchParams();
+    const urlValue = searchParams.get(paramName) || "";
 
-    const initial = searchParams.get(paramName) || "";
-    const [value, setValue] = useState(initial);
-    const [focused, setFocused] = useState(false);
+    const [value, setValue] = useState(urlValue);
+    const inputRef = useRef(null);
     const debounceRef = useRef(null);
-    const isFirstRender = useRef(true);
+    // آخرین عبارتی که خودمان در URL نوشته‌ایم
+    const sentRef = useRef(urlValue);
 
-    // اگر URL عوض شد (مثلاً از دکمه‌ی بک مرورگر)، مقدار input رو آپدیت کن
-    useEffect(() => {
-        const q = searchParams.get(paramName) || "";
-        if (q !== value) setValue(q);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [searchParams]);
-
-    // debounce → آپدیت URL
-    useEffect(() => {
-        // اولین رندر رو skip کن (تا URL رو دست نزنه)
-        if (isFirstRender.current) {
-            isFirstRender.current = false;
-            return;
-        }
-
-        clearTimeout(debounceRef.current);
-        debounceRef.current = setTimeout(() => {
-            const params = new URLSearchParams(searchParams.toString());
-            const trimmed = value.trim();
-
-            if (trimmed) {
-                params.set(paramName, trimmed);
-            } else {
-                params.delete(paramName);
-            }
-            // صفحه رو ریست کن
-            params.delete("page");
-
-            const qs = params.toString();
-            router.replace(qs ? `${pathname}?${qs}` : pathname);
-        }, 400);
-
-        return () => clearTimeout(debounceRef.current);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [value]);
-
-    function clear() {
-        setValue("");
-        clearTimeout(debounceRef.current);
+    function applyQuery(query) {
+        sentRef.current = query;
         const params = new URLSearchParams(searchParams.toString());
-        params.delete(paramName);
+        if (query) params.set(paramName, query);
+        else params.delete(paramName);
         params.delete("page");
         const qs = params.toString();
         router.replace(qs ? `${pathname}?${qs}` : pathname);
     }
 
+    // فقط تغییرهای بیرونی URL (مثل دکمه‌ی بک) input را عوض می‌کنند
+    useEffect(() => {
+        if (urlValue !== sentRef.current) {
+            sentRef.current = urlValue;
+            setValue(urlValue);
+        }
+    }, [urlValue]);
+
+    // debounce → آپدیت URL
+    useEffect(() => {
+        const query = value.trim();
+        if (query === sentRef.current) return;
+        debounceRef.current = setTimeout(() => applyQuery(query), 400);
+        return () => clearTimeout(debounceRef.current);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [value]);
+
+    function clear() {
+        clearTimeout(debounceRef.current);
+        setValue("");
+        applyQuery("");
+        inputRef.current?.focus();
+    }
+
     return (
         <div
-            className={`relative w-full max-w-md transition-all duration-200 ${
-                focused ? "scale-[1.01]" : ""
+            dir="rtl"
+            className={`group relative w-full transition-[max-width] duration-500 ease-out motion-reduce:transition-none ${
+                value ? "max-w-md" : "max-w-xs focus-within:max-w-md"
             }`}
         >
-            <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-night-700/40 dark:text-cream-50/40">
-                <FaSearch className="h-3.5 w-3.5" />
-            </span>
             <input
+                ref={inputRef}
                 type="text"
+                inputMode="search"
+                enterKeyHint="search"
                 value={value}
                 onChange={(e) => setValue(e.target.value)}
-                onFocus={() => setFocused(true)}
-                onBlur={() => setFocused(false)}
                 placeholder={placeholder}
-                className="w-full h-10 rounded-md border border-night-700/10 dark:border-cream-50/10 bg-cream-50 dark:bg-night-700/30 pr-9 pl-9 text-sm outline-none focus:ring-1 focus:ring-amber-500/40 dark:focus:ring-white/30 transition-all"
-                dir="rtl"
+                aria-label={placeholder}
+                className="relative h-9 w-full rounded-full border border-night-700/10 bg-white pe-12 ps-14 text-xs text-night-900 shadow-sm outline-none transition-colors duration-300 placeholder:text-night-700/40 hover:border-night-700/30 focus:border-night-700/50 dark:border-white/20 dark:bg-night-800 dark:text-cream-50 dark:placeholder:text-cream-50/40 dark:hover:border-white/30 dark:focus:border-white/50"
             />
-            {value && (
-                <button
-                    type="button"
-                    onClick={clear}
-                    aria-label="پاک کردن"
-                    className="absolute left-2 top-1/2 -translate-y-1/2 flex h-6 w-6 items-center justify-center rounded-full text-night-700/50 hover:bg-night-700/10 hover:text-rose-600 dark:text-cream-50/50 dark:hover:bg-cream-50/10"
-                >
-                    <FaTimes className="h-3 w-3" />
-                </button>
-            )}
+
+            <span className="pointer-events-none absolute start-1.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-amber-800/10 text-amber-800 transition-colors duration-300 group-focus-within:bg-amber-800 group-focus-within:text-cream-50 dark:bg-amber-800/30 dark:text-amber-200">
+                <FaSearch className="h-3 w-3 transition-transform duration-500 group-focus-within:rotate-[360deg] motion-reduce:transition-none" />
+            </span>
+
+            <button
+                type="button"
+                onClick={clear}
+                aria-label="پاک کردن"
+                className={`absolute end-2.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-night-700/5 text-night-700/60 transition-all duration-300 hover:bg-rose-600/10 hover:text-rose-600 motion-reduce:transition-none dark:bg-cream-50/10 dark:text-cream-50/60 ${
+                    value
+                        ? "visible scale-100 opacity-100"
+                        : "invisible rotate-90 scale-50 opacity-0"
+                }`}
+            >
+                <FaTimes className="h-3 w-3" />
+            </button>
         </div>
     );
 }

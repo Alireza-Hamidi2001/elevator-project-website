@@ -32,7 +32,7 @@ export default function ProformaPage({ searchParams }) {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
-                    <ListSearch placeholder="جستجو بر اساس نام مشتری، عنوان پیش‌فاکتور، شماره پیش‌فاکتور یا شماره قرارداد..." />
+                    <ListSearch placeholder="نام مشتری، شماره همراه، کد ملی" />
                     <ExportExcelButtonServer
                         href="/api/export/proformas"
                         searchParams={searchParams}
@@ -40,11 +40,7 @@ export default function ProformaPage({ searchParams }) {
                     />
                 </div>
 
-                <Suspense
-                    fallback={<Fallback message="در حال دریافت پیش‌فاکتورها" />}
-                >
-                    <ProformaList searchParams={searchParams} />
-                </Suspense>
+                <ProformaList searchParams={searchParams} />
             </div>
         </div>
     );

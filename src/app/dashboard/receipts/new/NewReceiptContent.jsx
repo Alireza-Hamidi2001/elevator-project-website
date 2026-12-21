@@ -26,7 +26,10 @@ export default async function NewReceiptContent({ searchParams }) {
 
     if (rows === null) {
         return (
-            <div className="w-full px-4 py-3 rounded-sm text-xs sm:text-sm font-medium text-red-500 border border-red-600/20 bg-red-600/10 shadow-sm">
+            <div
+                role="alert"
+                className="w-full rounded-xl border border-red-600/30 bg-red-600/10 px-4 py-3 text-sm font-medium text-red-600 dark:text-red-300"
+            >
                 خطا در دریافت قراردادها. لطفا صفحه را رفرش کنید.
             </div>
         );

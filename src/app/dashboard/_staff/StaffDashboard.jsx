@@ -1,6 +1,4 @@
 // app/dashboard/_staff/StaffDashboard.jsx
-// داشبورد «ادمین» و «کارشناس امور مالی و قراردادها» — فعلاً یکی است.
-// ساختار: هدر و ۴ کاشی (مشترک با داشبورد کاربر) → بقیه‌ی گرید مخصوص همین نقش.
 import {
     FaFileContract,
     FaFileInvoiceDollar,

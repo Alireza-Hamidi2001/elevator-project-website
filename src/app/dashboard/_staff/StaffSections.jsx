@@ -1,6 +1,4 @@
 // app/dashboard/_staff/StaffSections.jsx
-// بخش‌های داشبورد ادمین و کارشناس بازرگانی.
-// هر بخش «کامپوننت واقعی» + «اسکلت خودش» را کنار هم دارد؛ ابعاد باید با هم یکی بمانند.
 import Link from "next/link";
 import { Suspense } from "react";
 import {
@@ -29,6 +27,7 @@ import {
     EmptyState,
     ListSkeleton,
     LoadError,
+    METHOD_LABELS,
     MUTED,
     MiniStat,
     ROUTES,
@@ -604,15 +603,6 @@ export async function UsersCard() {
 export const UsersSkeleton = () => <DonutSkeleton legend={3} />;
 
 /* ═════════════ روش‌های پرداخت (وابسته به سال انتخاب‌شده) ═════════════ */
-const METHOD_LABELS = {
-    cash: "نقد",
-    card: "کارت",
-    pos: "کارت‌خوان",
-    transfer: "انتقال بانکی",
-    cheque: "چک",
-    online: "پرداخت آنلاین",
-    other: "سایر",
-};
 const METHOD_COLORS = [
     TONES.ok.hex,
     TONES.info.hex,

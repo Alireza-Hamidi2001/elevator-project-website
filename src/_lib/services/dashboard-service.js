@@ -1,7 +1,4 @@
 // _lib/services/dashboard-service.js
-// همه‌ی داده‌ی داشبورد از همین‌جا می‌آید.
-// - cache() از React: اگر چند بخش از صفحه یک داده را بخواهند، فقط یک درخواست به دیتابیس می‌رود.
-// - خطا throw نمی‌شود؛ null برمی‌گردد تا فقط همان باکس پیام خطا نشان دهد نه کل صفحه.
 import "server-only";
 import { cache } from "react";
 import { getSupabase } from "./_shared";
@@ -202,7 +199,10 @@ export const getMemberOverview = cache(async (userId) => {
     ]);
 
     const firstError =
-        contracts.error || pending.error || pendingCount.error || receipts.error;
+        contracts.error ||
+        pending.error ||
+        pendingCount.error ||
+        receipts.error;
     if (firstError) return fail("getMemberOverview", firstError);
 
     const today = todayISO();
@@ -215,7 +215,9 @@ export const getMemberOverview = cache(async (userId) => {
         if (pa !== pb) return pa - pb;
         const ea = a.end_date ?? "";
         const eb = b.end_date ?? "";
-        return a.status === "active" ? ea.localeCompare(eb) : eb.localeCompare(ea);
+        return a.status === "active"
+            ? ea.localeCompare(eb)
+            : eb.localeCompare(ea);
     });
 
     const billable = rows.filter((c) =>
@@ -228,7 +230,10 @@ export const getMemberOverview = cache(async (userId) => {
         current: sorted[0] ? describeContract(sorted[0], today) : null,
         otherContracts: Math.max(0, rows.length - 1),
         billing: { debt: paid + balance, paid, balance },
-        pendingProformas: { count: pendingCount.count ?? 0, items: pending.data ?? [] },
+        pendingProformas: {
+            count: pendingCount.count ?? 0,
+            items: pending.data ?? [],
+        },
         receipts: receipts.data ?? [],
     };
 });
