@@ -61,7 +61,7 @@ export default function ContractSelect({
                 onClick={() => setOpen((p) => !p)}
                 aria-haspopup="listbox"
                 aria-expanded={open}
-                className={`flex min-h-14 w-full items-center justify-between gap-3 rounded-xl border bg-white px-3 py-2 text-right text-sm outline-none transition-colors duration-200 dark:bg-night-800
+                className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-sm border bg-white px-3 py-2 text-right text-sm outline-none transition-colors duration-200 dark:bg-night-800
                     ${
                         error
                             ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/15"

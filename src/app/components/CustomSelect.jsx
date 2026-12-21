@@ -49,15 +49,15 @@ export default function CustomSelect({
             <button
                 type="button"
                 onClick={() => setIsOpen((prev) => !prev)}
-                className={`w-full flex items-center justify-between px-3 py-2 text-sm rounded-md border transition-all duration-300 outline-none focus:ring-1 
+                className={`w-full flex items-center justify-between px-3 py-0.5 min-h-11 text-sm rounded-sm border transition-all duration-300 outline-none focus:ring-1 
                     ${
                         error
                             ? "border-red-500 focus:ring-red-500/50"
-                            : "border-night-700/10 dark:border-cream-50/10 focus:ring-blue-500/50 hover:border-night-700/30 dark:hover:border-cream-50/30"
+                            : "border-red-400/30 dark:border-night-700 bg-cream-50 dark:bg-night-700/30 focus:ring-amber-500/50 hover:border-night-700/30 dark:hover:border-cream-50/30"
                     }
                     ${
                         isOpen
-                            ? "bg-cream-100 dark:bg-night-800 ring-2 ring-blue-500/20"
+                            ? "bg-cream-100 dark:bg-night-800 ring-2 ring-amber-500/20"
                             : "bg-transparent"
                     }
                     text-night-700 dark:text-cream-50
@@ -77,7 +77,7 @@ export default function CustomSelect({
                     <FaChevronDown
                         className={`w-3 h-3 transition-transform duration-300 ${
                             isOpen
-                                ? "rotate-180 text-blue-500"
+                                ? "rotate-180 text-amber-500"
                                 : "text-night-700/40 dark:text-cream-50/40"
                         }`}
                     />
@@ -106,14 +106,14 @@ export default function CustomSelect({
                                 className={`w-full flex items-center justify-between px-3 py-2.5 text-sm text-right transition-colors duration-150
                                     ${
                                         value === option.value
-                                            ? "bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 font-medium"
+                                            ? "bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 font-medium"
                                             : "text-night-700 dark:text-cream-50 hover:bg-cream-100 dark:hover:bg-night-700"
                                     }
                                 `}
                             >
                                 {option.label}
                                 {value === option.value && (
-                                    <FaCheck className="w-3 h-3 text-blue-600 dark:text-blue-400" />
+                                    <FaCheck className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                                 )}
                             </button>
                         </li>

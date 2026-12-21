@@ -39,6 +39,8 @@ export default async function NewReceiptContent({ searchParams }) {
         status: c.status,
         customer: fullName(c.profiles) || "کاربر نامشخص",
         phone: c.profiles?.phone ?? "",
+        nationalId: c.profiles?.national_id ?? "",
+        avatarUrl: c.profiles?.avatar_url ?? null,
         total: toNumber(c.total_amount) ?? 0,
         approved: toNumber(c.approved) ?? 0,
         paid: toNumber(c.paid) ?? 0,

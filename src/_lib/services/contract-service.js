@@ -19,14 +19,25 @@ export async function getContracts({
     limit = 10,
     status = null,
     userId = null,
+    q = null,
 } = {}) {
     const supabase = await getSupabase();
     const from = (page - 1) * limit;
     const to = from + limit - 1;
 
-    let q = supabase
+    let query = supabase
         .from("contracts")
-        .select(CONTRACT_FULL_SELECT, { count: "exact" })
+        .select(
+            `*,
+             profiles:user_id(first_name,last_name,phone,national_id,address),
+             contract_equipment(*),
+             proformas(*, profiles:user_id(first_name,last_name,phone)),
+             receipts(*, creator:created_by(first_name,last_name)),
+             balance:contract_balance,
+             paid:contract_paid,
+             approved:contract_approved_proformas`,
+            { count: "exact" },
+        )
         .order("created_at", { ascending: false })
         .order("payment_date", {
             referencedTable: "receipts",
@@ -35,16 +46,38 @@ export async function getContracts({
         .order("created_at", { referencedTable: "proformas", ascending: false })
         .range(from, to);
 
-    if (status) q = q.eq("status", status);
-    if (userId) q = q.eq("user_id", userId);
+    if (status) query = query.eq("status", status);
+    if (userId) query = query.eq("user_id", userId);
 
-    const { data, count, error } = await q;
+    const { data, count, error } = await query;
     throwIfError(error, "getContracts");
 
+    // فیلتر سرچ در JS (روی نام مشتری، شماره قرارداد، تلفن، کد ملی)
+    let contracts = data ?? [];
+    if (q) {
+        const ql = q.toLowerCase();
+        contracts = contracts.filter((c) => {
+            const fullName = `${c.profiles?.first_name ?? ""} ${
+                c.profiles?.last_name ?? ""
+            }`.toLowerCase();
+            const num = String(c.contract_number ?? "").toLowerCase();
+            const phone = String(c.profiles?.phone ?? "").toLowerCase();
+            const nid = String(c.profiles?.national_id ?? "").toLowerCase();
+            return (
+                fullName.includes(ql) ||
+                num.includes(ql) ||
+                phone.includes(ql) ||
+                nid.includes(ql)
+            );
+        });
+    }
+
     return {
-        contracts: data ?? [],
-        total: count ?? 0,
-        totalPages: Math.ceil((count ?? 0) / limit),
+        contracts,
+        total: q ? contracts.length : count ?? 0,
+        totalPages: q
+            ? Math.ceil(contracts.length / limit)
+            : Math.ceil((count ?? 0) / limit),
         page,
     };
 }

@@ -21,27 +21,29 @@ export default async function UserDetailPage({ params }) {
     }
 
     return (
-        <div className="py-6 px-4 sm:px-6 bg-white dark:bg-night-900 shadow-sm overflow-auto h-[calc(100vh-4rem)]">
-            <div className="max-w-5xl mx-auto space-y-6">
-                <div className="flex items-center justify-between gap-3">
-                    <div>
+        <div className="h-[calc(100dvh-4rem)] overflow-y-auto bg-cream-50/50 px-3 py-4 dark:bg-night-900 sm:px-6 sm:py-6">
+            <div className="mx-auto max-w-5xl space-y-4 sm:space-y-5">
+                {/* هدر صفحه */}
+                <header className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
                         <h1
-                            className={`${almarai.className} text-xl sm:text-2xl font-bold`}
+                            className={`${almarai.className} text-lg font-bold text-night-900 dark:text-cream-50 sm:text-2xl`}
                         >
                             جزئیات کاربر
                         </h1>
-                        <p className="mt-1 text-sm text-night-700/60 dark:text-cream-50/60">
-                            اطلاعات، قراردادها، پیش‌فاکتورها و وضعیت مالی کاربر.
+                        <p className="mt-1 text-xs leading-6 text-night-700/60 dark:text-cream-50/60 sm:text-sm">
+                            اطلاعات، قراردادها، پیش‌فاکتورها و وضعیت مالی کاربر
                         </p>
                     </div>
                     <Link
                         href="/dashboard/users"
-                        className="inline-flex items-center gap-2 rounded-sm border border-night-700/10 bg-night-700/5 px-3 py-1.5 text-sm text-night-700 transition-colors hover:bg-night-700/10 dark:border-cream-50/10 dark:bg-cream-50/5 dark:text-cream-50 dark:hover:bg-cream-50/10"
+                        aria-label="بازگشت به لیست کاربران"
+                        className="inline-flex h-10 shrink-0 items-center gap-2 rounded-xl border border-night-700/10 bg-white px-3 text-sm text-night-700 outline-none transition-colors hover:bg-night-700/5 focus-visible:ring-4 focus-visible:ring-blue-500/20 dark:border-cream-50/10 dark:bg-night-800 dark:text-cream-50 dark:hover:bg-cream-50/10"
                     >
                         <FaArrowRight className="h-3 w-3" />
-                        بازگشت
+                        <span className="hidden sm:inline">بازگشت</span>
                     </Link>
-                </div>
+                </header>
 
                 {/* هر بخش جداگانه stream می‌شود و منتظر بقیه نمی‌ماند */}
                 <Suspense fallback={<SectionSkeleton rows={2} />}>

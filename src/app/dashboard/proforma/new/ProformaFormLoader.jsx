@@ -2,7 +2,10 @@
 import { getSupabase } from "@/_lib/services/_shared";
 import ProformaForm from "./ProformaForm";
 
-export default async function ProformaFormLoader() {
+export default async function ProformaFormLoader({ searchParams }) {
+    const resolvedParams = await searchParams;
+    const preselectedContractId = resolvedParams?.contract || null;
+
     const supabase = await getSupabase();
 
     // فقط قراردادهای active
@@ -32,5 +35,10 @@ export default async function ProformaFormLoader() {
         status: c.status,
     }));
 
-    return <ProformaForm contracts={list} />;
+    return (
+        <ProformaForm
+            contracts={list}
+            preselectedContractId={preselectedContractId}
+        />
+    );
 }

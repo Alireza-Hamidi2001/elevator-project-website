@@ -27,13 +27,16 @@ import {
     FaTools,
 } from "react-icons/fa";
 
+const PROFORMA_ALLOWED_CONTRACT_STATUSES = ["active"];
+const PROFORMA_MANAGER_ROLES = ["admin", "CommercialSpecialist"];
+
 const dayFormatter = new Intl.DateTimeFormat("fa-IR", {
     calendar: "persian",
     year: "numeric",
     month: "long",
     day: "numeric",
     timeZone: "UTC",
-});
+}); 
 
 const dateTimeFormatter = new Intl.DateTimeFormat("fa-IR", {
     calendar: "persian",
@@ -60,6 +63,7 @@ function formatRial(value) {
     return `${Number(value).toLocaleString("fa-IR")} ریال`;
 }
 
+// ─── نقشه‌ها ─────────────────────────────────────────────────
 const STATUS_MAP = {
     draft: {
         label: "پیش‌نویس",
@@ -128,15 +132,14 @@ function formatNumber(value) {
     return value != null ? Number(value).toLocaleString("fa-IR") : "—";
 }
 
-function DetailItem({ label, children, customClass }) {
+// ─── کامپوننت‌های کوچک ──────────────────────────────────────
+function DetailItem({ label, children }) {
     return (
-        <div
-            className={`flex flex-col gap-1 rounded-lg border border-cream-300 bg-cream-50 p-1.5 sm:px-3 sm:py-2.5 dark:border-night-700 dark:bg-night-800 ${customClass}`}
-        >
-            <dt className="text-[0.5rem] sm:text-xs text-night-700/60 dark:text-cream-50/50">
+        <div className="bg-cream-50 dark:bg-night-700/30 border border-red-400/30 dark:border-night-700 flex flex-col gap-1 rounded-lg px-3 py-2.5">
+            <dt className="text-[11px] text-night-700/60 dark:text-cream-50/50">
                 {label}
             </dt>
-            <dd className="text-[0.5rem] sm:text-sm sm:font-medium text-night-900 dark:text-cream-50 break-words">
+            <dd className="text-sm font-medium text-night-900 dark:text-cream-50 break-words">
                 {children || "—"}
             </dd>
         </div>
@@ -146,7 +149,7 @@ function DetailItem({ label, children, customClass }) {
 function EquipmentTable({ equipment }) {
     if (equipment.length === 0) {
         return (
-            <p className="rounded-lg border border-dashed border-cream-300 bg-cream-50 px-3 py-4 text-center text-xs text-night-700/60 dark:border-night-700 dark:bg-night-800 dark:text-cream-50/50">
+            <p className="rounded-sm border-dashed border border-red-400/30 dark:border-white/20 bg-cream-50 dark:bg-night-700/30 px-3 py-4 text-center text-xs text-night-700/60 dark:text-cream-50/50">
                 تجهیزاتی برای این قرارداد ثبت نشده.
             </p>
         );
@@ -155,7 +158,7 @@ function EquipmentTable({ equipment }) {
     return (
         <div className="overflow-x-auto rounded-lg border border-cream-300 dark:border-night-700">
             <table className="w-full min-w-[640px] border-collapse text-xs">
-                <thead className="bg-amber-800/15 text-night-900 dark:bg-night-800 dark:text-cream-50">
+                <thead className="bg-cream-50 dark:bg-night-700 border border-red-400/30 dark:border-night-700 text-night-900 dark:text-cream-50">
                     <tr>
                         {EQUIPMENT_HEADERS.map((header) => (
                             <th
@@ -171,7 +174,7 @@ function EquipmentTable({ equipment }) {
                     {equipment.map((eq) => (
                         <tr
                             key={eq.id}
-                            className="odd:bg-white even:bg-amber-800/5 dark:odd:bg-night-900/40 dark:even:bg-night-800/60"
+                            className="odd:bg-cream-50 even:bg-cream-100 dark:odd:bg-night-700/70 dark:even:bg-night-700/90"
                         >
                             <td className={TD_CLASS}>
                                 {eq.device_type || "—"}
@@ -202,21 +205,22 @@ function EquipmentTable({ equipment }) {
     );
 }
 
+// ─── کامپوننت اصلی ──────────────────────────────────────────
 export default async function ContractList({ searchParams }) {
     const resolvedParams = await searchParams;
 
     const statusParam = resolvedParams?.status;
     const status = statusParam && statusParam !== "all" ? statusParam : null;
+    const q = resolvedParams?.q?.trim() || null;
     const page = Math.max(1, Number(resolvedParams?.page) || 1);
     const limit = 5;
 
     let profile;
     let result;
     try {
-        // هر دو هم‌زمان گرفته می‌شوند
         [profile, result] = await Promise.all([
             getCurrentProfile(),
-            getContracts({ page, limit, status }),
+            getContracts({ page, limit, status, q }),
         ]);
     } catch (error) {
         console.error("ContractList:", error);
@@ -226,10 +230,11 @@ export default async function ContractList({ searchParams }) {
     const viewerRole = profile?.role ?? "user";
     const canDelete = ["admin", "CommercialSpecialist"].includes(viewerRole);
     const canAddReceipt = RECEIPT_MANAGER_ROLES.includes(viewerRole);
+    const canAddProforma = PROFORMA_MANAGER_ROLES.includes(viewerRole);
     const { contracts } = result;
 
     return (
-        <div className="space-y-3 sm:space-y-4">
+        <div className="space-y-3 sm:space-y-4 ">
             {contracts.map((contract) => {
                 const statusInfo = STATUS_MAP[contract.status] || {
                     ...STATUS_MAP.draft,
@@ -239,7 +244,7 @@ export default async function ContractList({ searchParams }) {
                 const proformas = contract.proformas ?? [];
                 const equipment = contract.contract_equipment ?? [];
                 const receipts = contract.receipts ?? [];
-                // مانده از تابع contract_debt دیتابیس می‌آید (null برای قرارداد ابطال‌شده)
+
                 const balance =
                     contract.balance === null || contract.balance === undefined
                         ? null
@@ -249,6 +254,7 @@ export default async function ContractList({ searchParams }) {
                     (sum, r) => sum + Number(r.amount ?? 0),
                     0,
                 );
+
                 const canReceive =
                     canAddReceipt &&
                     RECEIPT_ALLOWED_CONTRACT_STATUSES.includes(
@@ -256,6 +262,24 @@ export default async function ContractList({ searchParams }) {
                     ) &&
                     balance !== null &&
                     balance > 0;
+
+                const canCreateProforma =
+                    canAddProforma &&
+                    PROFORMA_ALLOWED_CONTRACT_STATUSES.includes(
+                        contract.status,
+                    );
+
+                // راهنمای پیش‌فاکتور (فقط برای مدیران وقتی قرارداد active نیست)
+                const showProformaGuide = canAddProforma && !canCreateProforma;
+
+                // راهنمای وصولی (فقط برای مدیران وقتی قرارداد active/finished نیست)
+                const showReceiptGuide =
+                    canAddReceipt &&
+                    !RECEIPT_ALLOWED_CONTRACT_STATUSES.includes(
+                        contract.status,
+                    ) &&
+                    balance !== null;
+
                 const customerName =
                     `${customer.first_name ?? ""} ${
                         customer.last_name ?? ""
@@ -290,12 +314,11 @@ export default async function ContractList({ searchParams }) {
                                     <span className="flex items-center gap-2 truncate text-sm sm:text-base text-night-900 dark:text-cream-50">
                                         {customerName}
                                     </span>
-                                    <span className="flex items-center gap-1 text-[0.5rem] sm:text-xs text-night-700/70 dark:text-cream-50/60">
-                                        <FaFileContract className="shrink-0" />
-                                        <span className="truncate">
-                                            سطح خدمات: {serviceLabel}
-                                        </span>
-                                    </span>
+                                    <h3
+                                        className={`mt-1 text-sm text-night-800 dark:text-white/50`}
+                                    >
+                                        {contractNumberLabel}
+                                    </h3>
                                 </span>
 
                                 <span className="col-span-3 mr-auto flex items-center justify-between gap-4 border-t border-cream-300/70 sm:col-span-1 sm:justify-end sm:gap-5 sm:border-0 sm:pt-0 dark:border-night-700/70">
@@ -319,18 +342,18 @@ export default async function ContractList({ searchParams }) {
                             </div>
                         }
                     >
-                        <div>
+                        <div className="border border-black/40 dark:border-white/40 bg-white dark:bg-black">
                             {/* هدر اطلاعات */}
-                            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 bg-amber-800/10 px-4 py-3 text-xs text-night-700/80 sm:px-5 dark:bg-night-900/30 dark:text-cream-50/70">
-                                <h3
-                                    className={`${almarai.className} text-sm font-bold text-night-900 dark:text-cream-50`}
-                                >
-                                    {contractNumberLabel}
-                                </h3>
+                            <div className="flex items-center gap-x-5 gap-y-2 bg-amber-800/10 px-4 py-3 text-xs text-night-700/80 sm:px-5 dark:bg-night-900/30 dark:text-cream-50/70">
+                                <span className="flex items-center gap-1 text-[0.5rem] sm:text-xs text-night-700/70 dark:text-cream-50/60">
+                                    <span className="truncate flex items-center gap-1">
+                                        <FaPhoneAlt className="text-[0.8rem]" />
+                                        شماره تماس:
+                                    </span>
+                                </span>
 
                                 {phone && (
                                     <span className="inline-flex items-center gap-1.5">
-                                        <FaPhoneAlt className="text-[0.8rem]" />
                                         <a
                                             href={`tel:${phone}`}
                                             dir="ltr"
@@ -341,10 +364,18 @@ export default async function ContractList({ searchParams }) {
                                     </span>
                                 )}
 
-                                <span className="inline-flex items-center gap-1.5">
+                                <div className="border-l w-full flex justify-end border-cream-300 px-4 py-3 sm:px-5 dark:border-night-700">
+                                    <ContractActions
+                                        contractId={contract.id}
+                                        currentStatus={contract.status}
+                                        viewerRole={viewerRole}
+                                    />
+                                </div>
+
+                                {/* <span className="inline-flex items-center gap-1.5">
                                     <FaRegClock />
                                     ثبت در {formatDateTime(contract.created_at)}
-                                </span>
+                                </span> */}
 
                                 <span className="mr-auto">
                                     <ContractMenu
@@ -357,7 +388,7 @@ export default async function ContractList({ searchParams }) {
                             </div>
 
                             {/* اطلاعات کامل قرارداد — گرید ۵تایی */}
-                            <dl className="grid grid-cols-4 gap-1 sm:gap-3 bg-amber-800/10 px-3 py-4 sm:grid-cols-3 sm:px-5 lg:grid-cols-5 dark:bg-night-900/50">
+                            <dl className="grid grid-cols-2 gap-3 bg-amber-800/10 px-3 py-4 sm:grid-cols-3 sm:px-5 lg:grid-cols-5 dark:bg-night-900/50">
                                 <DetailItem label="مدت قرارداد">
                                     {contract.duration_months
                                         ? `${contract.duration_months.toLocaleString(
@@ -377,17 +408,14 @@ export default async function ContractList({ searchParams }) {
                                 <DetailItem label="مبلغ کل قرارداد">
                                     {formatRial(contract.total_amount)}
                                 </DetailItem>
-                                <DetailItem
-                                    customClass="order-last sm:order-0 col-span-2 sm:col-span-1"
-                                    label="مانده حساب"
-                                >
+                                <DetailItem label="مانده حساب">
                                     {balanceState ? (
-                                        <span className="flex items-center gap-2">
+                                        <span className="flex flex-wrap items-center gap-2">
                                             <span className={balanceState.text}>
                                                 {formatRial(balance)}
                                             </span>
                                             <span
-                                                className={`rounded-sm border px-1 sm:px-1.5 py-0.5 text-[0.6rem] sm:font-medium ${balanceState.classes}`}
+                                                className={`rounded-sm border px-1.5 py-0.5 text-[10px] font-medium ${balanceState.classes}`}
                                             >
                                                 {balanceState.label}
                                             </span>
@@ -402,24 +430,21 @@ export default async function ContractList({ searchParams }) {
                                 <DetailItem label="تاریخ پایان">
                                     {formatDay(contract.end_date)}
                                 </DetailItem>
-                                <DetailItem>
-                                    ثیت در{formatDateTime(contract.created_at)}
+                                <DetailItem label="تاریخ ثبت">
+                                    {formatDateTime(contract.created_at)}
                                 </DetailItem>
-                                <DetailItem
-                                    customClass="order-last sm:order-0 col-span-2 sm:col-span-1"
-                                    label="تاریخ بروزرسانی"
-                                >
+                                <DetailItem label="تاریخ بروزرسانی">
                                     {formatDateTime(contract.updated_at)}
                                 </DetailItem>
                             </dl>
 
                             {/* آدرس — یک سطر کامل */}
                             <div className="border-t border-cream-300 bg-amber-800/5 px-3 py-3 sm:px-5 dark:border-night-700 dark:bg-night-900/60">
-                                <div className="rounded-lg border border-cream-300 bg-cream-50 px-3 py-2.5 dark:border-night-700 dark:bg-night-800">
-                                    <dt className="text-[0.5rem] text-night-700/60 dark:text-cream-50/50">
+                                <div className="bg-cream-50 dark:bg-night-700/30 border border-red-400/30 dark:border-night-700 rounded-lg px-3 py-2.5">
+                                    <dt className="text-[11px] text-night-700/60 dark:text-cream-50/50">
                                         آدرس
                                     </dt>
-                                    <dd className="mt-1 text-xs sm:text-sm sm:font-medium text-night-900 dark:text-cream-50">
+                                    <dd className="mt-1 text-sm font-medium text-night-900 dark:text-cream-50">
                                         {contract.address || "—"}
                                     </dd>
                                 </div>
@@ -429,30 +454,42 @@ export default async function ContractList({ searchParams }) {
                             <div className="border-t border-cream-300 bg-amber-800/5 px-3 py-4 sm:px-5 dark:border-night-700 dark:bg-night-900/60">
                                 <h4 className="mb-3 flex items-center gap-2 text-sm font-semibold text-night-800 dark:text-cream-50">
                                     <FaTools className="h-4 w-4" />
-                                    تجهیزات (
+                                    تجهیزات (&nbsp;
                                     {equipment.length.toLocaleString("fa-IR")} )
                                 </h4>
                                 <EquipmentTable equipment={equipment} />
                             </div>
 
                             {/* دکمه‌های تایید/ابطال */}
-                            <div className="border-t border-cream-300 bg-amber-800/5 px-4 py-3 sm:px-5 dark:border-night-700 dark:bg-night-900/60">
-                                <ContractActions
-                                    contractId={contract.id}
-                                    currentStatus={contract.status}
-                                    viewerRole={viewerRole}
-                                />
-                            </div>
 
-                            {/* پیش‌فاکتورها — با کارت */}
+                            {/* پیش‌فاکتورها */}
                             <div className="border-t border-cream-300 bg-amber-800/5 px-4 py-4 sm:px-5 dark:border-night-700 dark:bg-night-900/60">
-                                <h4 className="mb-3 flex items-center gap-2 text-sm font-semibold text-night-800 dark:text-cream-50">
-                                    <FaFileInvoiceDollar className="h-4 w-4" />
-                                    پیش‌فاکتورها (
-                                    {proformas.length.toLocaleString("fa-IR")} )
-                                </h4>
+                                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                                    <h4 className="flex items-center gap-2 text-sm font-semibold text-night-800 dark:text-cream-50">
+                                        <FaFileInvoiceDollar className="h-4 w-4" />
+                                        پیش‌فاکتورها (
+                                        {proformas.length.toLocaleString(
+                                            "fa-IR",
+                                        )}
+                                        )
+                                    </h4>
+                                    {canCreateProforma ? (
+                                        <Link
+                                            href={`/dashboard/proforma/new?contract=${contract.id}`}
+                                            className="rounded-sm border border-blue-600/30 bg-blue-600/15 px-3 py-1 text-xs font-medium text-blue-500 shadow-sm transition-all duration-200 hover:-translate-y-0.5"
+                                        >
+                                            + ثبت پیش‌فاکتور
+                                        </Link>
+                                    ) : showProformaGuide ? (
+                                        <span className="text-[11px] text-night-700/50 dark:text-cream-50/50">
+                                            برای ثبت پیش‌فاکتور، قرارداد باید
+                                            تایید شده باشد
+                                        </span>
+                                    ) : null}
+                                </div>
+
                                 {proformas.length === 0 ? (
-                                    <p className="rounded-lg border border-dashed border-cream-300 bg-cream-50 px-3 py-4 text-center text-xs text-night-700/60 dark:border-night-700 dark:bg-night-800 dark:text-cream-50/50">
+                                    <p className="rounded-sm border-dashed border border-red-400/30 dark:border-white/20 bg-cream-50 dark:bg-night-700/30 px-3 py-4 text-center text-xs text-night-700/60   dark:text-cream-50/50">
                                         برای این قرارداد پیش‌فاکتوری ثبت نشده.
                                     </p>
                                 ) : (
@@ -483,18 +520,23 @@ export default async function ContractList({ searchParams }) {
                                         )}
                                         )
                                     </h4>
-                                    {canReceive && (
+                                    {canReceive ? (
                                         <Link
                                             href={`/dashboard/receipts/new?contract=${contract.id}`}
-                                            className="rounded-sm border border-blue-600/30 bg-blue-600/15 px-3 py-1 text-xs font-medium text-blue-600 dark:text-blue-300 shadow-sm transition-all duration-200 hover:-translate-y-0.5"
+                                            className="rounded-sm border border-blue-600/30 bg-blue-600/15 px-3 py-1 text-xs font-medium text-blue-500 shadow-sm transition-all duration-200 hover:-translate-y-0.5"
                                         >
                                             + ثبت وصولی
                                         </Link>
-                                    )}
+                                    ) : showReceiptGuide ? (
+                                        <span className="text-[11px] text-night-700/50 dark:text-cream-50/50">
+                                            برای ثبت وصولی، قرارداد باید تایید
+                                            شده باشد
+                                        </span>
+                                    ) : null}
                                 </div>
 
                                 {receipts.length > 0 && (
-                                    <p className="mb-3 text-[0.6rem] sm:text-sm text-night-700/70 dark:text-cream-50/60 bg-emerald-500/20 border border-emerald-600/60 w-fit py-1 py-2 px-2 sm:px-4 rounded-md">
+                                    <p className="mb-3 text-xs text-night-700/70 dark:text-cream-50/60">
                                         جمع وصولی‌ها:{" "}
                                         <span className="font-medium text-night-900 dark:text-cream-50">
                                             {formatRial(paidTotal)}
@@ -503,7 +545,7 @@ export default async function ContractList({ searchParams }) {
                                 )}
 
                                 {receipts.length === 0 ? (
-                                    <p className="rounded-lg border border-dashed border-cream-300 bg-cream-50 px-3 py-4 text-center text-xs text-night-700/60 dark:border-night-700 dark:bg-night-800 dark:text-cream-50/50">
+                                    <p className="rounded-sm border-dashed border border-red-400/30 dark:border-white/20 bg-cream-50 dark:bg-night-700/30 px-3 py-4 text-center text-xs text-night-700/60 dark:text-cream-50/50">
                                         برای این قرارداد وصولی‌ای ثبت نشده.
                                     </p>
                                 ) : (

@@ -1,6 +1,9 @@
-// app/dashboard/proforma/page.jsx
+import { Suspense } from "react";
 import Link from "next/link";
 import { almarai } from "@/app/_fonts/fonts";
+import { Fallback } from "@/app/components/Fallback";
+import ListSearch from "@/app/components/ListSearch";
+import ExportExcelButtonServer from "@/app/components/ExportExcelButtonServer";
 import ProformaList from "../ProformaList";
 
 export const metadata = { title: "پیش‌فاکتورها" };
@@ -27,7 +30,21 @@ export default function ProformaPage({ searchParams }) {
                         + پیش‌فاکتور جدید
                     </Link>
                 </div>
-                <ProformaList searchParams={searchParams} />
+
+                <div className="flex flex-wrap items-center gap-3">
+                    <ListSearch placeholder="جستجو بر اساس نام مشتری، عنوان پیش‌فاکتور، شماره پیش‌فاکتور یا شماره قرارداد..." />
+                    <ExportExcelButtonServer
+                        href="/api/export/proformas"
+                        searchParams={searchParams}
+                        paramsKeys={["q", "status"]}
+                    />
+                </div>
+
+                <Suspense
+                    fallback={<Fallback message="در حال دریافت پیش‌فاکتورها" />}
+                >
+                    <ProformaList searchParams={searchParams} />
+                </Suspense>
             </div>
         </div>
     );

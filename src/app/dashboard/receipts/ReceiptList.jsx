@@ -52,10 +52,17 @@ export default async function ReceiptList({ searchParams }) {
     const method = RECEIPT_METHODS.includes(params?.method)
         ? params.method
         : null;
+    const q = typeof params?.q === "string" ? params.q.trim() || null : null;
 
     let result;
     try {
-        result = await getReceipts({ page, limit: LIMIT, contractId, method });
+        result = await getReceipts({
+            page,
+            limit: LIMIT,
+            contractId,
+            method,
+            q,
+        });
     } catch (error) {
         console.error("ReceiptList:", error);
         return (

@@ -18,13 +18,25 @@ import { IoStarSharp } from "react-icons/io5";
 import { FaPlus, FaTrashAlt, FaInfoCircle } from "react-icons/fa";
 import { createProformaAction } from "./actions";
 
-const labelClass = "flex gap-1 text-[1rem] font-medium";
-const inputClass =
-    "w-full h-[50px] border rounded-md px-3 py-2 text-sm bg-transparent outline-none focus:ring-1 transition-all duration-300 placeholder:text-[0.8rem] border-night-700/10 dark:border-cream-50/10 focus:ring-night-700/50 dark:focus:ring-cream-50/30";
-const inputErrorClass =
-    "border-red-500 focus:ring-red-500/50 dark:border-red-500/70";
-const sectionClass =
-    "flex flex-col gap-4 rounded-lg border border-night-700/10 dark:border-cream-50/10 p-4";
+/* ──────────────────────────────────────────────────────────
+   Design tokens (compact)
+   ────────────────────────────────────────────────────────── */
+const labelClass =
+    "flex items-center gap-1 text-xs font-medium text-night-700/80 dark:text-cream-50/80";
+
+const baseInput =
+    "w-full h-11 rounded-sm border bg-white dark:bg-night-800/60 px-3 text-base sm:text-sm " +
+    "text-night-900 dark:text-cream-50 outline-none transition-all duration-200 " +
+    "placeholder:text-night-700/40 dark:placeholder:text-cream-50/40 focus:ring-4";
+
+const inputOk =
+    "border-night-700/15 dark:border-cream-50/15 hover:border-night-700/30 dark:hover:border-cream-50/30 " +
+    "focus:border-blue-500 focus:ring-blue-500/15";
+
+const inputBad = "border-red-500/70 focus:border-red-500 focus:ring-red-500/15";
+
+const inputCls = (error, extra = "") =>
+    `${baseInput} ${error ? inputBad : inputOk} ${extra}`;
 
 const ITEM_TYPES = [
     { value: "service", label: "خدمات" },
@@ -32,24 +44,87 @@ const ITEM_TYPES = [
     { value: "periodic_service", label: "سرویس دوره‌ای" },
 ];
 
+const REQUIRED_MSG = "این فیلد الزامی است";
+
+const emptyItem = () => ({ item_type: "", title: "", amount: "" });
+
+/* ──────────────────────────────────────────────────────────
+   Small building blocks
+   ────────────────────────────────────────────────────────── */
 function RequiredStar() {
     return (
-        <IoStarSharp className="w-2 h-2 text-amber-600 dark:text-amber-500" />
+        <IoStarSharp
+            aria-label="الزامی"
+            className="h-2 w-2 text-amber-600 dark:text-amber-500"
+        />
     );
 }
 
-function FieldError({ error }) {
+function FieldError({ id, error }) {
+    if (!error) return null;
     return (
-        <div className="min-h-[18px] mt-0.5">
-            {error && (
-                <p className="text-[11px] font-medium text-red-500 dark:text-red-400">
-                    {error}
-                </p>
-            )}
+        <p
+            id={id}
+            role="alert"
+            className="flex items-center gap-1 text-[11px] font-medium text-red-600 dark:text-red-400"
+        >
+            <span
+                aria-hidden="true"
+                className="inline-block h-1 w-1 rounded-full bg-current"
+            />
+            {error}
+        </p>
+    );
+}
+
+/** Wrapper: label + control + error (keeps data-error-key for scroll-to-error) */
+function Field({
+    errorKey,
+    htmlFor,
+    label,
+    required,
+    optional,
+    hint,
+    error,
+    className = "",
+    asSpan = false,
+    children,
+}) {
+    const LabelTag = asSpan ? "span" : "label";
+    return (
+        <div
+            data-error-key={errorKey}
+            className={`flex min-w-0 flex-col gap-1 ${className}`}
+        >
+            <LabelTag
+                {...(!asSpan ? { htmlFor } : {})}
+                className={labelClass}
+            >
+                {label}
+                {required && <RequiredStar />}
+                {optional && (
+                    <span className="text-[10px] font-normal text-night-700/50 dark:text-cream-50/50">
+                        (اختیاری)
+                    </span>
+                )}
+                {hint && (
+                    <span className="mr-0.5 text-[11px] font-normal text-amber-700 dark:text-amber-300">
+                        {hint}
+                    </span>
+                )}
+            </LabelTag>
+            {children}
+            <FieldError
+                id={htmlFor ? `${htmlFor}-error` : undefined}
+                error={error}
+            />
         </div>
     );
 }
 
+/* ──────────────────────────────────────────────────────────
+   Item row
+   ────────────────────────────────────────────────────────── */
 function ItemRow({
     index,
     item,
@@ -58,22 +133,45 @@ function ItemRow({
     canRemove,
     errors,
     clearError,
-    disabled,
 }) {
+    const typeErr = errors[`item_${index}_type`];
+    const amountErr = errors[`item_${index}_amount`];
+    const removable = canRemove;
+
+    const trashCls = `flex h-9 w-9 items-center justify-center rounded-lg outline-none transition-colors focus-visible:ring-4 focus-visible:ring-rose-500/20 ${
+        removable
+            ? "cursor-pointer text-rose-600 hover:bg-rose-500/10 dark:text-rose-300"
+            : "cursor-not-allowed text-night-700/25 dark:text-cream-50/25"
+    }`;
+
     return (
-        <div
-            className={`grid grid-cols-1 gap-3 rounded-lg border border-night-700/10 bg-cream-50 p-3 sm:grid-cols-12 dark:border-cream-50/10 dark:bg-night-900 ${
-                disabled ? "opacity-60 pointer-events-none" : ""
-            }`}
-        >
-            <div
+        <div className="grid grid-cols-2 items-start gap-x-2 gap-y-2 rounded-sm border border-night-700/10 bg-cream-50/60 p-2.5 dark:border-cream-50/10 dark:bg-night-800/40 sm:grid-cols-12 sm:p-3">
+            {/* هدر سطر (فقط موبایل) */}
+            <div className="col-span-2 flex items-center justify-between sm:hidden">
+                <span className="rounded-md bg-blue-600/10 px-2 py-0.5 text-xs font-semibold text-blue-600 dark:bg-blue-500/15 dark:text-blue-400">
+                    سطر {(index + 1).toLocaleString("fa-IR")}
+                </span>
+                <button
+                    type="button"
+                    onClick={() => onRemove(index)}
+                    disabled={!removable}
+                    aria-label={`حذف سطر ${(index + 1).toLocaleString(
+                        "fa-IR",
+                    )}`}
+                    className={trashCls}
+                >
+                    <FaTrashAlt className="h-3.5 w-3.5" />
+                </button>
+            </div>
+
+            <Field
+                errorKey={`item_${index}_type`}
+                asSpan
+                label="نوع"
+                required
+                error={typeErr}
                 className="sm:col-span-3"
-                data-error-key={`item_${index}_type`}
             >
-                <label className="mb-1 flex gap-1 text-xs font-medium text-night-700/80 dark:text-cream-50/80">
-                    &bull; نوع
-                    <IoStarSharp className="w-2 h-2 text-amber-600 dark:text-amber-500" />
-                </label>
                 <CustomSelect
                     name={`item_type_${index}`}
                     value={item.item_type}
@@ -83,65 +181,59 @@ function ItemRow({
                     }}
                     options={ITEM_TYPES}
                     placeholder="انتخاب نوع"
-                    error={errors[`item_${index}_type`]}
+                    error={typeErr}
                 />
-                <FieldError error={errors[`item_${index}_type`]} />
-            </div>
+            </Field>
 
-            <div
-                className="sm:col-span-5"
-                data-error-key={`item_${index}_title`}
+            <Field
+                errorKey={`item_${index}_amount`}
+                htmlFor={`item_amount_${index}`}
+                label="مبلغ"
+                required
+                hint="(ریال)"
+                error={amountErr}
+                className="sm:order-3 sm:col-span-3"
             >
-                <label className="mb-1 block text-xs text-night-700/60 dark:text-cream-50/60">
-                    عنوان{" "}
-                    <span className="text-[10px] text-night-700/40 dark:text-cream-50/40">
-                        (اختیاری)
-                    </span>
-                </label>
-                <input
-                    type="text"
-                    name={`item_title_${index}`}
-                    value={item.title}
-                    onChange={(e) => onChange(index, "title", e.target.value)}
-                    placeholder="اختیاری — مثلاً: سرویس کامل آسانسور"
-                    className={inputClass}
-                />
-                <FieldError />
-            </div>
-
-            <div
-                className="sm:col-span-3"
-                data-error-key={`item_${index}_amount`}
-            >
-                <label className="mb-1 flex gap-1 text-xs font-medium text-night-700/80 dark:text-cream-50/80">
-                    &bull; مبلغ (ریال)
-                    <IoStarSharp className="w-2 h-2 text-amber-600 dark:text-amber-500" />
-                </label>
                 <MoneyInput
+                    id={`item_amount_${index}`}
                     name={`item_amount_${index}`}
                     value={item.amount}
                     onChange={(v) => {
                         onChange(index, "amount", v);
                         clearError(`item_${index}_amount`);
                     }}
-                    className={`${inputClass} ${
-                        errors[`item_${index}_amount`] ? inputErrorClass : ""
-                    }`}
+                    className={inputCls(amountErr)}
                 />
-                <FieldError error={errors[`item_${index}_amount`]} />
-            </div>
+            </Field>
 
-            <div className="flex items-center sm:col-span-1">
+            <Field
+                errorKey={`item_${index}_title`}
+                htmlFor={`item_title_${index}`}
+                label="عنوان"
+                optional
+                className="col-span-2 sm:order-2 sm:col-span-5"
+            >
+                <input
+                    id={`item_title_${index}`}
+                    type="text"
+                    name={`item_title_${index}`}
+                    value={item.title}
+                    onChange={(e) => onChange(index, "title", e.target.value)}
+                    placeholder="مثلاً: سرویس کامل آسانسور"
+                    className={inputCls(false)}
+                />
+            </Field>
+
+            {/* حذف (فقط دسکتاپ) */}
+            <div className="hidden sm:order-4 sm:col-span-1 sm:flex sm:justify-end sm:pt-[22px]">
                 <button
                     type="button"
                     onClick={() => onRemove(index)}
-                    disabled={!canRemove || disabled}
-                    aria-label="حذف سطر"
-                    className={`flex h-[50px] w-full items-center justify-center rounded-md  transition-colors ${
-                        canRemove && !disabled
-                            ? "text-rose-600 dark:text-rose-300"
-                            : "cursor-not-allowedtext-night-700/30 dark:border-cream-50/10 dark:text-cream-50/30"
-                    }`}
+                    disabled={!removable}
+                    aria-label={`حذف سطر ${(index + 1).toLocaleString(
+                        "fa-IR",
+                    )}`}
+                    className={`${trashCls} !h-11 !w-11`}
                 >
                     <FaTrashAlt className="h-4 w-4" />
                 </button>
@@ -150,7 +242,13 @@ function ItemRow({
     );
 }
 
-export default function ProformaForm({ contracts = [] }) {
+/* ──────────────────────────────────────────────────────────
+   Form
+   ────────────────────────────────────────────────────────── */
+export default function ProformaForm({
+    contracts = [],
+    preselectedContractId = null,
+}) {
     const router = useRouter();
     const [state, formAction] = useActionState(createProformaAction, {
         ok: null,
@@ -162,11 +260,19 @@ export default function ProformaForm({ contracts = [] }) {
     const [isPending, startTransition] = useTransition();
     const formRef = useRef(null);
 
-    const [contractId, setContractId] = useState("");
+    // اگه preselectedContractId معتبر بود (توی لیست contracts باشه)، ست کن
+    const [contractId, setContractId] = useState(() => {
+        if (
+            preselectedContractId &&
+            contracts.some((c) => c.id === preselectedContractId)
+        ) {
+            return preselectedContractId;
+        }
+        return "";
+    });
+
     const [title, setTitle] = useState("");
-    const [items, setItems] = useState([
-        { item_type: "", title: "", amount: "" },
-    ]);
+    const [items, setItems] = useState([emptyItem()]);
     const [errors, setErrors] = useState({});
 
     const totalAmount = items.reduce((s, it) => s + Number(it.amount || 0), 0);
@@ -178,20 +284,23 @@ export default function ProformaForm({ contracts = [] }) {
     }
 
     function addItem() {
-        setItems((prev) => [...prev, { item_type: "", title: "", amount: "" }]);
+        setItems((prev) => [...prev, emptyItem()]);
     }
 
     function removeItem(index) {
         setItems((prev) => prev.filter((_, i) => i !== index));
+        // خطای سطر حذف‌شده پاک و خطای سطرهای بعدی یک ایندکس جابجا می‌شود
         setErrors((prev) => {
-            const next = { ...prev };
-            for (const k of Object.keys(next)) {
-                if (
-                    k.startsWith(`item_${index}_`) ||
-                    k.startsWith(`item_${index + 1}_`)
-                ) {
-                    delete next[k];
+            const next = {};
+            for (const [k, v] of Object.entries(prev)) {
+                const m = k.match(/^item_(\d+)_(.+)$/);
+                if (!m) {
+                    next[k] = v;
+                    continue;
                 }
+                const n = Number(m[1]);
+                if (n === index) continue;
+                next[n > index ? `item_${n - 1}_${m[2]}` : k] = v;
             }
             return next;
         });
@@ -209,20 +318,13 @@ export default function ProformaForm({ contracts = [] }) {
     function validate() {
         const errs = {};
 
-        if (!contractId) {
-            errs.contract_id = "این فیلد الزامی است";
-        }
-        if (!title || title.trim() === "") {
-            errs.title = "این فیلد الزامی است";
-        }
+        if (!contractId) errs.contract_id = REQUIRED_MSG;
+        if (!title || title.trim() === "") errs.title = REQUIRED_MSG;
 
         items.forEach((it, i) => {
-            if (!it.item_type) {
-                errs[`item_${i}_type`] = "این فیلد الزامی است";
-            }
-            if (!it.amount || Number(it.amount) <= 0) {
-                errs[`item_${i}_amount`] = "این فیلد الزامی است";
-            }
+            if (!it.item_type) errs[`item_${i}_type`] = REQUIRED_MSG;
+            if (!it.amount || Number(it.amount) <= 0)
+                errs[`item_${i}_amount`] = REQUIRED_MSG;
         });
 
         return errs;
@@ -231,7 +333,6 @@ export default function ProformaForm({ contracts = [] }) {
     function handleSubmit(e) {
         e.preventDefault();
 
-        // اگه قبلاً در حال ارسال بود، دوباره نفرست
         if (isPending) return;
 
         const errs = validate();
@@ -262,12 +363,10 @@ export default function ProformaForm({ contracts = [] }) {
         if (state.message && state.ts) {
             if (state.ok) {
                 toast.success(state.message);
-                // ریست فرم
                 setContractId("");
                 setTitle("");
-                setItems([{ item_type: "", title: "", amount: "" }]);
+                setItems([emptyItem()]);
                 setErrors({});
-                // هدایت به لیست پیش‌فاکتورها
                 router.push("/dashboard/proforma");
             } else {
                 toast.error(state.message);
@@ -283,154 +382,161 @@ export default function ProformaForm({ contracts = [] }) {
             ref={formRef}
             onSubmit={handleSubmit}
             noValidate
-            className={`flex flex-col gap-5 max-w-3xl mx-auto my-6 px-3 sm:px-0 text-night-700 dark:text-cream-50 transition-opacity duration-200 ${
-                isPending ? "opacity-60 pointer-events-none select-none" : ""
-            }`}
+            className="mx-auto my-3 flex max-w-3xl flex-col gap-3 px-3 text-night-700 dark:text-cream-50 sm:my-6 sm:gap-4 sm:px-0"
         >
-            {/* انتخاب قرارداد */}
             <div
-                className="flex flex-col gap-2"
-                data-error-key="contract_id"
-            >
-                <label className={labelClass}>
-                    &bull; قرارداد <RequiredStar />
-                </label>
-                <div className="flex items-start gap-2 rounded-md border border-blue-600/20 bg-blue-500/5 px-3 py-2 text-xs text-blue-700 dark:border-blue-500/30 dark:text-blue-300">
-                    <FaInfoCircle className="mt-0.5 h-3 w-3 shrink-0" />
-                    <span>
-                        فقط قراردادهای <strong>فعال</strong> قابل انتخاب هستند.
-                        برای صدور پیش‌فاکتور، ابتدا قرارداد را تایید کنید.
-                    </span>
-                </div>
-                <ContractSelect
-                    name="contract_id"
-                    value={contractId}
-                    onChange={(v) => {
-                        if (isPending) return;
-                        setContractId(v);
-                        clearError("contract_id");
-                    }}
-                    contracts={contracts}
-                    placeholder="انتخاب قرارداد فعال..."
-                    error={errors.contract_id}
-                />
-                {contracts.length === 0 && (
-                    <p className="text-xs text-rose-400">
-                        هیچ قرارداد فعالی وجود ندارد. ابتدا یک قرارداد ایجاد و
-                        تایید کنید.
-                    </p>
-                )}
-                <FieldError error={errors.contract_id} />
-            </div>
-
-            {/* عنوان */}
-            <div
-                className="flex flex-col gap-2"
-                data-error-key="title"
-            >
-                <label
-                    htmlFor="title"
-                    className={labelClass}
-                >
-                    &bull; عنوان پیش‌فاکتور <RequiredStar />
-                </label>
-                <input
-                    id="title"
-                    name="title"
-                    type="text"
-                    value={title}
-                    onChange={(e) => {
-                        if (isPending) return;
-                        setTitle(e.target.value);
-                        clearError("title");
-                    }}
-                    placeholder="مثلاً: پیش‌فاکتور تجهیزات"
-                    className={`${inputClass} ${
-                        errors.title ? inputErrorClass : ""
-                    }`}
-                />
-                <FieldError error={errors.title} />
-            </div>
-
-            {/* آیتم‌ها */}
-            <div className={sectionClass}>
-                <div className="flex items-center justify-between">
-                    <h2 className="text-sm font-semibold text-night-700/60 dark:text-cream-50/60">
-                        آیتم‌های پیش‌فاکتور
-                    </h2>
-                    <span className="text-xs text-night-700/60 dark:text-cream-50/60">
-                        {items.length.toLocaleString("fa-IR")} سطر
-                    </span>
-                </div>
-
-                <div className="flex flex-col gap-2">
-                    {items.map((item, i) => (
-                        <ItemRow
-                            key={i}
-                            index={i}
-                            item={item}
-                            onChange={updateItem}
-                            onRemove={removeItem}
-                            canRemove={items.length > 1}
-                            errors={errors}
-                            clearError={clearError}
-                            disabled={isPending}
-                        />
-                    ))}
-                </div>
-
-                <button
-                    type="button"
-                    onClick={addItem}
-                    disabled={isPending}
-                    className={`w-full rounded-md border border-dashed border-blue-500/40 py-2.5 text-sm font-medium text-blue-600 transition-all duration-300 ${
-                        isPending
-                            ? "cursor-not-allowed opacity-50"
-                            : "hover:bg-blue-50/40 dark:text-blue-400 dark:hover:bg-blue-500/5"
-                    }`}
-                >
-                    <span className="inline-flex items-center gap-1.5">
-                        <FaPlus className="h-3 w-3" />
-                        افزودن سطر
-                    </span>
-                </button>
-
-                <input
-                    type="hidden"
-                    name="items_count"
-                    value={items.length}
-                />
-            </div>
-
-            {/* جمع کل */}
-            <div className="flex items-center justify-between rounded-lg border border-amber-600/30 bg-amber-500/10 px-4 py-3 dark:border-amber-500/30 dark:bg-amber-500/5">
-                <span className="text-sm font-medium text-amber-800 dark:text-amber-300">
-                    جمع کل (ریال)
-                </span>
-                <span className="text-lg font-bold text-amber-800 dark:text-amber-300">
-                    {totalAmount.toLocaleString("fa-IR")} ریال
-                </span>
-            </div>
-
-            {/* دکمه ثبت */}
-            <button
-                type="submit"
-                disabled={isPending}
-                className={`px-4 py-1.5 rounded-sm text-[1rem] font-medium text-blue-500 border border-blue-600/30 bg-blue-600/15 shadow-sm transition-all duration-200 ${
+                inert={isPending}
+                aria-busy={isPending}
+                className={`flex flex-col gap-3 transition-all duration-300 sm:gap-8 ${
                     isPending
-                        ? "grayscale cursor-not-allowed"
-                        : "cursor-pointer hover:-translate-y-0.5"
+                        ? "pointer-events-none select-none opacity-50 grayscale"
+                        : "opacity-100"
                 }`}
             >
-                {isPending ? (
-                    <span className="flex items-center justify-center gap-2">
-                        <SpinnerMini />
-                        در حال ثبت
-                    </span>
-                ) : (
-                    "ثبت پیش‌فاکتور"
-                )}
-            </button>
+                {/* اطلاعات پایه */}
+                <section className="flex flex-col gap-3 rounded-lg border border-night-700/10 bg-white p-3.5 shadow-md shadow-black/20 dark:shadow-white/20 dark:border-cream-50/10 dark:bg-night-900 sm:p-5">
+                    <h2 className="text-sm font-bold text-night-900 dark:text-cream-50">
+                        اطلاعات پیش‌فاکتور
+                    </h2>
+
+                    <Field
+                        errorKey="contract_id"
+                        asSpan
+                        label="قرارداد"
+                        required
+                        error={errors.contract_id}
+                    >
+                        <ContractSelect
+                            name="contract_id"
+                            value={contractId}
+                            onChange={(v) => {
+                                if (isPending) return;
+                                setContractId(v);
+                                clearError("contract_id");
+                            }}
+                            contracts={contracts}
+                            placeholder="انتخاب قرارداد فعال..."
+                            error={errors.contract_id}
+                        />
+                        {contracts.length === 0 ? (
+                            <p className="flex items-start gap-1.5 text-[11px] text-rose-500 dark:text-rose-400">
+                                <FaInfoCircle className="mt-0.5 h-3 w-3 shrink-0" />
+                                هیچ قرارداد فعالی وجود ندارد. ابتدا یک قرارداد
+                                ایجاد و تایید کنید.
+                            </p>
+                        ) : (
+                            <p className="flex items-start gap-1.5 text-[11px] text-blue-700/80 dark:text-blue-300/80">
+                                <FaInfoCircle className="mt-0.5 h-3 w-3 shrink-0" />
+                                فقط قراردادهای فعال قابل انتخاب هستند.
+                            </p>
+                        )}
+                    </Field>
+
+                    <Field
+                        errorKey="title"
+                        htmlFor="title"
+                        label="عنوان پیش‌فاکتور"
+                        required
+                        error={errors.title}
+                    >
+                        <input
+                            id="title"
+                            name="title"
+                            type="text"
+                            value={title}
+                            onChange={(e) => {
+                                if (isPending) return;
+                                setTitle(e.target.value);
+                                clearError("title");
+                            }}
+                            placeholder="مثلاً: پیش‌فاکتور تجهیزات"
+                            aria-invalid={!!errors.title}
+                            aria-describedby={
+                                errors.title ? "title-error" : undefined
+                            }
+                            className={inputCls(errors.title)}
+                        />
+                    </Field>
+                </section>
+
+                {/* آیتم‌ها */}
+                <section className="flex flex-col gap-2.5 rounded-lg border border-night-700/10 bg-white p-3.5 shadow-md shadow-black/20 dark:shadow-white/20 dark:border-cream-50/10 dark:bg-night-900 sm:p-5">
+                    <div className="flex items-center justify-between">
+                        <h2 className="text-sm font-bold text-night-900 dark:text-cream-50">
+                            آیتم‌ها
+                        </h2>
+                        <span className="rounded-full bg-night-700/5 px-2 py-0.5 text-[11px] text-night-700/70 dark:bg-cream-50/10 dark:text-cream-50/70">
+                            {items.length.toLocaleString("fa-IR")} سطر
+                        </span>
+                    </div>
+
+                    <div className="flex flex-col gap-2">
+                        {items.map((item, i) => (
+                            <ItemRow
+                                key={i}
+                                index={i}
+                                item={item}
+                                onChange={updateItem}
+                                onRemove={removeItem}
+                                canRemove={items.length > 1}
+                                errors={errors}
+                                clearError={clearError}
+                            />
+                        ))}
+                    </div>
+
+                    <button
+                        type="button"
+                        onClick={addItem}
+                        className="flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-sm border border-dashed border-blue-500/50 text-sm font-medium text-blue-600 outline-none transition-all duration-200 hover:bg-blue-50/60 focus-visible:ring-4 focus-visible:ring-blue-500/20 dark:text-blue-400 dark:hover:bg-blue-500/10"
+                    >
+                        <FaPlus className="h-3 w-3" />
+                        افزودن سطر
+                    </button>
+
+                    <input
+                        type="hidden"
+                        name="items_count"
+                        value={items.length}
+                    />
+                </section>
+            </div>
+
+            {/* نوار عملیات چسبان: جمع کل + ثبت */}
+            <div className="sticky z-40 -mx-3 border-t border-night-700/10 bg-white/85 px-3 py-2.5 backdrop-blur-md dark:border-cream-50/10 dark:bg-night-900/85 sm:mx-0 sm:rounded-lg sm:border sm:px-5 shadow-md shadow-black/20 dark:shadow-white/20">
+                <div className="flex items-center justify-between gap-3">
+                    <div className="flex min-w-0 flex-col">
+                        <span className="text-[11px] text-night-700/60 dark:text-cream-50/60">
+                            جمع کل
+                        </span>
+                        <output
+                            aria-live="polite"
+                            className="truncate text-sm font-bold text-amber-800 dark:text-amber-300 sm:text-base"
+                        >
+                            {totalAmount.toLocaleString("fa-IR")} ریال
+                        </output>
+                    </div>
+
+                    <button
+                        type="submit"
+                        disabled={isPending}
+                        className={`flex h-11 min-w-[140px] items-center justify-center gap-2 rounded-sm bg-blue-600 px-5 text-md text-white shadow-md shadow-blue-600/20 outline-none transition-all duration-200 focus-visible:ring-4 focus-visible:ring-blue-500/30 ${
+                            isPending
+                                ? "cursor-not-allowed opacity-60"
+                                : "cursor-pointer hover:-translate-y-0.5 hover:bg-blue-500 active:translate-y-0"
+                        }`}
+                    >
+                        {isPending ? (
+                            <>
+                                <SpinnerMini />
+                                در حال ثبت
+                            </>
+                        ) : (
+                            "ثبت پیش‌فاکتور"
+                        )}
+                    </button>
+                </div>
+            </div>
         </form>
     );
 }

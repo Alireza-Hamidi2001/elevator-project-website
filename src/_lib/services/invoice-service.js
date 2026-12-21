@@ -1,4 +1,5 @@
 // lib/services/invoice-service.js
+
 import "server-only";
 import { getSupabase, throwIfError } from "./_shared";
 
@@ -30,13 +31,10 @@ export async function getInvoicesByUser(userId) {
 }
 
 /**
- * فاکتورهای یک کاربر + محاسبه بدهی کل
- * (برای UserFinancialModal)
+ * خلاصه‌ی مالی کاربر — بر اساس منطق جدید:
+ *   بدهی = پیش‌فاکتورهای approved − وصولی‌ها
+ *   (مبلغ قرارداد total_amount فقط برآورد/سقف است و در بدهی نقشی ندارد)
  */
-// lib/services/invoice-service.js — جایگزین getUserFinancialSummary
-
-// lib/services/invoice-service.js — جایگزین getUserFinancialSummary
-
 export async function getUserFinancialSummary(userId) {
     const supabase = await getSupabase();
 
@@ -75,7 +73,7 @@ export async function getUserFinancialSummary(userId) {
         invoicesDebt += Number(inv.grand_total) - paid;
     }
 
-    // ۳. قراردادهای active
+    // ۳. قراردادهای active (فقط برای نمایش «سقف/برآورد» — در بدهی نقشی ندارد)
     const { data: contracts, error: cErr } = await supabase
         .from("contracts")
         .select(
@@ -85,11 +83,6 @@ export async function getUserFinancialSummary(userId) {
         .eq("status", "active")
         .order("created_at", { ascending: false });
     throwIfError(cErr, "getUserFinancialSummary (contracts)");
-
-    const contractsDebt = (contracts || []).reduce(
-        (s, c) => s + Number(c.total_amount || 0),
-        0,
-    );
 
     // ۴. پیش‌فاکتورهای approved
     const { data: proformas, error: pErr } = await supabase
@@ -105,14 +98,14 @@ export async function getUserFinancialSummary(userId) {
         0,
     );
 
-    // ۵. جمع پرداختی‌ها
+    // ۵. جمع پرداختی‌های فاکتورها (payments)
     const totalPaid = allPayments.reduce(
         (s, p) => s + Number(p.amount || 0),
         0,
     );
 
-    // ۶. بدهی کل = قراردادهای active + پیش‌فاکتورهای approved
-    const totalDebt = contractsDebt + proformasDebt;
+    // ۶. بدهی کل = فقط پیش‌فاکتورهای approved (بدون مبلغ قرارداد)
+    const totalDebt = proformasDebt;
 
     return {
         invoices: invoicesWithPayments,
@@ -124,7 +117,6 @@ export async function getUserFinancialSummary(userId) {
         balance: totalDebt - totalPaid,
         breakdown: {
             invoicesDebt,
-            contractsDebt,
             proformasDebt,
         },
     };

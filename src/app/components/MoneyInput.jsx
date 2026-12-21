@@ -2,29 +2,19 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { toPersianDigits } from "@/app/components/PersianNumber";
 
-const FA_DIGITS = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
-const toFaDigits = (s) =>
-    String(s).replace(/[0-9]/g, (d) => FA_DIGITS[Number(d)]);
 const toEnDigits = (s) =>
     String(s)
-        .replace(/[۰-۹]/g, (d) => FA_DIGITS.indexOf(d))
+        .replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
         .replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
 
-/**
- * ورودی مبلغ با جداکننده سه‌رقمی (فقط عدد صحیح)
- * value: number | "" (مقدار خام)
- * onChange: (rawNumber: number | "") => void
- *
- * نام فیلد برای formData: از name استفاده می‌کنه (عدد خام)
- * نام نمایشی: از displayName (اختیاری، برای اینکه کاربر عدد رو با کاما ببینه)
- */
 export default function MoneyInput({
     name,
     displayName,
     value,
     onChange,
-    placeholder = "۰",
+    placeholder = "",
     className = "",
     required = false,
     id,
@@ -40,7 +30,7 @@ export default function MoneyInput({
         } else {
             const num = Number(value);
             if (!Number.isNaN(num)) {
-                setDisplay(toFaDigits(num.toLocaleString("en-US")));
+                setDisplay(toPersianDigits(num.toLocaleString("en-US")));
             }
         }
     }, [value]);
@@ -54,7 +44,7 @@ export default function MoneyInput({
             return;
         }
         const num = Number(raw);
-        setDisplay(toFaDigits(num.toLocaleString("en-US")));
+        setDisplay(toPersianDigits(num.toLocaleString("en-US")));
         onChange(num);
     }
 
@@ -71,10 +61,9 @@ export default function MoneyInput({
                 placeholder={placeholder}
                 required={required}
                 disabled={disabled}
-                className={`${className} text-left font-mono tracking-wide`}
+                className={`${className} text-left tracking-widest`}
                 style={{ direction: "ltr", textAlign: "right" }}
             />
-            {/* مقدار خام برای formData */}
             <input
                 type="hidden"
                 name={name}

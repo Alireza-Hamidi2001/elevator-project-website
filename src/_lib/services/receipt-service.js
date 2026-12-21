@@ -14,11 +14,12 @@ export async function getReceipts({
     limit = 10,
     contractId = null,
     method = null,
+    q = null,
 } = {}) {
     const supabase = await getSupabase();
     const { page: safePage, from, to } = getPaginationRange(page, limit);
 
-    let q = supabase
+    let query = supabase
         .from("receipts")
         .select(
             `id, contract_id, amount, payment_date, method, note, created_at,
@@ -33,25 +34,40 @@ export async function getReceipts({
         .order("created_at", { ascending: false })
         .range(from, to);
 
-    if (contractId) q = q.eq("contract_id", contractId);
-    if (method) q = q.eq("method", method);
+    if (contractId) query = query.eq("contract_id", contractId);
+    if (method) query = query.eq("method", method);
 
-    const { data, count, error } = await q;
+    const { data, count, error } = await query;
     throwIfError(error, "getReceipts");
 
+    let receipts = data ?? [];
+    if (q) {
+        const ql = q.toLowerCase();
+        receipts = receipts.filter((r) => {
+            const fullName = `${r.contracts?.profiles?.first_name ?? ""} ${
+                r.contracts?.profiles?.last_name ?? ""
+            }`.toLowerCase();
+            const cnum = String(
+                r.contracts?.contract_number ?? "",
+            ).toLowerCase();
+            const note = String(r.note ?? "").toLowerCase();
+            return (
+                fullName.includes(ql) || cnum.includes(ql) || note.includes(ql)
+            );
+        });
+    }
+
     return {
-        receipts: data ?? [],
-        total: count ?? 0,
-        totalPages: Math.ceil((count ?? 0) / limit),
+        receipts,
+        total: q ? receipts.length : count ?? 0,
+        totalPages: q
+            ? Math.ceil(receipts.length / limit)
+            : Math.ceil((count ?? 0) / limit),
         page: safePage,
     };
 }
 
-/**
- * قراردادهای قابل انتخاب در فرم ثبت وصولی، همراه با مانده‌ی حساب.
- * مانده/وصولی/پیش‌فاکتور تأییدشده از توابع محاسباتی دیتابیس می‌آیند (migration)،
- * پس فرمول فقط یک‌جا (contract_debt) نگهداری می‌شود.
- */
+
 export async function getReceiptContractOptions() {
     const supabase = await getSupabase();
 
@@ -59,7 +75,7 @@ export async function getReceiptContractOptions() {
         .from("contracts")
         .select(
             `id, contract_number, status, service_level, total_amount,
-             profiles:user_id(first_name, last_name, phone),
+             profiles:user_id(first_name, last_name, phone, national_id, avatar_url),
              balance:contract_balance,
              paid:contract_paid,
              approved:contract_approved_proformas`,
@@ -118,7 +134,8 @@ export async function getUserReceiptSummary(userId) {
         .select(
             `id,
              paid:contract_paid,
-             balance:contract_balance`,
+             balance:contract_balance,
+             approved:contract_approved_proformas`,
         )
         .eq("user_id", userId)
         .in("status", RECEIPT_ALLOWED_CONTRACT_STATUSES);
@@ -127,13 +144,16 @@ export async function getUserReceiptSummary(userId) {
 
     let totalPaid = 0;
     let balance = 0;
+    let totalDebt = 0;
+
     for (const c of data ?? []) {
         totalPaid += Number(c.paid ?? 0);
         balance += Number(c.balance ?? 0);
+        totalDebt += Number(c.approved ?? 0);
     }
 
     return {
-        totalDebt: balance + totalPaid,
+        totalDebt,
         totalPaid,
         balance,
         contractCount: (data ?? []).length,

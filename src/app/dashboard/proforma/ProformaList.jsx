@@ -78,6 +78,7 @@ export default async function ProformaList({ searchParams }) {
     const resolvedParams = await searchParams;
     const statusParam = resolvedParams?.status;
     const status = statusParam && statusParam !== "all" ? statusParam : null;
+    const q = resolvedParams?.q?.trim() || null;
     const page = Number(resolvedParams?.page) || 1;
     const limit = 10;
 
@@ -86,7 +87,7 @@ export default async function ProformaList({ searchParams }) {
 
     let result;
     try {
-        result = await getProformas({ page, limit, status });
+        result = await getProformas({ page, limit, status , q });
     } catch (error) {
         console.error("ProformaList:", error);
         return (
@@ -108,12 +109,12 @@ export default async function ProformaList({ searchParams }) {
                         p.profiles?.last_name ?? ""
                     }`.trim() || "کاربر نامشخص";
                 const contractNumberLabel = p.contracts?.contract_number
-                    ? `قرارداد شماره ${Number(
+                    ? `${Number(
                           p.contracts.contract_number,
                       ).toLocaleString("fa-IR")}`
                     : "قرارداد بدون شماره";
                 const proformaNumberLabel = p.proforma_number
-                    ? `پیش‌فاکتور شماره ${Number(
+                    ? `${Number(
                           p.proforma_number,
                       ).toLocaleString("fa-IR")}`
                     : "پیش‌فاکتور بدون شماره";
@@ -159,10 +160,10 @@ export default async function ProformaList({ searchParams }) {
                     >
                         <div>
                             <dl className="grid grid-cols-3 gap-1 sm:gap-2 bg-amber-800/10 px-3 py-4 sm:grid-cols-6 sm:px-5 dark:bg-night-900/50">
-                                <DetailItem label="شماره پیش‌فاکتور">
+                                <DetailItem label="شماره پیش فاکتور">
                                     {proformaNumberLabel}
                                 </DetailItem>
-                                <DetailItem label="مربوط به قرارداد">
+                                <DetailItem label="شماره قرارداد">
                                     {contractNumberLabel}
                                 </DetailItem>
                                 <DetailItem label="کاربر">

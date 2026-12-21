@@ -22,8 +22,11 @@ const fail = (message, errors = null) => ({
 function readContract(formData, userId) {
     const unitPrice = getAmount(formData, "unit_price");
     const discountAmount = getAmount(formData, "discount_amount");
-    const totalAmount = Math.max(0, unitPrice - discountAmount);
-
+    const durationMonths = Number(formData.get("duration_months") || 0);
+    const totalAmount = Math.max(
+        0,
+        (unitPrice - discountAmount) * durationMonths,
+    );
     return {
         user_id: userId,
         start_date: getText(formData, "start_date"),

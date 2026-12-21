@@ -3,11 +3,16 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { almarai } from "@/app/_fonts/fonts";
 import { Fallback } from "@/app/components/Fallback";
+import ListSearch from "@/app/components/ListSearch";
+import ExportExcelButton from "@/app/components/ExportExcelButton";
 import ContractList from "../ContractList";
 
 export const metadata = { title: "قراردادها" };
 
 export default function ContractsPage({ searchParams }) {
+    const resolvedParams =
+        searchParams instanceof Promise ? null : searchParams;
+
     return (
         <div className="py-6 px-4 sm:px-6 bg-white dark:bg-night-900 shadow-sm overflow-auto h-[calc(100vh-4rem)]">
             <div className="max-w-5xl mx-auto space-y-6">
@@ -29,7 +34,22 @@ export default function ContractsPage({ searchParams }) {
                         + قرارداد جدید
                     </Link>
                 </div>
-                <Suspense fallback={<Fallback variant="contracts" />}>
+
+                {/* سرچ + خروجی اکسل */}
+                <div className="flex justify-between items-center gap-3">
+                    <ListSearch placeholder="جستجو بر اساس نام مشتری، شماره قرارداد، تلفن یا کد ملی..." />
+                    <ExportExcelButton
+                        href="/api/export/contracts"
+                        params={{
+                            q: resolvedParams?.q,
+                            status: resolvedParams?.status,
+                        }}
+                    />
+                </div>
+
+                <Suspense
+                    fallback={<Fallback message="در حال دریافت قراردادها" />}
+                >
                     <ContractList searchParams={searchParams} />
                 </Suspense>
             </div>

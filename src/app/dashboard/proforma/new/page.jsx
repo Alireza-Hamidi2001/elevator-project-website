@@ -4,7 +4,7 @@ import ProformaFormLoader from "./ProformaFormLoader";
 
 export const metadata = { title: "ایجاد پیش‌فاکتور" };
 
-export default function NewProformaPage() {
+export default function NewProformaPage({ searchParams }) {
     return (
         <div className="py-6 px-4 sm:px-6 bg-white dark:bg-night-900 shadow-sm overflow-auto h-[calc(100vh-4rem)]">
             <div className="max-w-5xl mx-auto space-y-6">
@@ -18,7 +18,7 @@ export default function NewProformaPage() {
                         پیش‌فاکتور باید به یک قرارداد موجود متصل باشد.
                     </p>
                 </div>
-                <ProformaFormLoader />
+                <ProformaFormLoader searchParams={searchParams} />
             </div>
         </div>
     );

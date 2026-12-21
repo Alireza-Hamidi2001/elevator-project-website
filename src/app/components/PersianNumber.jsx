@@ -19,5 +19,4 @@ export default function PersianNumber({
     );
 }
 
-// خروجی تابع هم برای جاهایی که فقط تابع می‌خوای
 export { toPersianDigits };

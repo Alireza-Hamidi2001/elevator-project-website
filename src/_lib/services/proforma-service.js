@@ -8,12 +8,13 @@ export async function getProformas({
     status = null,
     userId = null,
     contractId = null,
+    q = null,
 } = {}) {
     const supabase = await getSupabase();
     const from = (page - 1) * limit;
     const to = from + limit - 1;
 
-    let q = supabase
+    let query = supabase
         .from("proformas")
         .select(
             `*,
@@ -24,16 +25,40 @@ export async function getProformas({
         .order("created_at", { ascending: false })
         .range(from, to);
 
-    if (status) q = q.eq("status", status);
-    if (userId) q = q.eq("user_id", userId);
-    if (contractId) q = q.eq("contract_id", contractId);
+    if (status) query = query.eq("status", status);
+    if (userId) query = query.eq("user_id", userId);
+    if (contractId) query = query.eq("contract_id", contractId);
 
-    const { data, count, error } = await q;
+    const { data, count, error } = await query;
     throwIfError(error, "getProformas");
+
+    let proformas = data ?? [];
+    if (q) {
+        const ql = q.toLowerCase();
+        proformas = proformas.filter((p) => {
+            const fullName = `${p.profiles?.first_name ?? ""} ${
+                p.profiles?.last_name ?? ""
+            }`.toLowerCase();
+            const title = String(p.title ?? "").toLowerCase();
+            const num = String(p.proforma_number ?? "").toLowerCase();
+            const cnum = String(
+                p.contracts?.contract_number ?? "",
+            ).toLowerCase();
+            return (
+                fullName.includes(ql) ||
+                title.includes(ql) ||
+                num.includes(ql) ||
+                cnum.includes(ql)
+            );
+        });
+    }
+
     return {
-        proformas: data ?? [],
-        total: count ?? 0,
-        totalPages: Math.ceil((count ?? 0) / limit),
+        proformas,
+        total: q ? proformas.length : count ?? 0,
+        totalPages: q
+            ? Math.ceil(proformas.length / limit)
+            : Math.ceil((count ?? 0) / limit),
         page,
     };
 }
