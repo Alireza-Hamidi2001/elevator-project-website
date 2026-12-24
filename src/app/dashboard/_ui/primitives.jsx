@@ -11,7 +11,7 @@ export const CURRENCY = "ریال";
 export const ROUTES = {
     users: "/dashboard/users",
     contracts: "/dashboard/contracts",
-    proformas: "/dashboard/proformas",
+    proformas: "/dashboard/proforma",
     receipts: "/dashboard/receipts",
     contract: (id) => `/dashboard/contracts/${id}`,
 };

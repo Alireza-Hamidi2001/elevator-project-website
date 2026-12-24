@@ -22,7 +22,7 @@ export default async function UserDetailPage({ params }) {
 
     return (
         <div className="h-[calc(100dvh-4rem)] overflow-y-auto bg-cream-50/50 px-3 py-4 dark:bg-night-900 sm:px-6 sm:py-6">
-            <div className="mx-auto max-w-5xl space-y-4 sm:space-y-5">
+            <div className="mx-auto max-w-5xl space-y-4 sm:space-y-5 animate-[fadeInUp_350ms_ease-out]">
                 {/* هدر صفحه */}
                 <header className="flex items-start justify-between gap-3">
                     <div className="min-w-0">

@@ -11,6 +11,12 @@ const LIST_COLUMNS =
 
 // lib/services/profile-service.js — getUsers با فیلتر قرارداد درست
 
+// _lib/services/profile-service.js
+// فقط تابع getUsers را با این جایگزین کنید (import های بالای فایل تغییری نمی‌کنند)
+
+// _lib/services/profile-service.js
+// فقط تابع getUsers را با این جایگزین کنید
+
 export async function getUsers({
     page = 1,
     limit = 10,
@@ -20,63 +26,43 @@ export async function getUsers({
     const supabase = await getSupabase();
     const { page: safePage, from, to } = getPaginationRange(page, limit);
 
-    // ۱. اول کاربران رو بگیر
-    let q = supabase.from("profiles").select(LIST_COLUMNS, { count: "exact" });
+    // دو کلید خارجی به profiles وجود دارد (user_id و created_by)، پس باید نام کلید مشخص شود
+    const REL = "contracts!contracts_user_id_fkey";
 
-    if (excludeAdmins) {
-        q = q.neq("role", "admin");
+    let columns = `${LIST_COLUMNS}, ${REL}(id, user_id, contract_number, status, start_date, end_date, created_at)`;
+    // match فقط برای فیلتر کردن کاربران است
+    if (contractFilter) columns += `, match:${REL}!inner(id)`;
+
+    let q = supabase.from("profiles").select(columns, { count: "exact" });
+
+    if (excludeAdmins) q = q.neq("role", "admin");
+
+    // فیلتر در دیتابیس و قبل از صفحه‌بندی
+    if (contractFilter) {
+        q = q.eq("match.status", "active");
+        q = applyContractFilter(q, contractFilter, "match.end_date");
     }
 
-    const { data: users, error, count } = await q
+    const { data, error, count } = await q
         .order("created_at", { ascending: false })
+        .order("created_at", { referencedTable: "contracts", ascending: false })
         .range(from, to);
 
     throwIfError(error, "getUsers");
 
-    // ۲. آخرین قرارداد هر کاربر
-    const userIds = (users ?? []).map((u) => u.id);
-    const contractsByUser = {};
-    if (userIds.length > 0) {
-        const { data: contracts } = await supabase
-            .from("contracts")
-            .select("id, user_id, contract_number, status, start_date, end_date, created_at")
-            .in("user_id", userIds)
-            .order("created_at", { ascending: false });
+    const priority = { active: 1, draft: 2, finished: 3, cancelled: 4 };
+    const rank = (c) => priority[c.status] ?? 9;
 
-        const priority = { active: 1, draft: 2, expired: 3, cancelled: 4 };
-        for (const c of contracts ?? []) {
-            const prev = contractsByUser[c.user_id];
-            if (!prev || (priority[c.status] ?? 9) < (priority[prev.status] ?? 9)) {
-                contractsByUser[c.user_id] = c;
-            }
-        }
-    }
-
-    let enriched = (users ?? []).map((u) => ({
-        ...u,
-        latest_contract: contractsByUser[u.id] || null,
+    const users = (data ?? []).map(({ contracts, match, ...user }) => ({
+        ...user,
+        latest_contract: (contracts ?? []).reduce(
+            (best, c) => (!best || rank(c) < rank(best) ? c : best),
+            null,
+        ),
     }));
 
-    // ۳. فیلتر بر اساس قرارداد (اگه active)
-    if (contractFilter) {
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        const warning = new Date(today);
-        warning.setDate(warning.getDate() + 15);
-
-        enriched = enriched.filter((u) => {
-            const c = u.latest_contract;
-            if (!c || c.status !== "active") return false;
-            const end = new Date(c.end_date).getTime();
-            if (contractFilter === "expired") return end < today.getTime();
-            if (contractFilter === "warning") return end >= today.getTime() && end <= warning.getTime();
-            if (contractFilter === "ok") return end > warning.getTime();
-            return true;
-        });
-    }
-
     return {
-        users: enriched,
+        users,
         total: count ?? 0,
         totalPages: Math.ceil((count ?? 0) / limit),
         page: safePage,

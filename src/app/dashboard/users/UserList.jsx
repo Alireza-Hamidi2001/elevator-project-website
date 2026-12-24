@@ -82,7 +82,33 @@ const STATUS_MAP = {
 // برای قرارداد active وضعیت بر اساس تاریخ محاسبه می‌شود
 function getStatus(contract) {
     if (!contract) return null;
+
     if (contract.status === "active") {
+        const now = Date.now();
+        const end = new Date(contract.end_date).getTime();
+
+        if (!Number.isNaN(end) && now > end) {
+            const days = Math.floor((now - end) / 86400000);
+            return {
+                label: "منقضی‌شده",
+                note:
+                    days === 0
+                        ? "امروز تمام شد"
+                        : `${days.toLocaleString("fa-IR")} روز پیش`,
+                tone: CONTRACT_TONE_CLASSES.expired,
+            };
+        }
+
+        const start = new Date(contract.start_date).getTime();
+        if (!Number.isNaN(start) && now < start) {
+            const days = Math.ceil((start - now) / 86400000);
+            return {
+                label: "شروع نشده",
+                note: `${days.toLocaleString("fa-IR")} روز تا شروع`,
+                tone: CONTRACT_TONE_CLASSES.started,
+            };
+        }
+
         const state = getContractState(contract.start_date, contract.end_date);
         if (state) {
             return {
@@ -92,6 +118,7 @@ function getStatus(contract) {
             };
         }
     }
+
     return STATUS_MAP[contract.status] ?? null;
 }
 
@@ -345,7 +372,7 @@ export default async function UserList({ searchParams }) {
                                             className="order-2"
                                         >
                                             <span
-                                                className={`inline-block rounded-sm px-4 py-2 text-[0.6rem] ring-1 ring-inset ${role.className}`}
+                                                className={`inline-block rounded-sm px-4 py-1 text-[0.6rem] ring-1 ring-inset ${role.className}`}
                                             >
                                                 {role.label}
                                             </span>

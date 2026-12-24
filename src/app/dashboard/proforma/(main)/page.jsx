@@ -11,7 +11,7 @@ export const metadata = { title: "پیش‌فاکتورها" };
 export default function ProformaPage({ searchParams }) {
     return (
         <div className="py-6 px-4 sm:px-6 bg-white dark:bg-night-900 shadow-sm overflow-auto h-[calc(100vh-4rem)]">
-            <div className="max-w-5xl mx-auto space-y-6">
+            <div className="max-w-5xl mx-auto space-y-6 animate-[fadeInUp_350ms_ease-out]">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
                         <h1
@@ -32,7 +32,7 @@ export default function ProformaPage({ searchParams }) {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
-                    <ListSearch placeholder="نام مشتری، شماره همراه، کد ملی" />
+                    <ListSearch placeholder="نام مشتری" />
                     <ExportExcelButtonServer
                         href="/api/export/proformas"
                         searchParams={searchParams}

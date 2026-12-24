@@ -1,3 +1,4 @@
+// _lib/contractFilter.js
 import { CONTRACT_WARNING_DAYS } from "@/_lib/contract";
 
 // گزینه‌های فیلتر وضعیت قرارداد (هم در UserContractFilter و هم سمت سرور استفاده می‌شود)
@@ -25,19 +26,22 @@ function isoDate(offsetDays = 0) {
     const dd = String(d.getDate()).padStart(2, "0");
     return `${d.getFullYear()}-${mm}-${dd}`;
 }
-export function applyContractFilter(query, filter) {
+
+export function applyContractFilter(
+    query,
+    filter,
+    column = "contract_end_date",
+) {
     const today = isoDate(0);
     const warningLimit = isoDate(CONTRACT_WARNING_DAYS);
 
     switch (filter) {
         case "expired":
-            return query.lt("contract_end_date", today);
+            return query.lt(column, today);
         case "warning":
-            return query
-                .gte("contract_end_date", today)
-                .lte("contract_end_date", warningLimit);
+            return query.gte(column, today).lte(column, warningLimit);
         case "ok":
-            return query.gt("contract_end_date", warningLimit);
+            return query.gt(column, warningLimit);
         default:
             return query;
     }

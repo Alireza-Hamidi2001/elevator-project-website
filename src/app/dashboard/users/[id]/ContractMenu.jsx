@@ -55,6 +55,11 @@ export default function ContractMenu({
         closeTimer.current = setTimeout(() => setMounted(false), CLOSE_DELAY);
     }
 
+    function toggleMenu(e) {
+        e.stopPropagation();
+        mounted && visible ? closeMenu() : openMenu();
+    }
+
     useEffect(() => {
         if (!mounted) return;
         const onDown = (e) => {
@@ -96,23 +101,30 @@ export default function ContractMenu({
 
     return (
         <>
-            <button
+            <div
                 ref={triggerRef}
-                type="button"
-                onClick={(e) => {
-                    e.stopPropagation();
-                    mounted && visible ? closeMenu() : openMenu();
+                role="button"
+                tabIndex={0}
+                onClick={toggleMenu}
+                onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        toggleMenu(e);
+                    }
                 }}
                 aria-label="گزینه‌های بیشتر"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full text-night-700/60 transition-colors hover:bg-night-700/10 hover:text-night-900 dark:text-cream-50/60 dark:hover:bg-cream-50/10 dark:hover:text-cream-50 shrink-0"
+                aria-haspopup="menu"
+                aria-expanded={mounted && visible}
+                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-night-700/60 transition-colors hover:bg-night-700/10 hover:text-night-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 dark:text-cream-50/60 dark:hover:bg-cream-50/10 dark:hover:text-cream-50 shrink-0"
             >
                 <FaEllipsisV className="h-3.5 w-3.5" />
-            </button>
+            </div>
 
             {mounted &&
                 createPortal(
                     <div
                         ref={menuRef}
+                        role="menu"
                         dir="rtl"
                         style={{
                             position: "fixed",
@@ -126,10 +138,13 @@ export default function ContractMenu({
                                 ? "scale-100 opacity-100"
                                 : "scale-95 opacity-0"
                         }`}
+                        onClick={(e) => e.stopPropagation()}
+                        onMouseDown={(e) => e.stopPropagation()}
                     >
                         {isActive && (
                             <button
                                 type="button"
+                                role="menuitem"
                                 onClick={handlePrint}
                                 className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-right text-sm text-night-700 transition-colors hover:bg-emerald-500/10 dark:text-cream-50/70"
                             >
@@ -141,6 +156,7 @@ export default function ContractMenu({
                         {canDelete && (
                             <button
                                 type="button"
+                                role="menuitem"
                                 onClick={handleDelete}
                                 className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-right text-sm text-rose-600 transition-colors hover:bg-rose-500/10 dark:text-rose-300"
                             >
