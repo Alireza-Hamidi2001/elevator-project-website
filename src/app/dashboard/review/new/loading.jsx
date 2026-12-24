@@ -8,17 +8,19 @@ import { TiWarningOutline } from "react-icons/ti";
 export default function Loading() {
     return (
         <div className="p-6 text-night-700 dark:text-cream-50 min-h-[calc(100vh-4rem)] bg-white dark:bg-night-900 shadow-sm rounded-xl">
-            {/* هدر: متن واقعی */}
-            <div className="mb-4">
-                <h1
-                    className={`${almarai.className} text-xl sm:text-2xl font-bold text-night-900 dark:text-cream-50`}
-                >
-                    ثبت نظر{" "}
-                </h1>
-                <p className="mt-1 text-sm text-night-700/60 dark:text-cream-50/60">
-                    نظر یا تجربه‌ی خود را با ما به اشتراک بگذارید. نظر شما پس از
-                    تایید مدیریت در سایت نمایش داده می‌شود.
-                </p>
+            <div className="max-w-5xl mx-auto space-y-6 animate-[fadeInUp_350ms_ease-out]">
+                {/* هدر: متن واقعی */}
+                <div className="mb-6">
+                    <h1
+                        className={`${almarai.className} text-xl sm:text-2xl font-bold text-night-900 dark:text-cream-50`}
+                    >
+                        ثبت نظر{" "}
+                    </h1>
+                    <p className="mt-1 text-sm text-night-700/60 dark:text-cream-50/60">
+                        نظر یا تجربه‌ی خود را با ما به اشتراک بگذارید. نظر شما
+                        پس از تایید مدیریت در سایت نمایش داده می‌شود.
+                    </p>
+                </div>
             </div>
 
             {/* فرم: همان کانتینر و پدینگ */}

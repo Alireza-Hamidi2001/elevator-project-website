@@ -101,7 +101,7 @@ export async function GET(request) {
             { header: "شماره قرارداد", key: "contractNumber", width: 15 },
             { header: "نام مشتری", key: "customer", width: 25 },
             { header: "عنوان", key: "title", width: 30 },
-            { header: "مبلغ", key: "amount", width: 18 },
+            { header: "مبلغ\n(ریال)", key: "amount", width: 18 },
             { header: "وضعیت", key: "status", width: 12 },
             { header: "تاریخ ثبت", key: "createdAt", width: 18 },
         ];
@@ -112,7 +112,7 @@ export async function GET(request) {
         headerRow.eachCell((cell) => {
             cell.font = {
                 bold: true,
-                size: 11,
+                size: 9,
                 color: { argb: "FFFFFFFF" },
                 name: "Tahoma",
             };
@@ -164,7 +164,7 @@ export async function GET(request) {
                     fgColor: { argb: bgColor },
                 };
                 cell.font = {
-                    size: 10,
+                    size: 8,
                     name: "Tahoma",
                     color: { argb: "FF000000" },
                 };
@@ -185,7 +185,7 @@ export async function GET(request) {
             amountCell.numFmt = "#,##0";
             amountCell.alignment = {
                 vertical: "middle",
-                horizontal: "left",
+                horizontal: "center",
             };
         }
 

@@ -10,7 +10,7 @@ export default function MyInvoicesPage() {
     // هیچ await در سطح صفحه نیست!
     return (
         <div className="overflow-auto py-6 px-4 sm:px-6 text-night-700 dark:text-cream-50 h-[calc(100vh-4rem)] bg-white dark:bg-night-900 shadow-sm">
-            <div className="max-w-5xl mx-auto space-y-6 animate-[fadeInUp_350ms_ease-out]">
+            <div className="max-w-5xl mx-auto space-y-6">
                 <header className="mb-6">
                     <h1
                         className={`${almarai.className} text-xl sm:text-2xl font-bold text-night-900 dark:text-cream-50`}

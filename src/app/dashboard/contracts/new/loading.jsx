@@ -9,7 +9,7 @@ function FieldSkeleton({
     isTextarea = false,
 }) {
     return (
-        <div className="flex min-h-11 min-w-0 flex-col gap-1.5">
+        <div className="flex min-h-11 min-w-0 flex-col gap-1.5 ">
             {/* label */}
             <Skeleton
                 variant="text"
@@ -196,7 +196,7 @@ function EquipmentFieldsetSkeleton() {
 export default function Loading() {
     return (
         <div className="py-6 px-4 sm:px-6 bg-white dark:bg-night-900 shadow-sm overflow-auto h-[calc(100vh-4rem)]">
-            <div className="max-w-5xl mx-auto space-y-6">
+            <div className="max-w-5xl mx-auto space-y-6 animate-[fadeInUp_350ms_ease-out]">
                 {/* هدر — دقیقاً مثل page.js */}
                 <div>
                     <h1

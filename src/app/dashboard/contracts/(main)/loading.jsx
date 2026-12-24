@@ -4,7 +4,7 @@ import { almarai } from "@/app/_fonts/fonts";
 
 function ContractCardSkeleton() {
     return (
-        <div className="overflow-hidden rounded-sm border border-amber-800/30 bg-amber-800/5 dark:border-night-700 dark:bg-night-800">
+        <div className="overflow-hidden rounded-sm border border-amber-800/30 bg-amber-800/5 dark:border-night-700 dark:bg-night-800 animate-[fadeInUp_350ms_ease-out]">
             {/* خلاصه‌ی Accordion — همان گرید و پدینگ */}
             <div className="relative grid w-full grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-3 px-4 py-3.5 text-right sm:grid-cols-[auto_1fr_auto_auto] sm:gap-x-4 sm:px-5">
                 {/* نوار وضعیت */}
@@ -73,7 +73,7 @@ function ContractCardSkeleton() {
 export default function Loading() {
     return (
         <div className="py-6 px-4 sm:px-6 bg-white dark:bg-night-900 shadow-sm overflow-auto h-[calc(100vh-4rem)]">
-            <div className="max-w-5xl mx-auto space-y-6">
+            <div className="max-w-5xl mx-auto space-y-6 animate-[fadeInUp_350ms_ease-out]">
                 {/* هدر — دقیقاً مثل page.js */}
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>

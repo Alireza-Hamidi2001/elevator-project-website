@@ -43,7 +43,7 @@ function FieldSkeleton({
 export default function Loading() {
     return (
         <div className="overflow-auto py-6 px-4 sm:px-6 text-night-700 dark:text-cream-50 min-h-[calc(100vh-4rem)] bg-white dark:bg-night-900 shadow-sm">
-            <div className="w-full mx-auto max-w-5xl rounded-lg overflow-hidden text-night-700 dark:text-cream-50">
+            <div className="w-full mx-auto max-w-5xl animate-[fadeInUp_350ms_ease-out] rounded-lg overflow-hidden text-night-700 dark:text-cream-50">
                 {/* هدر: متن واقعی */}
                 <div>
                     <h1
