@@ -147,11 +147,11 @@ export default function ProformaCard({
         >
             <div>
                 {/* اطلاعات پیش‌فاکتور */}
-                <dl className="grid grid-cols-3 gap-1 sm:gap-2 bg-amber-800/10 px-3 py-4 sm:grid-cols-6 sm:px-5 dark:bg-night-900/50">
+                <dl className="grid grid-cols-3 gap-1 sm:gap-2 bg-amber-800/80 px-3 py-4 sm:grid-cols-6 sm:px-5 dark:bg-night-900/50">
                     <DetailItem label="شماره پیش‌فاکتور">
                         {proformaNumberLabel}
                     </DetailItem>
-                    <DetailItem label="مربوط به قرارداد">
+                    <DetailItem label="شماره قرارداد">
                         {contractNumberLabel || "—"}
                     </DetailItem>
                     <DetailItem label="وضعیت">{st.label}</DetailItem>

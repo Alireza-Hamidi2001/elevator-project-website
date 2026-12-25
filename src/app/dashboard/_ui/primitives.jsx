@@ -9,11 +9,11 @@ import { formatToday, greeting } from "@/_lib/jalali";
 /* ───────── تنظیمات (مسیرها را با پروژه‌ی خودتان یکی کنید) ───────── */
 export const CURRENCY = "ریال";
 export const ROUTES = {
-    users: "/dashboard/users",
+    users: "/dashboard/users", 
+    user: (id) => `/dashboard/users/${id}`,
     contracts: "/dashboard/contracts",
     proformas: "/dashboard/proforma",
     receipts: "/dashboard/receipts",
-    contract: (id) => `/dashboard/contracts/${id}`,
 };
 
 /* ───────── فرمت اعداد ───────── */
@@ -36,7 +36,7 @@ export const INNER =
 export const MUTED = "text-night-700/60 dark:text-cream-50/60";
 export const STRONG = "text-night-900 dark:text-cream-50";
 export const ROW_H = "h-16"; // ارتفاع ثابت ردیف لیست‌ها: اسکلت و محتوا یکی می‌شوند
-export const ROW = "flex h-16 items-center gap-3 rounded-xl border px-3";
+export const ROW = "flex h-16 items-center gap-2 rounded-xl border px-3";
 export const ROW_NEUTRAL =
     "border-amber-800/15 bg-white/70 dark:border-night-700 dark:bg-night-900/60";
 
@@ -52,7 +52,7 @@ export const TONES = {
     warning: {
         text: "text-amber-700 dark:text-amber-300",
         soft: "bg-amber-500/10",
-        border: "border-amber-700/30 dark:border-amber-300/30",
+        border: "border-amber-700/30 dark:border-amber-300/20",
         bar: "bg-amber-500",
         hex: "#f59e0b",
     },
@@ -167,7 +167,7 @@ export function Card({
                                 aria-hidden="true"
                             />
                         )}
-                        <span className="truncate">{title}</span>
+                        <span className="truncate text-[0.8rem]">{title}</span>
                     </h3>
                     {hint && (
                         <p className={`mt-0.5 text-xs leading-4 ${MUTED}`}>
@@ -186,7 +186,7 @@ export function SeeAll({ href, children = "مشاهده همه" }) {
     return (
         <Link
             href={href}
-            className="shrink-0 text-xs font-medium text-amber-800 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-amber-600 dark:text-amber-300"
+            className="shrink-0 text-[0.6rem] text-amber-800 underline-offset-4 duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-amber-600 dark:text-amber-300"
         >
             {children}
         </Link>
@@ -317,14 +317,14 @@ export function MiniStat({ label, value, unit, tone = "neutral" }) {
     const t = TONES[tone] ?? TONES.neutral;
     return (
         <div className={`${INNER} p-3`}>
-            <p className={`text-xs ${MUTED}`}>{label}</p>
+            <p className={`text-xs ${MUTED}`}>&bull; {label}</p>
             <p
-                className={`mt-1 break-words text-sm font-bold leading-6 ${t.text}`}
+                className={`mt-1 break-words text-xs leading-6 ${t.text}`}
             >
-                {value}
+                {value}&nbsp;
                 {unit && (
-                    <span className="ms-1 text-xs font-medium opacity-70">
-                        {unit}
+                    <span className="ms-1 text-[0.6rem] opacity-70">
+                        ({unit})
                     </span>
                 )}
             </p>

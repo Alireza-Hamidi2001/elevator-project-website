@@ -50,7 +50,7 @@ export default function StaffDashboard({ profile, yearParam }) {
     const year = years.includes(requested) ? requested : current;
 
     // وقتی وظایف تکنسین تعریف شد، فقط برای ادمین یک بخش اضافه می‌شود (پایین همین فایل)
-    // eslint-disable-next-line no-unused-vars
+
     const isAdmin = profile.role === "admin";
 
     return (

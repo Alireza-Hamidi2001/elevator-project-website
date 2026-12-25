@@ -83,7 +83,7 @@ export function getBalanceState(balance) {
     if (n === 0) {
         return {
             key: "settled",
-            label: "تسویه‌شده",
+            label: "تسویه‌",
             classes:
                 "border-emerald-600/40 bg-emerald-500/10 text-emerald-700 dark:border-emerald-400/40 dark:bg-emerald-500/15 dark:text-emerald-300",
             text: "text-emerald-700 dark:text-emerald-300",

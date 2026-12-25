@@ -64,10 +64,10 @@ const STATUS_MAP = {
 function DetailItem({ label, children }) {
     return (
         <div className="flex flex-col gap-1 rounded-lg border border-cream-300 bg-cream-50 px-3 py-2.5 dark:border-night-700 dark:bg-night-800">
-            <dt className="text-[0.5rem] sm:text-xs text-night-700/60 dark:text-cream-50/50">
+            <dt className="text-[0.6rem] text-night-700/60 dark:text-cream-50/50">
                 {label}
             </dt>
-            <dd className="text-[0.5rem] sm:text-sm sm:font-medium text-night-900 dark:text-cream-50">
+            <dd className="text-[0.75rem] sm:font-medium text-night-900 dark:text-cream-50">
                 {children}
             </dd>
         </div>

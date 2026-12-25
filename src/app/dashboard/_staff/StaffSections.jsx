@@ -44,6 +44,8 @@ import {
     nfYear,
 } from "../_ui/primitives";
 import { DonutChart, Legend, MonthlyBars, StackedBar } from "../_ui/charts";
+import { almarai, estedad, parastoo } from "@/app/_fonts/fonts";
+import Test from "./test";
 
 /* ═════════════ ۴ کاشی آمار بالای صفحه ═════════════ */
 export async function Kpi({ kind }) {
@@ -168,59 +170,65 @@ function AttentionItem({ a, i }) {
     );
 
     return (
-        <li>
-            <Link
-                href={ROUTES.contract(a.id)}
-                className={`${ROW} ${t.border} ${t.soft} transition-colors hover:bg-amber-800/10 focus-visible:outline-2 focus-visible:outline-amber-600`}
-            >
-                <Avatar
-                    src={a.avatar_url}
-                    name={name}
-                    tone={overdue ? "danger" : "warning"}
-                />
-                <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2">
-                        <p className={`truncate text-sm font-medium ${STRONG}`}>
-                            {name}
-                        </p>
-                        <span
-                            className={`shrink-0 text-[11px] font-medium ${t.text}`}
-                        >
-                            {overdue
-                                ? `${nf.format(
-                                      Math.abs(days),
-                                  )} روز از پایان گذشته`
-                                : days === 0
-                                ? "امروز پایان می‌یابد"
-                                : `${nf.format(days)} روز مانده`}
-                        </span>
-                    </div>
-                    {overdue ? (
-                        <p className={`mt-1.5 truncate text-[11px] ${MUTED}`}>
-                            قرارداد{" "}
-                            {a.contract_number ? (
-                                <PersianNumber value={a.contract_number} />
-                            ) : null}{" "}
-                            نیاز به تمدید یا بستن دارد
-                        </p>
-                    ) : (
-                        <div
-                            role="progressbar"
-                            aria-label={`زمان باقی‌مانده قرارداد ${name}`}
-                            aria-valuemin={0}
-                            aria-valuemax={CONTRACT_WARNING_DAYS}
-                            aria-valuenow={days}
-                            className="mt-2.5 h-1.5 rounded-full bg-night-700/10 dark:bg-cream-50/10"
-                        >
-                            <div
-                                className={`dash-grow-x h-full rounded-full ${t.bar}`}
-                                style={{ width: `${pct}%`, "--i": i }}
-                            />
+        <>
+            <li>
+                <Link
+                    href={ROUTES.user(a.user_id)}
+                    className={`${ROW} ${t.border} ${t.soft} transition-colors hover:bg-amber-800/10 focus-visible:outline-2 focus-visible:outline-amber-600`}
+                >
+                    <Avatar
+                        src={a.avatar_url}
+                        name={name}
+                        tone={overdue ? "danger" : "warning"}
+                    />
+                    <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2">
+                            <p
+                                className={`truncate text-sm font-medium ${STRONG}`}
+                            >
+                                {name}
+                            </p>
+                            <span
+                                className={`shrink-0 text-[11px] font-medium ${t.text}`}
+                            >
+                                {overdue
+                                    ? `${nf.format(
+                                          Math.abs(days),
+                                      )} روز از پایان گذشته`
+                                    : days === 0
+                                    ? "امروز پایان می‌یابد"
+                                    : `${nf.format(days)} روز مانده`}
+                            </span>
                         </div>
-                    )}
-                </div>
-            </Link>
-        </li>
+                        {overdue ? (
+                            <p
+                                className={`mt-1.5 truncate text-[11px] ${MUTED}`}
+                            >
+                                قرارداد{" "}
+                                {a.contract_number ? (
+                                    <PersianNumber value={a.contract_number} />
+                                ) : null}{" "}
+                                نیاز به تمدید یا بستن دارد
+                            </p>
+                        ) : (
+                            <div
+                                role="progressbar"
+                                aria-label={`زمان باقی‌مانده قرارداد ${name}`}
+                                aria-valuemin={0}
+                                aria-valuemax={CONTRACT_WARNING_DAYS}
+                                aria-valuenow={days}
+                                className="mt-2.5 h-1.5 rounded-full bg-night-700/10 dark:bg-cream-50/10"
+                            >
+                                <div
+                                    className={`dash-grow-x h-full rounded-full ${t.bar}`}
+                                    style={{ width: `${pct}%`, "--i": i }}
+                                />
+                            </div>
+                        )}
+                    </div>
+                </Link>
+            </li>
+        </>
     );
 }
 
@@ -245,7 +253,7 @@ export async function AttentionCard() {
                 </EmptyState>
             ) : (
                 <>
-                    <ul className="grid gap-2 sm:grid-cols-2">
+                    <ul className="grid gap-2 sm:grid-cols-2 max-h-80 overflow-auto">
                         {attention.map((a, i) => (
                             <AttentionItem
                                 key={a.id}
@@ -460,9 +468,12 @@ export async function ProformasCard() {
                 />
             </div>
 
-            <h4 className={`mb-2 mt-5 text-xs font-bold ${STRONG}`}>
+            <h4
+                className={`${estedad.className} mb-2 mt-5 flex items-center gap-3 text-xs font-bold ${STRONG} before:h-px before:flex-1 before:bg-night-900/55 dark:before:bg-cream-50/55 after:h-px after:flex-1 after:bg-night-900/55 dark:after:bg-cream-50/55`}
+            >
                 تازه‌ترین پیش‌فاکتورهای در انتظار
             </h4>
+
             {pendingProformas.length === 0 ? (
                 <p
                     className={`rounded-xl border border-dashed border-amber-800/25 py-5 text-center text-xs dark:border-night-700 ${MUTED}`}
@@ -470,48 +481,54 @@ export async function ProformasCard() {
                     پیش‌فاکتور در انتظاری وجود ندارد.
                 </p>
             ) : (
-                <ul className="space-y-2">
+                <ul className="space-y-2 max-h-80 overflow-auto">
                     {pendingProformas.map((pf) => (
-                        <li key={pf.id}>
-                            <Link
-                                href={ROUTES.proformas}
-                                className={`${ROW} ${ROW_NEUTRAL} transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-amber-600 dark:hover:bg-night-900`}
-                            >
-                                <span
-                                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${TONES.warning.soft} ${TONES.warning.text}`}
+                        <>
+                            <li key={pf.id}>
+                                <Link
+                                    href={ROUTES.proformas}
+                                    className={`${ROW} ${ROW_NEUTRAL} transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-amber-600 dark:hover:bg-night-900`}
                                 >
-                                    <FaFileInvoiceDollar
-                                        className="h-4 w-4"
-                                        aria-hidden="true"
-                                    />
-                                </span>
-                                <div className="min-w-0 flex-1">
-                                    <p
-                                        className={`truncate text-sm font-medium ${STRONG}`}
+                                    <span
+                                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border ${TONES.warning.soft} ${TONES.warning.border} ${TONES.warning.text}`}
                                     >
-                                        {pf.title || "پیش‌فاکتور"}
-                                    </p>
-                                    <p
-                                        className={`mt-0.5 truncate text-[11px] ${MUTED}`}
+                                        <FaFileInvoiceDollar
+                                            className="h-3 w-3"
+                                            aria-hidden="true"
+                                        />
+                                    </span>
+                                    <div className="min-w-0 flex-1">
+                                        <p
+                                            className={`truncate text-xs font-medium ${STRONG}`}
+                                        >
+                                            {pf.title || "پیش‌فاکتور"}
+                                        </p>
+                                        <p
+                                            className={`mt-0.5 truncate text-[0.6rem] ${MUTED}`}
+                                        >
+                                            {fullName(pf)}
+                                            {pf.proforma_number ? (
+                                                <>
+                                                    ، شماره{" "}
+                                                    <PersianNumber
+                                                        value={
+                                                            pf.proforma_number
+                                                        }
+                                                    />
+                                                </>
+                                            ) : null}
+                                        </p>
+                                    </div>
+                                    <span
+                                        className={`shrink-0 text-[0.6rem] text-center ${STRONG}`}
                                     >
-                                        {fullName(pf)}
-                                        {pf.proforma_number ? (
-                                            <>
-                                                ، شماره{" "}
-                                                <PersianNumber
-                                                    value={pf.proforma_number}
-                                                />
-                                            </>
-                                        ) : null}
-                                    </p>
-                                </div>
-                                <span
-                                    className={`shrink-0 text-xs font-bold ${STRONG}`}
-                                >
-                                    {nfCompact.format(pf.amount)}
-                                </span>
-                            </Link>
-                        </li>
+                                        {nfCompact.format(pf.amount)}
+                                        <br />
+                                        (ريال)
+                                    </span>
+                                </Link>
+                            </li>
+                        </>
                     ))}
                 </ul>
             )}
@@ -568,7 +585,7 @@ export async function UsersCard() {
     return (
         <Card
             title="مشتریان"
-            hint="کاربران عادی ثبت‌شده در سیستم"
+            hint="مشتریان ثبت شده در سیستم."
             icon={FaUsers}
             action={<SeeAll href={ROUTES.users} />}
         >
@@ -694,7 +711,7 @@ export async function TopDebtorsCard() {
                     مانده‌ی وصول‌نشده‌ای وجود ندارد.
                 </EmptyState>
             ) : (
-                <ul className="space-y-2">
+                <ul className="space-y-2 max-h-80 overflow-auto">
                     {topDebtors.map((d, i) => {
                         const name = fullName(d);
                         const pct = Math.max(
@@ -702,44 +719,50 @@ export async function TopDebtorsCard() {
                             (Number(d.balance) / max) * 100,
                         );
                         return (
-                            <li key={d.id}>
-                                <Link
-                                    href={ROUTES.contract(d.id)}
-                                    className={`${ROW} ${ROW_NEUTRAL} transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-amber-600 dark:hover:bg-night-900`}
-                                >
-                                    <Avatar
-                                        src={d.avatar_url}
-                                        name={name}
-                                        tone="danger"
-                                    />
-                                    <div className="min-w-0 flex-1">
-                                        <div className="flex items-center justify-between gap-2">
-                                            <p
-                                                className={`truncate text-sm font-medium ${STRONG}`}
-                                            >
-                                                {name}
-                                            </p>
-                                            <span
-                                                className={`shrink-0 text-xs font-bold ${TONES.danger.text}`}
-                                                title={`${nf.format(
-                                                    Math.round(d.balance),
-                                                )} ${CURRENCY}`}
-                                            >
-                                                {nfCompact.format(d.balance)}
-                                            </span>
+                            <>
+                                <li key={d.id}>
+                                    <Link
+                                        href={ROUTES.user(d.user_id)}
+                                        className={`${ROW} ${ROW_NEUTRAL} transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-amber-600 dark:hover:bg-night-900`}
+                                    >
+                                        <Avatar
+                                            src={d.avatar_url}
+                                            name={name}
+                                            tone="danger"
+                                        />
+                                        <div className="min-w-0 flex-1">
+                                            <div className="flex items-center justify-between gap-2">
+                                                <p
+                                                    className={`truncate text-xs font-medium ${STRONG}`}
+                                                >
+                                                    {name}
+                                                </p>
+                                                <span
+                                                    className={`shrink-0 text-[0.6rem] text-center ${TONES.danger.text}`}
+                                                    title={`${nf.format(
+                                                        Math.round(d.balance),
+                                                    )} ${CURRENCY}`}
+                                                >
+                                                    {nfCompact.format(
+                                                        d.balance,
+                                                    )}
+                                                    <br />
+                                                    (ريال)
+                                                </span>
+                                            </div>
+                                            <div className="mt-2.5 h-1.5 rounded-full bg-night-700/10 dark:bg-cream-50/10">
+                                                <div
+                                                    className={`dash-grow-x h-full rounded-full ${TONES.danger.bar}`}
+                                                    style={{
+                                                        width: `${pct}%`,
+                                                        "--i": i,
+                                                    }}
+                                                />
+                                            </div>
                                         </div>
-                                        <div className="mt-2.5 h-1.5 rounded-full bg-night-700/10 dark:bg-cream-50/10">
-                                            <div
-                                                className={`dash-grow-x h-full rounded-full ${TONES.danger.bar}`}
-                                                style={{
-                                                    width: `${pct}%`,
-                                                    "--i": i,
-                                                }}
-                                            />
-                                        </div>
-                                    </div>
-                                </Link>
-                            </li>
+                                    </Link>
+                                </li>
+                            </>
                         );
                     })}
                 </ul>

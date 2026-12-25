@@ -394,7 +394,7 @@ export default function ProformaForm({
                 }`}
             >
                 {/* اطلاعات پایه */}
-                <section className="flex flex-col gap-3 rounded-lg border border-night-700/10 bg-white p-3.5 shadow-md shadow-black/20 dark:shadow-white/20 dark:border-cream-50/10 dark:bg-night-900 sm:p-5">
+                <section className="flex flex-col gap-3 rounded-lg border border-night-700/10 bg-white p-3.5  dark:border-cream-50/10 dark:bg-night-900 sm:p-5">
                     <h2 className="text-sm font-bold text-night-900 dark:text-cream-50">
                         اطلاعات پیش‌فاکتور
                     </h2>
@@ -460,7 +460,7 @@ export default function ProformaForm({
                 </section>
 
                 {/* آیتم‌ها */}
-                <section className="flex flex-col gap-2.5 rounded-lg border border-night-700/10 bg-white p-3.5 shadow-md shadow-black/20 dark:shadow-white/20 dark:border-cream-50/10 dark:bg-night-900 sm:p-5">
+                <section className="flex flex-col gap-2.5 rounded-lg border border-night-700/10 bg-white p-3.5  dark:border-cream-50/10 dark:bg-night-900 sm:p-5">
                     <div className="flex items-center justify-between">
                         <h2 className="text-sm font-bold text-night-900 dark:text-cream-50">
                             آیتم‌ها
@@ -503,7 +503,7 @@ export default function ProformaForm({
             </div>
 
             {/* نوار عملیات چسبان: جمع کل + ثبت */}
-            <div className="sticky z-40 -mx-3 border-t border-night-700/10 bg-white/85 px-3 py-2.5 backdrop-blur-md dark:border-cream-50/10 dark:bg-night-900/85 sm:mx-0 sm:rounded-lg sm:border sm:px-5 shadow-md shadow-black/20 dark:shadow-white/20">
+            <div className="sticky z-40 -mx-3 border-t border-night-700/10 bg-white/85 px-3 py-2.5 backdrop-blur-md dark:border-cream-50/10 dark:bg-night-900/85 sm:mx-0 sm:rounded-lg sm:border sm:px-5 ">
                 <div className="flex items-center justify-between gap-3">
                     <div className="flex min-w-0 flex-col">
                         <span className="text-[11px] text-night-700/60 dark:text-cream-50/60">

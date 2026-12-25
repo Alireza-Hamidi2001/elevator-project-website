@@ -156,9 +156,9 @@ function EquipmentTable({ equipment }) {
     }
 
     return (
-        <div className="overflow-x-auto rounded-lg border border-cream-300 dark:border-night-700">
+        <div className="overflow-x-auto rounded-sm border border-cream-300 dark:border-night-700">
             <table className="w-full min-w-[640px] border-collapse text-xs">
-                <thead className="bg-cream-50 dark:bg-night-700 border border-red-400/30 dark:border-night-700 text-night-900 dark:text-cream-50">
+                <thead className="bg-cream-50 dark:bg-night-950 border border-red-400/30 dark:border-night-700 text-night-900 dark:text-cream-50">
                     <tr>
                         {EQUIPMENT_HEADERS.map((header) => (
                             <th
