@@ -1,5 +1,12 @@
+"use client";
+
 import Image from "next/image";
+import { usePathname } from "next/navigation";
+
 export default function BackgroundFX() {
+    const pathname = usePathname();
+    if (pathname?.startsWith("/dashboard")) return null;
+
     return (
         <div
             aria-hidden="true"

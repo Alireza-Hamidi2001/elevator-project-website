@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { FaAngleUp, FaHeadset } from "react-icons/fa";
 import ContactModal from "./contactModal/ContactModal";
 import ResumeFile from "./ResumeFile";
 import FloatingButton from "./FloatingButton";
 
 function UpBtn() {
+    const pathname = usePathname();
     const [isVisible, setIsVisible] = useState(false);
     const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -23,9 +25,10 @@ function UpBtn() {
         window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
+    if (pathname?.startsWith("/dashboard")) return null;
+
     return (
         <>
-            {/* dir=rtl: آیکون سمت راست می‌ماند و متن به سمت چپ باز می‌شود */}
             <div
                 dir="rtl"
                 className="fixed bottom-4 left-4 z-30 flex flex-col items-start gap-3 md:bottom-6 md:left-6"
@@ -35,7 +38,6 @@ function UpBtn() {
                     onClick={() => setIsModalOpen(true)}
                     icon={FaHeadset}
                     label="ارتباط با پشتیبانی"
-                    // لرزش کوچک و تکرارشونده؛ با هاور متوقف می‌شود
                     iconClassName="animate-wiggle group-hover:animate-none motion-reduce:animate-none"
                 />
 

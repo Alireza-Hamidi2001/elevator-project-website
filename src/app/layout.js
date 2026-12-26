@@ -20,7 +20,7 @@ export default async function RootLayout({ children }) {
             lang="fa"
             dir="rtl"
             className={`${estedad.className} h-full antialiased`}>
-            <body className="relative max-w-screen overflow-x-hidden min-h-full flex flex-col bg-cream-50 text-night-950 dark:bg-night-950 dark:text-cream-50">
+            <body className="relative max-w-screen overflow-x-hidden min-h-full flex flex-col bg-white text-night-950 dark:bg-night-900 dark:text-cream-50">
                 <ThemeProvider>
                     <BackgroundFX />
                     <main className="flex-1">

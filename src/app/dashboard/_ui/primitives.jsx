@@ -33,7 +33,7 @@ export const fullName = (p) =>
 
 /* ───────── استایل‌های مشترک ───────── */
 export const CARD =
-    "rounded-2xl border border-amber-800/25 bg-amber-800/[0.04] shadow-md shadow-black/5 dark:border-night-700 dark:bg-night-800 dark:shadow-none";
+    "rounded-lg sm:rounded-xl border border-amber-800/25 bg-amber-800/[0.04] shadow-md shadow-black/5 dark:border-night-700 dark:bg-night-800 dark:shadow-none";
 export const INNER =
     "rounded-lg border border-amber-800/15 bg-white/70 dark:border-night-700 dark:bg-night-900/60";
 export const MUTED = "text-night-700/60 dark:text-cream-50/60";
@@ -116,23 +116,20 @@ const ROLE_BADGE = {
 
 /* ───────── قالب صفحه و جایگاه‌ها ───────── */
 
-/** قاب مشترک page و loading → هیچ پرشی بین اسکلت و صفحه‌ی واقعی نیست */
 export function DashboardFrame({ children }) {
     return (
         <div
-            className={`${estedad.className} relative h-[calc(100vh-4rem)] overflow-auto bg-white px-3 py-4 sm:px-5 sm:py-6 dark:bg-night-900`}
+            className={`${estedad.className} relative flex h-[calc(100dvh-4rem)] flex-col overflow-hidden bg-white dark:bg-night-900`}
         >
-            <div className="mx-auto grid w-full max-w-7xl grid-cols-12 gap-3 sm:gap-4">
-                {children}
+            <div className="flex-1 overflow-auto overscroll-contain px-3 py-4 sm:px-5 sm:py-6">
+                <div className="mx-auto grid w-full max-w-6xl grid-cols-12 gap-2 sm:gap-4">
+                    {children}
+                </div>
             </div>
         </div>
     );
 }
 
-/**
- * هر باکس یک «Slot» است: div بیرونی جای ثابت در گرید است و Suspense داخلش.
- * پس اسکلت و محتوای واقعی هر دو دقیقاً در یک جا می‌نشینند.
- */
 export function Slot({ span, fallback = null, suspenseKey, children }) {
     return (
         <div className={`${span} min-w-0`}>
@@ -253,7 +250,7 @@ export function StatTile({
     const body = (
         <>
             <div
-                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${t.soft} ${t.text}`}
+                className={`hidden sm:flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${t.soft} ${t.text}`}
             >
                 <Icon
                     className="h-5 w-5"
@@ -261,35 +258,41 @@ export function StatTile({
                 />
             </div>
             <div className="min-w-0 flex-1">
-                <p className={`truncate text-xs ${MUTED}`}>{label}</p>
+                <p className={`truncate text-[11px] sm:text-xs ${MUTED}`}>
+                    {label}
+                </p>
                 <p
                     className={`mt-1 flex items-baseline gap-1.5 font-bold leading-none ${STRONG}`}
                 >
                     {kind === "count" && (
                         <Count
                             value={value}
-                            className="text-2xl"
+                            className="text-lg sm:text-2xl"
                         />
                     )}
                     {kind === "money" && (
                         <span
-                            className="dash-reveal text-2xl"
+                            className="dash-reveal text-lg sm:text-2xl"
                             title={nf.format(Math.round(value))}
                         >
                             {nfCompact.format(value)}
                         </span>
                     )}
                     {kind === "text" && (
-                        <span className="dash-reveal text-lg">{value}</span>
+                        <span className="dash-reveal text-base sm:text-lg">
+                            {value}
+                        </span>
                     )}
                     {unit && (
-                        <span className="text-xs font-medium opacity-60">
+                        <span className="text-[10px] sm:text-xs font-medium opacity-60">
                             {unit}
                         </span>
                     )}
                 </p>
                 {sub && (
-                    <p className={`mt-2 truncate text-[11px] ${MUTED}`}>
+                    <p
+                        className={`mt-1.5 sm:mt-2 truncate text-[10px] sm:text-[11px] ${MUTED}`}
+                    >
                         {sub}
                     </p>
                 )}
@@ -297,7 +300,7 @@ export function StatTile({
         </>
     );
 
-    const shell = `dash-fade ${CARD} flex h-full min-h-28 items-center gap-3 p-4`;
+    const shell = `dash-fade ${CARD} flex h-full min-h-20 sm:min-h-28 items-center gap-2 sm:gap-3 p-3 sm:p-4`;
 
     return href ? (
         <Link
@@ -316,9 +319,7 @@ export function MiniStat({ label, value, unit, tone = "neutral" }) {
     return (
         <div className={`${INNER} p-3`}>
             <p className={`text-xs ${MUTED}`}>&bull; {label}</p>
-            <p
-                className={`mt-1 break-words text-xs leading-6 ${t.text}`}
-            >
+            <p className={`mt-1 break-words text-xs leading-6 ${t.text}`}>
                 {value}&nbsp;
                 {unit && (
                     <span className="ms-1 text-[0.6rem] opacity-70">

@@ -5,11 +5,6 @@ import { useState, useTransition } from "react";
 import { updateContractStatus } from "./actions";
 import { FaCheck, FaTimes, FaUndo } from "react-icons/fa";
 
-/**
- * دکمه‌های تایید/ابطال/بازگشت برای قرارداد
- * فقط برای admin و CommercialSpecialist نمایش داده می‌شه.
- * کاربر عادی هیچ دکمه‌ای نمی‌بیند.
- */
 export default function ContractActions({
     contractId,
     currentStatus,
@@ -84,7 +79,7 @@ export default function ContractActions({
                         type="button"
                         disabled={pending}
                         onClick={() => run(b.status)}
-                        className={`inline-flex items-center gap-1 sm:gap-1.5 rounded-sm border px-2 sm:px-3 py-1 sm:py1.5 text-[0.6rem] sm:text-xs sm:font-medium transition-all disabled:cursor-not-allowed disabled:opacity-50 ${b.cls}`}
+                        className={`flex items-center gap-1 sm:gap-1.5 rounded-sm border px-2 sm:px-3 py-1 sm:py-1.5 text-[0.6rem] sm:text-xs sm:font-medium transition-all disabled:cursor-not-allowed disabled:opacity-50 ${b.cls}`}
                     >
                         {b.icon}
                         {b.label}

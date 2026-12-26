@@ -26,7 +26,7 @@ export default function LogoutButton({ onMenuClose }) {
                 className="flex items-center  gap-2 w-full text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition rounded-md px-2 py-2"
             >
                 <LuLogOut className="w-5 h-5" />
-                <span className="hidden sm:inline text-sm">خروج از حساب</span>
+                <span className="text-sm">خروج از حساب</span>
             </button>
 
             <LogoutConfirmModal

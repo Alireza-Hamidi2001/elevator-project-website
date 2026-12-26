@@ -43,19 +43,16 @@ const QUICK_ACTIONS = [
 const KPIS = ["customers", "contracts", "proformas", "receivables"];
 
 export default function StaffDashboard({ profile, yearParam }) {
-    // سال‌های قابل انتخاب: سال جاری شمسی و ۳ سال قبل
     const current = currentJalaliYear();
     const years = [current, current - 1, current - 2, current - 3];
     const requested = Number(yearParam);
     const year = years.includes(requested) ? requested : current;
 
-    // وقتی وظایف تکنسین تعریف شد، فقط برای ادمین یک بخش اضافه می‌شود (پایین همین فایل)
 
     const isAdmin = profile.role === "admin";
 
     return (
         <DashboardFrame>
-            {/* ۱) هدر: فوری رندر می‌شود (فقط به profile نیاز دارد) */}
             <div className="col-span-12">
                 <DashboardHero
                     profile={profile}
@@ -67,7 +64,7 @@ export default function StaffDashboard({ profile, yearParam }) {
             {KPIS.map((kind) => (
                 <Slot
                     key={kind}
-                    span="col-span-12 lg:col-span-3"
+                    span="col-span-6 lg:col-span-3"
                     fallback={<StatTileSkeleton />}
                 >
                     <Kpi kind={kind} />

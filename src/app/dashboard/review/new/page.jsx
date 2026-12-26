@@ -8,7 +8,7 @@ export const metadata = { title: "ثبت نظر" };
 
 export default function ReviewPage() {
     return (
-        <div className="py-6 px-4 sm:px-6 text-night-700 dark:text-cream-50 min-h-[calc(100vh-4rem)] bg-white dark:bg-night-900 shadow-sm rounded-xl">
+        <div className="py-6 px-4 sm:px-6 text-night-700 dark:text-cream-50 sm:overflow-auto sm:h-[calc(100dvh-4rem)] bg-white dark:bg-night-900 rounded-xl">
             <div className="max-w-5xl mx-auto space-y-6">
                 <div className="mb-6">
                     <h1

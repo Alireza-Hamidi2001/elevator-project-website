@@ -1,5 +1,5 @@
 // app/dashboard/admin/ticketInbox/TicketList.jsx
-import { almarai } from "@/app/_fonts/fonts";
+import { almarai, parastoo } from "@/app/_fonts/fonts";
 import Accordion from "@/app/components/Accordion";
 import PersianNumber from "@/app/components/PersianNumber";
 import { getCategoryLabel } from "@/app/constants/ticketCategories";
@@ -124,7 +124,7 @@ export default async function TicketList({ searchParams }) {
                                     <span className="flex items-center gap-2 truncate text-sm text-night-900 dark:text-cream-50">
                                         {senderName}
                                     </span>
-                                    <span className="mt-0.5 flex items-center gap-1.5 text-xs text-night-700/70 dark:text-cream-50/60">
+                                    <span className="mt-0.5 flex items-center gap-1.5 text-[0.6rem] sm:text-xs text-night-700/70 dark:text-cream-50/60">
                                         <span className="truncate">
                                             {getCategoryLabel(ticket.category)}
                                         </span>
@@ -133,12 +133,12 @@ export default async function TicketList({ searchParams }) {
 
                                 <span className="col-span-3 mr-auto flex items-center justify-between gap-4 border-t border-cream-300/70 sm:col-span-1 sm:justify-end sm:gap-5 sm:border-0 sm:pt-0 dark:border-night-700/70">
                                     <span
-                                        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium ${status.classes}`}
+                                        className={`inline-flex items-center gap-1 rounded-full border px-1.5 sm:px-2.5 py-1 text-[0.6rem] sm:text-xs font-medium ${status.classes}`}
                                     >
                                         {status.icon} {status.label}
                                     </span>
 
-                                    <span className="flex flex-col gap-1 text-[11px] text-night-700/70 dark:text-cream-50/60">
+                                    <span className="flex flex-col gap-1 text-[0.6rem] sm:text-xs text-night-700/70 dark:text-cream-50/60">
                                         <span className="inline-flex items-center gap-1.5">
                                             <FaRegCalendarAlt className="shrink-0 text-night-700/50 dark:text-cream-50/40" />
                                             {formatDay(ticket.created_at)}
@@ -154,15 +154,15 @@ export default async function TicketList({ searchParams }) {
                     >
                         <div>
                             {/* هدر اطلاعات تیکت */}
-                            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 bg-amber-800/10 px-4 py-3 text-xs text-night-700/80 sm:px-5 dark:bg-night-900/30 dark:text-cream-50/70">
+                            <div className="flex flex-wrap justify-between items-center gap-x-5 gap-y-2 bg-amber-800/10 px-4 py-3 text-xs text-night-700/80 sm:px-5 dark:bg-night-900/30 dark:text-cream-50/70">
                                 <h3
-                                    className={`${almarai.className} text-sm font-bold text-night-900 dark:text-cream-50`}
+                                    className={`${parastoo.className} text-sm text-night-900 dark:text-cream-50`}
                                 >
                                     {getCategoryLabel(ticket.category)}
                                 </h3>
 
                                 <span className="inline-flex items-center gap-1.5">
-                                    <FaPhoneAlt className="text-[11px]" />
+                                    <FaPhoneAlt className="text-[0.6rem] sm:text-sm" />
                                     {phone ? (
                                         <a
                                             href={`tel:${phone}`}
@@ -178,7 +178,7 @@ export default async function TicketList({ searchParams }) {
                                     )}
                                 </span>
 
-                                <span className="inline-flex items-center gap-1.5">
+                                <span className="inline-flex text-xs items-center gap-1.5">
                                     <FaRegComments />
                                     {messages.length.toLocaleString(
                                         "fa-IR",
@@ -217,7 +217,7 @@ export default async function TicketList({ searchParams }) {
                                         >
                                             {newDay && (
                                                 <div className="my-2 flex justify-center">
-                                                    <span className="inline-flex items-center gap-1.5 rounded-full border border-cream-300 bg-cream-50 px-3 py-1 text-[11px] text-night-700/80 dark:border-night-700 dark:bg-night-800 dark:text-cream-50/70">
+                                                    <span className="inline-flex items-center gap-1.5 rounded-full border border-cream-300 bg-cream-50 px-3 py-1 text-[0.6rem] sm:xs text-night-700/80 dark:border-night-700 dark:bg-night-800 dark:text-cream-50/70">
                                                         <FaRegCalendarAlt />
                                                         {day}
                                                     </span>
@@ -236,7 +236,7 @@ export default async function TicketList({ searchParams }) {
                                                 }`}
                                             >
                                                 <div
-                                                    className={`rounded-2xl border px-3 pb-1.5 pt-2 text-sm leading-7 text-night-900 dark:text-cream-50 ${
+                                                    className={`rounded-2xl border px-3 pb-1.5 pt-2 text-[0.6rem] sm:text-xs leading-7 text-night-900 dark:text-cream-50 ${
                                                         isAdminMessage
                                                             ? "border-sky-300/70 bg-sky-100 dark:border-sky-400/30 dark:bg-sky-500/15"
                                                             : "border-cream-300 bg-cream-50 dark:border-night-700 dark:bg-night-700"
@@ -250,7 +250,7 @@ export default async function TicketList({ searchParams }) {
                                                 >
                                                     {firstInGroup && (
                                                         <span
-                                                            className={`mb-0.5 flex items-center gap-1.5 text-xs font-semibold ${
+                                                            className={`mb-0.5 flex items-center gap-1.5 text-[0.6rem] sm:text-xs ${
                                                                 isAdminMessage
                                                                     ? "text-sky-700 dark:text-sky-300"
                                                                     : "text-emerald-700 dark:text-emerald-400"

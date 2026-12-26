@@ -135,11 +135,11 @@ function formatNumber(value) {
 // ─── کامپوننت‌های کوچک ──────────────────────────────────────
 function DetailItem({ label, children }) {
     return (
-        <div className="bg-cream-50 dark:bg-night-700/30 border border-red-400/30 dark:border-night-700 flex flex-col gap-1 rounded-lg px-3 py-2.5">
-            <dt className="text-[11px] text-night-700/60 dark:text-cream-50/50">
+        <div className="bg-cream-50 dark:bg-night-700/30 border border-red-400/30 dark:border-night-700 flex flex-col gap-1 rounded-lg px-2 sm:px-3 py-2.5">
+            <dt className="text-[0.6rem] sm:text-xs text-night-700/60 dark:text-cream-50/50">
                 {label}
             </dt>
-            <dd className="text-sm font-medium text-night-900 dark:text-cream-50 break-words">
+            <dd className="text-[0.8rem] text-night-900 dark:text-cream-50 break-words">
                 {children || "—"}
             </dd>
         </div>
@@ -342,8 +342,8 @@ export default async function ContractList({ searchParams }) {
                     >
                         <div className="border border-black/40 dark:border-white/40 bg-white dark:bg-black">
                             {/* هدر اطلاعات */}
-                            <div className="flex items-center gap-x-5 gap-y-2 bg-amber-800/10 px-4 py-3 text-xs text-night-700/80 sm:px-5 dark:bg-night-900/30 dark:text-cream-50/70">
-                                <span className="flex items-center gap-1 text-[0.5rem] sm:text-xs text-night-700/70 dark:text-cream-50/60">
+                            <div className="flex items-center gap-x-2 gap-y-2 bg-amber-800/10 px-4 py-3 text-xs text-night-700/80 sm:px-5 dark:bg-night-900/30 dark:text-cream-50/70">
+                                <span className="hidden sm:block flex items-center gap-1 text-[0.5rem] sm:text-xs text-night-700/70 dark:text-cream-50/60">
                                     <span className="truncate flex items-center gap-1">
                                         <FaPhoneAlt className="text-[0.8rem]" />
                                         شماره تماس:
@@ -362,7 +362,7 @@ export default async function ContractList({ searchParams }) {
                                     </span>
                                 )}
 
-                                <div className="border-l w-full flex justify-end border-cream-300 px-4 py-3 sm:px-5 dark:border-night-700">
+                                <div className="border-l w-full flex justify-end border-cream-300 px-1 py-3 sm:px-5 dark:border-night-700">
                                     <ContractActions
                                         contractId={contract.id}
                                         currentStatus={contract.status}
@@ -408,12 +408,12 @@ export default async function ContractList({ searchParams }) {
                                 </DetailItem>
                                 <DetailItem label="مانده حساب">
                                     {balanceState ? (
-                                        <span className="flex flex-wrap items-center gap-2">
+                                        <span className="relative flex flex-wrap items-center gap-2">
                                             <span className={balanceState.text}>
                                                 {formatRial(balance)}
                                             </span>
                                             <span
-                                                className={`rounded-sm border px-1.5 py-0.5 text-[10px] font-medium ${balanceState.classes}`}
+                                                className={`absolute top-0 left-0 rounded-sm border px-1.5 py-0.5 text-[0.6rem] ${balanceState.classes}`}
                                             >
                                                 {balanceState.label}
                                             </span>

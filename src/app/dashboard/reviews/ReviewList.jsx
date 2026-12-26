@@ -52,7 +52,6 @@ const STATUS_MAP = {
 };
 
 export default async function ReviewList({ searchParams }) {
-    // 👈 await کردن searchParams (چون در Next.js 15+ یک Promise است)
     const params = await searchParams;
 
     const statusFilter = params?.status || "pending";
@@ -111,12 +110,12 @@ export default async function ReviewList({ searchParams }) {
 
                                 <span className="col-span-3 mr-auto flex items-center justify-between gap-4 border-t border-cream-300/70 sm:col-span-1 sm:justify-end sm:gap-5 sm:border-0 sm:pt-0 dark:border-night-700/70">
                                     <span
-                                        className={`inline-flex items-center gap-1.5 rounded-sm border px-2.5 py-1 text-[11px] font-medium ${status.classes}`}
+                                        className={`inline-flex items-center gap-1.5 rounded-sm border px-1.5 sm:px-2.5 sm:py-1 text-[0.6rem] sm:text-xs ${status.classes}`}
                                     >
                                         {status.label}
                                     </span>
 
-                                    <span className="flex flex-col gap-1 text-[11px] text-night-700/70 dark:text-cream-50/60">
+                                    <span className="flex flex-col gap-1 text-[0.6rem] sm:text-xs text-night-700/70 dark:text-cream-50/60">
                                         <span className="inline-flex items-center gap-1.5">
                                             <FaRegCalendarAlt className="shrink-0 text-night-700/50 dark:text-cream-50/40" />
                                             {formatDay(review.created_at)}

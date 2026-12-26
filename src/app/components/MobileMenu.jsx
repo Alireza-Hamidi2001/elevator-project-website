@@ -51,7 +51,6 @@ function MobileMenu({ links, badges = {} }) {
 
     return (
         <div className="md:hidden">
-            {/* دکمه دایره‌ای ثابت: همبرگر ↔ ضربدر */}
             <button
                 type="button"
                 onClick={() => setIsOpen((v) => !v)}
@@ -98,7 +97,7 @@ function MobileMenu({ links, badges = {} }) {
                     paddingTop: "env(safe-area-inset-top, 0px)",
                     paddingBottom: "env(safe-area-inset-bottom, 0px)",
                 }}
-                className={`fixed inset-x-0 top-0 z-40 h-dvh flex flex-col bg-cream-50 dark:bg-night-800 transition-[clip-path,visibility] duration-500 ease-in-out motion-reduce:transition-none ${
+                className={`fixed inset-x-0 top-0 z-40 h-screen flex flex-col bg-cream-50 dark:bg-night-800 transition-[clip-path,visibility] duration-500 ease-in-out motion-reduce:transition-none ${
                     isOpen ? "visible" : "invisible"
                 }`}
             >

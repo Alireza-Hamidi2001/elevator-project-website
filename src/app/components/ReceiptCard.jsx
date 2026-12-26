@@ -52,26 +52,30 @@ export default function ReceiptCard({
                     </span>
 
                     <span className="block min-w-0 ">
-                        <span className="flex items-center gap-2 truncate text-base text-night-900 dark:text-cream-50">
+                        <span className="flex items-center gap-2 truncate text-sm text-night-900 dark:text-cream-50">
                             {formatRial(receipt.amount)}
                         </span>
-                        <span className="mt-0.5 flex items-center gap-1.5 text-xs text-night-700/70 dark:text-cream-50/60">
-                            <FaFileContract className="shrink-0 h-2.5 w-2.5" />
+                        <span className="mt-0.5 flex items-center gap-1.5 text-[0.6rem] text-night-700/70 dark:text-cream-50/60">
                             <span className="truncate">
-                                {customerName
-                                    ? `${customerName} — ${contractNumberLabel}`
-                                    : contractNumberLabel || "بدون قرارداد"}
+                                {customerName ? (
+                                    <p>
+                                        {customerName}-
+                                        {contractNumberLabel}
+                                    </p>
+                                ) : (
+                                    contractNumberLabel || "بدون قرارداد"
+                                )}
                             </span>
                         </span>
                     </span>
 
-                    <span className="col-span-3 mr-auto flex items-center justify-between gap-4 border-t border-cream-300/70 sm:col-span-1 sm:justify-end sm:gap-5 sm:border-0 sm:pt-0 dark:border-night-700/70">
-                        <span className="inline-flex items-center gap-1.5 rounded-sm border border-emerald-600/40 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
+                    <span className="col-span-3 mr-auto flex items-center justify-between gap-2 border-t border-cream-300/70 sm:col-span-1 sm:justify-end sm:gap-5 sm:border-0 sm:pt-0 dark:border-night-700/70">
+                        <span className="inline-flex items-center gap-1 rounded-sm border border-emerald-600/40 bg-emerald-500/10 px-1.5 sm:px-2.5 sm:py-1 sm:text-[0.75rem] text-[0.6rem] text-emerald-700 dark:text-emerald-300">
                             {methodLabel}
                         </span>
 
-                        <span className="flex flex-col gap-1 text-[11px] text-night-700/70 dark:text-cream-50/60">
-                            <span className="inline-flex items-center gap-1.5">
+                        <span className="flex flex-col sm:gap-1 sm:text-[0.75rem] text-[0.6rem] text-night-700/70 dark:text-cream-50/60">
+                            <span className="inline-flex items-center gap-1">
                                 <FaRegCalendarAlt className="shrink-0 text-night-700/50 dark:text-cream-50/40" />
                                 {formatDay(receipt.payment_date)}
                             </span>
@@ -85,7 +89,7 @@ export default function ReceiptCard({
             }
         >
             <div>
-                <dl className="grid grid-cols-2 gap-2 bg-amber-800/10 px-3 py-4 sm:grid-cols-4 lg:grid-cols-7 dark:bg-night-900/50">
+                <dl className="grid grid-cols-3 gap-2 bg-amber-800/10 px-3 py-4 sm:grid-cols-4 lg:grid-cols-7 dark:bg-night-900/50">
                     <DetailItem label="مبلغ وصولی">
                         {formatRial(receipt.amount)}
                     </DetailItem>

@@ -14,7 +14,7 @@ function SideNavigation({ role, badges = {} }) {
     return (
         <>
             {/* ── سایدبار دسکتاپ ───────────────────────── */}
-            <nav className="hidden md:flex flex-col py-4 px-6 sticky top-0 h-screen bg-cream-50 dark:bg-night-800 shadow-sm border-l border-cream-200 dark:border-night-700">
+            <nav className="hidden md:flex flex-col py-4 px-6 sticky top-0 h-dvh bg-cream-50 dark:bg-night-800 shadow-sm border-l border-cream-200 dark:border-night-700">
                 <div className="flex items-center gap-2 mb-6">
                     <Logo />
                     <Link href="/">

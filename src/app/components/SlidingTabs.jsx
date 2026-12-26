@@ -3,7 +3,6 @@
 
 import { useState } from "react";
 
-// options: [{ value, label, pill, text }]  (کلاس‌های pill و text باید کامل نوشته شوند)
 export default function SlidingTabs({
     options,
     value,
@@ -12,9 +11,7 @@ export default function SlidingTabs({
     busy = false,
     className = "",
 }) {
-    // جهت حرکت: لبه‌ی جلویی سریع‌تر از لبه‌ی عقبی می‌رود
     const [forward, setForward] = useState(true);
-
     const count = options.length;
     const index = Math.max(
         0,
@@ -39,15 +36,23 @@ export default function SlidingTabs({
         >
             <div
                 className="relative grid"
-                style={{ gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` }}
+                style={{
+                    gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))`,
+                }}
             >
                 <span
                     aria-hidden="true"
                     className={`absolute inset-y-0 rounded-full shadow-sm ring-1 ring-inset motion-reduce:!transition-none ${options[index].pill}`}
                     style={{
                         insetInlineStart: `${(index * 100) / count}%`,
-                        insetInlineEnd: `${((count - 1 - index) * 100) / count}%`,
-                        transition: `inset-inline-start ${forward ? slow : fast}, inset-inline-end ${forward ? fast : slow}, background-color 300ms, box-shadow 300ms`,
+                        insetInlineEnd: `${
+                            ((count - 1 - index) * 100) / count
+                        }%`,
+                        transition: `inset-inline-start ${
+                            forward ? slow : fast
+                        }, inset-inline-end ${
+                            forward ? fast : slow
+                        }, background-color 300ms, box-shadow 300ms`,
                     }}
                 />
                 {options.map((o, i) => (

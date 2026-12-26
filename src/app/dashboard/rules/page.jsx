@@ -6,7 +6,7 @@ export const metadata = { title: "قوانین و مقررات" };
 
 export default function TermsPage() {
     return (
-        <div className="overflow-auto py-6 px-4 sm:px-6 text-night-700 dark:text-cream-50 h-[calc(100vh-4rem)] bg-white dark:bg-night-900 shadow-sm">
+        <div className="sm:overflow-auto py-6 px-4 sm:px-6 text-night-700 dark:text-cream-50 sm:h-[calc(100dvh-4rem)] bg-white dark:bg-night-900">
             <div className="max-w-5xl mx-auto space-y-6 animate-[fadeInUp_350ms_ease-out]">
                 {/* هدر صفحه */}
                 <header className="mb-6">

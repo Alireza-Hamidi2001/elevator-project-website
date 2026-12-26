@@ -3,7 +3,7 @@
 
 import { useOptimistic, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import SlidingTabs from "@/app/components/SlidingTabs";
+import AutoTabs from "./AutoTabs";
 
 const BLUE = {
     pill: "bg-blue-500/15 ring-blue-500/50",
@@ -33,7 +33,6 @@ export default function TicketFilter() {
     const searchParams = useSearchParams();
     const [isPending, startTransition] = useTransition();
 
-    // هر دو فیلتر با هم نگه داشته می‌شوند تا کلیک‌های پشت سر هم همدیگر را پاک نکنند
     const [current, setCurrent] = useOptimistic({
         status: searchParams.get("status") || "all",
         category: searchParams.get("category") || "all",
@@ -46,7 +45,7 @@ export default function TicketFilter() {
             if (v === "all") params.delete(name);
             else params.set(name, v);
         }
-        params.delete("page"); // با تغییر فیلتر به صفحه اول برگرد
+        params.delete("page");
 
         startTransition(() => {
             setCurrent(next);
@@ -55,37 +54,31 @@ export default function TicketFilter() {
     }
 
     return (
-        <div className="flex flex-col gap-3 mb-6">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                <span className="w-16 shrink-0 text-xs font-medium text-night-700 dark:text-cream-50">
+        <div className="mb-6 flex flex-col gap-2">
+            <div className="flex flex-col gap-2 min-w-0">
+                <span className="text-[0.6rem] sm:text-xs text-night-700 dark:text-cream-50">
                     وضعیت:
                 </span>
-                <SlidingTabs
+                <AutoTabs
                     options={STATUSES}
                     value={current.status}
                     onChange={(v) => updateParams("status", v)}
                     busy={isPending}
                     label="فیلتر وضعیت تیکت"
-                    className="sm:w-80"
                 />
             </div>
 
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                <span className="w-16 shrink-0 text-xs font-medium text-night-700 dark:text-cream-50">
+            <div className="flex flex-col gap-2 min-w-0">
+                <span className="text-[0.6rem] sm:text-xs text-night-700 dark:text-cream-50">
                     موضوع:
                 </span>
-                {/* در صفحه‌ی باریک به صورت افقی اسکرول می‌شود */}
-                <div className="min-w-0 flex-1 overflow-x-auto">
-                    <div className="min-w-[34rem] max-w-2xl">
-                        <SlidingTabs
-                            options={CATEGORIES}
-                            value={current.category}
-                            onChange={(v) => updateParams("category", v)}
-                            busy={isPending}
-                            label="فیلتر موضوع تیکت"
-                        />
-                    </div>
-                </div>
+                <AutoTabs
+                    options={CATEGORIES}
+                    value={current.category}
+                    onChange={(v) => updateParams("category", v)}
+                    busy={isPending}
+                    label="فیلتر موضوع تیکت"
+                />
             </div>
         </div>
     );

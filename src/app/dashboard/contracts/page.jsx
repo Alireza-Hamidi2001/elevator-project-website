@@ -14,7 +14,7 @@ export default function ContractsPage({ searchParams }) {
         searchParams instanceof Promise ? null : searchParams;
 
     return (
-        <div className="py-6 px-4 sm:px-6 bg-white dark:bg-night-900 shadow-sm overflow-auto h-[calc(100vh-4rem)]">
+        <div className="py-6 px-4 sm:px-6 bg-white dark:bg-night-900 sm:overflow-auto sm:h-[calc(100dvh-4rem)]">
             <div className="max-w-5xl mx-auto space-y-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
@@ -35,7 +35,6 @@ export default function ContractsPage({ searchParams }) {
                     </Link>
                 </div>
 
-                {/* سرچ + خروجی اکسل */}
                 <div className="flex flex-wrap items-center gap-3">
                     <ListSearch placeholder="نام مشتری" />
                     <ExportExcelButton
