@@ -5,14 +5,6 @@ import { useState, useTransition } from "react";
 import { updateProformaStatus } from "./actions";
 import { FaCheck, FaTimes, FaUndo, FaBan } from "react-icons/fa";
 
-/**
- * دکمه‌های تایید/رد/ابطال پیش‌فاکتور
- * props:
- *  - proformaId
- *  - currentStatus: "pending" | "approved" | "rejected" | "cancelled"
- *  - viewerRole: "admin" | "CommercialSpecialist" | "user"
- *  - isOwner: boolean
- */
 export default function ProformaActions({
     proformaId,
     currentStatus,
@@ -37,32 +29,32 @@ export default function ProformaActions({
             buttons.push({
                 label: "تایید",
                 status: "approved",
-                icon: <FaCheck className="text-xs" />,
-                cls: "border-emerald-600/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/25",
+                icon: <FaCheck className="text-emerald-500 text-sm" />,
+                cls: "hover:bg-emerald-500/25",
             });
         }
         if (currentStatus !== "rejected") {
             buttons.push({
                 label: "رد",
                 status: "rejected",
-                icon: <FaTimes className="text-xs" />,
-                cls: "border-rose-600/40 bg-rose-500/15 text-rose-700 dark:text-rose-300 hover:bg-rose-500/25",
+                icon: <FaTimes className="text-rose-500 text-sm" />,
+                cls: "hover:bg-rose-500/25",
             });
         }
         if (currentStatus !== "cancelled") {
             buttons.push({
                 label: "ابطال",
                 status: "cancelled",
-                icon: <FaBan className="text-xs" />,
-                cls: "border-slate-500/40 bg-slate-500/10 text-slate-700 dark:text-slate-300 hover:bg-slate-500/20",
+                icon: <FaBan className="text-slate-500 text-sm" />,
+                cls: "hover:bg-slate-500/20",
             });
         }
         if (currentStatus !== "pending") {
             buttons.push({
                 label: "بازگشت به در انتظار",
                 status: "pending",
-                icon: <FaUndo className="text-xs" />,
-                cls: "border-amber-600/40 bg-amber-500/15 text-amber-700 dark:text-amber-300 hover:bg-amber-500/25",
+                icon: <FaUndo className="text-amber-500 text-sm" />,
+                cls: "hover:bg-amber-500/25",
             });
         }
     } else if (viewerRole === "CommercialSpecialist") {
@@ -95,26 +87,24 @@ export default function ProformaActions({
         });
     }
 
-    if (buttons.length === 0) return null;
+    if (buttons.length === 0 && !error) return null;
 
     return (
-        <div className="flex flex-col items-center sm:items-start gap-2">
-            <div className="flex flex-wrap justify-between  gap-2">
-                {buttons.map((b) => (
-                    <button
-                        key={b.status}
-                        type="button"
-                        disabled={pending}
-                        onClick={() => run(b.status)}
-                        className={`inline-flex items-center gap-1.5 rounded-sm border px-3 py-1.5 text-[0.5rem] sm:text-xs font-medium transition-all disabled:cursor-not-allowed disabled:opacity-50 ${b.cls}`}
-                    >
-                        {b.icon}
-                        {b.label}
-                    </button>
-                ))}
-            </div>
+        <div className="flex flex-col items-stretch gap-2">
+            {buttons.map((b) => (
+                <button
+                    key={b.status}
+                    type="button"
+                    disabled={pending}
+                    onClick={() => run(b.status)}
+                    className={`inline-flex w-full items-center justify-start gap-1.5 rounded-sm px-3 py-2 text-xs transition-all disabled:cursor-not-allowed disabled:opacity-50 ${b.cls}`}
+                >
+                    {b.icon}
+                    {b.label}
+                </button>
+            ))}
             {error && (
-                <p className="text-[11px] text-rose-600 dark:text-rose-400">
+                <p className="text-center text-[11px] text-rose-600 dark:text-rose-400">
                     {error}
                 </p>
             )}

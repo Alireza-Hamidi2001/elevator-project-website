@@ -219,7 +219,7 @@ function AddPaymentForm({ onClose, invoices, onSuccess }) {
                                 type="number"
                                 value={amount}
                                 onChange={(e) => setAmount(e.target.value)}
-                                placeholder="مثلا ۵۰۰۰۰۰۰"
+                                // placeholder="مثلا ۵۰۰۰۰۰۰"
                                 className="w-full h-11 rounded-sm border border-night-700/15 bg-white px-3 text-sm text-night-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 dark:border-cream-50/15 dark:bg-night-900 dark:text-cream-50"
                                 required
                             />
@@ -275,7 +275,7 @@ function AddPaymentForm({ onClose, invoices, onSuccess }) {
                                 type="text"
                                 value={note}
                                 onChange={(e) => setNote(e.target.value)}
-                                placeholder="مثلا: پرداخت حضوری"
+                                // placeholder="مثلا: پرداخت حضوری"
                                 className="w-full rounded-md border border-night-700/15 bg-white px-3 py-2.5 text-sm text-night-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 dark:border-cream-50/15 dark:bg-night-900 dark:text-cream-50"
                             />
                         </div>

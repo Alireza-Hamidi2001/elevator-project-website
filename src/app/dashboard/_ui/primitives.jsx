@@ -9,11 +9,14 @@ import { formatToday, greeting } from "@/_lib/jalali";
 /* ───────── تنظیمات (مسیرها را با پروژه‌ی خودتان یکی کنید) ───────── */
 export const CURRENCY = "ریال";
 export const ROUTES = {
-    users: "/dashboard/users", 
+    users: "/dashboard/users",
     user: (id) => `/dashboard/users/${id}`,
     contracts: "/dashboard/contracts",
     proformas: "/dashboard/proforma",
     receipts: "/dashboard/receipts",
+    myContracts: "/dashboard/my-contracts",
+    myProformas: "/dashboard/my-proformas",
+    myReceipts: "/dashboard/my-receipts",
 };
 
 /* ───────── فرمت اعداد ───────── */
@@ -196,14 +199,14 @@ export function SeeAll({ href, children = "مشاهده همه" }) {
 export function EmptyState({ icon: Icon, children, className = "" }) {
     return (
         <div
-            className={`flex flex-1 flex-col items-center justify-center gap-2 py-8 text-center text-sm ${MUTED} ${className}`}
+            className={`flex flex-1 flex-col items-center justify-center gap-2 py-8 text-center text-xs ${MUTED} ${className}`}
         >
-            {Icon && (
+            {/* {Icon && (
                 <Icon
                     className="h-6 w-6 opacity-70"
                     aria-hidden="true"
                 />
-            )}
+            )} */}
             <p className="max-w-xs leading-6">{children}</p>
         </div>
     );
@@ -212,7 +215,7 @@ export function EmptyState({ icon: Icon, children, className = "" }) {
 export function LoadError({ className = "" }) {
     return (
         <div
-            className={`${CARD} flex h-full min-h-28 items-center justify-center p-4 text-center text-sm ${MUTED} ${className}`}
+            className={`${CARD} flex h-full min-h-28 items-center justify-center p-4 text-center text-xs ${MUTED} ${className}`}
         >
             بارگذاری این بخش ممکن نشد. صفحه را دوباره باز کنید.
         </div>
@@ -221,7 +224,6 @@ export function LoadError({ className = "" }) {
 
 /* ───────── اعداد ───────── */
 
-/** شمارنده‌ی CSS-only؛ متن واقعی برای صفحه‌خوان در sr-only است */
 export function Count({ value, className = "" }) {
     const n = Math.max(0, Math.round(Number(value) || 0));
     return (
@@ -236,10 +238,6 @@ export function Count({ value, className = "" }) {
     );
 }
 
-/**
- * کاشی آمار.
- * kind: "count" (شمارنده) | "money" (مبلغ فشرده، مقدار کامل در title) | "text"
- */
 export function StatTile({
     icon: Icon,
     label,

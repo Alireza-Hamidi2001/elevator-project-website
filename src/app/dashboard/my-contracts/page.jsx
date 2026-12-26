@@ -1,15 +1,15 @@
 // app/dashboard/my-contracts/page.jsx
 import { Suspense } from "react";
 import { almarai } from "@/app/_fonts/fonts";
-import { Fallback } from "@/app/components/Fallback";
 import MyContractList from "./MyContractList";
+import MyContractListSkeleton from "./skeleton/MyContractListSkeleton";
 
 export const metadata = { title: "قراردادهای من" };
 
 export default function MyContractsPage() {
     return (
         <div className="py-6 px-4 sm:px-6 bg-white dark:bg-night-900 shadow-sm overflow-auto h-[calc(100vh-4rem)]">
-            <div className="max-w-5xl mx-auto space-y-6 ">
+            <div className="max-w-5xl mx-auto space-y-6">
                 <div>
                     <h1
                         className={`${almarai.className} text-xl sm:text-2xl font-bold`}
@@ -21,9 +21,8 @@ export default function MyContractsPage() {
                         رد کنید.
                     </p>
                 </div>
-                <Suspense
-                    fallback={<Fallback message="در حال دریافت قراردادها" />}
-                >
+
+                <Suspense fallback={<MyContractListSkeleton />}>
                     <MyContractList />
                 </Suspense>
             </div>

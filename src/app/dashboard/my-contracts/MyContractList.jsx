@@ -1,21 +1,19 @@
 // app/dashboard/my-contracts/MyContractList.jsx
+import { getContractsByUser } from "@/_lib/services/contract-service";
+import { getCurrentProfile } from "@/_lib/services/profile-service";
+import { getProformasByContract } from "@/_lib/services/proforma-service";
 import { almarai } from "@/app/_fonts/fonts";
 import Accordion from "@/app/components/Accordion";
-import PersianNumber from "@/app/components/PersianNumber";
-import { getContractsByUser } from "@/_lib/services/contract-service";
-import { getProformasByContract } from "@/_lib/services/proforma-service";
-import { getCurrentProfile } from "@/_lib/services/profile-service";
-import ProformaActions from "../proforma/ProformaActions";
+import ProformaCard from "@/app/components/ProformaCard";
 import {
     FaCheckCircle,
     FaFileContract,
+    FaFileInvoiceDollar,
     FaRegCalendarAlt,
     FaRegCircle,
     FaRegClock,
     FaTimesCircle,
-    FaFileInvoiceDollar,
 } from "react-icons/fa";
-import ProformaCard from "@/app/components/ProformaCard";
 
 function formatDay(dateString, timeZone = "UTC") {
     if (!dateString) return "—";
@@ -79,7 +77,7 @@ const STATUS_MAP = {
 
 const PROFORMA_STATUS_MAP = {
     pending: {
-        label: "در انتظار تایید شما",
+        label: "در انتظار تایید",
         classes:
             "border-amber-600/40 bg-amber-500/10 text-amber-700 dark:text-amber-300",
     },
@@ -125,7 +123,7 @@ export default async function MyContractList() {
     if (!profile) {
         return <div className="p-6 text-red-500">ابتدا وارد حساب شوید.</div>;
     }
-
+    const viewerRole = profile.role;
     let contracts;
     try {
         contracts = await getContractsByUser(profile.id);
@@ -167,25 +165,25 @@ export default async function MyContractList() {
                     <Accordion
                         key={contract.id}
                         summary={
-                            <>
+                            <div className="flex items-center justify-start gap-1">
                                 <span
                                     aria-hidden="true"
                                     className={`absolute inset-y-0 start-0 w-0.5 ${statusInfo.stripe}`}
                                 />
-                                <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-sky-700/50 bg-sky-100 font-bold text-sky-700 sm:h-12 sm:w-12 dark:bg-sky-500/20 dark:text-sky-300">
+                                <span className="relative ml-2 flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full border border-sky-700/50 bg-sky-100 sm:font-bold text-sky-700 sm:h-12 sm:w-12 dark:bg-sky-500/20 dark:text-sky-300">
                                     <FaFileContract />
                                 </span>
-                                <span className="block min-w-0">
-                                    <span className="flex items-center gap-2 truncate text-base text-night-900 dark:text-cream-50">
+                                <span className="flex flex-col min-w-0">
+                                    <span className="flex w-full ml-auto items-center gap-2 truncate text-base text-night-900 dark:text-cream-50">
                                         {contractNumberLabel}
                                     </span>
-                                    <span className="mt-0.5 flex items-center gap-1.5 text-xs text-night-700/70 dark:text-cream-50/60">
+                                    {/* <span className="mt-0.5 flex items-center gap-1.5 text-xs text-night-700/70 dark:text-cream-50/60">
                                         <span className="truncate">
                                             سطح خدمات: {serviceLabel}
                                         </span>
-                                    </span>
+                                    </span> */}
                                 </span>
-                                <span className="order-last col-span-3 flex items-center justify-between gap-4 border-t border-cream-300/70 pt-3 sm:order-none sm:col-span-1 sm:justify-end sm:gap-5 sm:border-0 sm:pt-0 dark:border-night-700/70">
+                                <span className="col-span-3 mr-auto flex items-center justify-between gap-4 border-t border-cream-300/70 sm:col-span-1 sm:justify-end sm:gap-5 sm:border-0 sm:pt-0 dark:border-night-700/70">
                                     <span
                                         className={`inline-flex items-center gap-1.5 rounded-sm border px-2.5 py-1 text-[11px] font-medium ${statusInfo.classes}`}
                                     >
@@ -202,7 +200,7 @@ export default async function MyContractList() {
                                         </span>
                                     </span>
                                 </span>
-                            </>
+                            </div>
                         }
                     >
                         <div>
@@ -218,7 +216,7 @@ export default async function MyContractList() {
                                 </span>
                             </div>
 
-                            <dl className="grid grid-cols-2 gap-3 bg-amber-800/10 px-3 py-4 sm:grid-cols-3 sm:px-5 dark:bg-night-900/50">
+                            <dl className="grid grid-cols-2 gap-3 bg-amber-800/10 px-3 py-4 sm:grid-cols-4 sm:px-5 dark:bg-night-900/50">
                                 <DetailItem label="مدت قرارداد">
                                     {contract.duration_months
                                         ? `${contract.duration_months.toLocaleString(

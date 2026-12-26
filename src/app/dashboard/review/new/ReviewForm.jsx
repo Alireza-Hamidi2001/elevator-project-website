@@ -54,7 +54,7 @@ function ReviewFormInner({ onSuccess }) {
         >
             {/* امتیاز */}
             <div className="flex flex-col gap-1">
-                <label className="flex items-center gap-1 text-sm font-medium text-night-700 dark:text-cream-50">
+                <label className="flex items-center gap-1 text-xs font-medium text-night-700 dark:text-cream-50">
                     <FaStar />
                     امتیاز شما (اختیاری)
                 </label>
@@ -111,7 +111,7 @@ function ReviewFormInner({ onSuccess }) {
             <div className="flex flex-col gap-1">
                 <label
                     htmlFor="body"
-                    className="flex items-center gap-1 text-sm font-medium text-night-700 dark:text-cream-50"
+                    className="flex items-center gap-1 text-xs font-medium text-night-700 dark:text-cream-50"
                 >
                     <LuMessageSquareText />
                     متن نظر
@@ -124,7 +124,7 @@ function ReviewFormInner({ onSuccess }) {
                     rows={5}
                     maxLength={maxLen}
                     placeholder="تجربه یا نظر خود را با ما به اشتراک بگذارید"
-                    className="placeholder:text-sm bg-transparent ring-1 ring-black/20 dark:ring-white/20 rounded-md px-3 py-2 outline-none focus:ring-1 focus:ring-blue-500/50 resize-none"
+                    className="placeholder:text-xs bg-transparent ring-1 ring-black/20 dark:ring-white/20 rounded-md px-3 py-2 outline-none focus:ring-1 focus:ring-blue-500/50 resize-none"
                 />
                 <div className="flex justify-between text-xs text-night-700/50 dark:text-cream-50/50">
                     <span className="flex items-center gap-1">

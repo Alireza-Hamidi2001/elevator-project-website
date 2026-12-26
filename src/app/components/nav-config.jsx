@@ -168,7 +168,7 @@ export const navItems = [
     // ==================== کاربر عادی: ثبت نظر ====================
     {
         name: "ثبت نظر",
-        href: "/dashboard/reviews/new",
+        href: "/dashboard/review/new",
         icon: FaRegStar,
         iconActive: FaStar,
         roles: ["user"],
@@ -178,7 +178,7 @@ export const navItems = [
     // ==================== کاربر عادی: نظرات من ====================
     {
         name: "نظرات من",
-        href: "/dashboard/my-reviews",
+        href: "/dashboard/review",
         icon: LuClipboardCheck,
         iconActive: FaClipboardCheck,
         roles: ["user"],
@@ -205,21 +205,23 @@ export const navItems = [
         exact: true,
         badgeKey: "pendingProformas",
     },
+    // ==================== وصولی های من  ====================
+    {
+        name: "وصولی های من",
+        href: "/dashboard/my-receipts",
+        icon: IoReceiptOutline,
+        iconActive: IoReceipt,
+        roles: ["user"],
+        exact: true,
+        badgeKey: "pendingReceipts",
+    },
 
     // ==================== کاربر عادی: درخواست پشتیبانی ====================
     {
         name: "درخواست پشتیبانی",
-        href: "/dashboard/tickets/new",
+        href: "/dashboard/tickets",
         icon: RiHeadphoneLine,
         iconActive: RiHeadphoneFill,
-        roles: ["user"],
-    },
-    // ==================== بررسی تیکت‌ها (کاربر) ====================
-    {
-        name: "درخواست پشتیبانی",
-        href: "/dashboard/tickets",
-        icon: BiMessage,
-        iconActive: BiSolidMessage,
         roles: ["user"],
     },
 
@@ -230,16 +232,6 @@ export const navItems = [
         icon: BsSearch,
         iconActive: BsSearch,
         roles: ["user"],
-    },
-
-    // ==================== کاربر عادی: فاکتورهای من ====================
-    {
-        name: "فاکتورهای من",
-        href: "/dashboard/my-invoices",
-        icon: FaFileInvoice,
-        iconActive: FaFileInvoice,
-        roles: ["user"],
-        exact: true,
     },
 
     // ==================== کاربر عادی: گزارشات من ====================
@@ -254,7 +246,7 @@ export const navItems = [
     // ==================== مشترک: ویرایش اطلاعات ====================
     {
         name: "ویرایش اطلاعات",
-        href: "/dashboard/profile/edit",
+        href: "/dashboard/edit",
         icon: TbEdit,
         iconActive: TbEditFilled,
         roles: ALL_ROLES,

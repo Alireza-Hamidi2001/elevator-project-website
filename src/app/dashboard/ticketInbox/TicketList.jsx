@@ -55,7 +55,6 @@ const STATUS_MAP = {
 };
 
 export default async function TicketList({ searchParams }) {
-    // ۱. Resolve searchParams (منتقل شده از page.jsx)
     const resolvedParams = await searchParams;
 
     const statusFilter = resolvedParams?.status || "all";
@@ -63,13 +62,11 @@ export default async function TicketList({ searchParams }) {
     const page = Number(resolvedParams?.page) || 1;
     const limit = 5;
 
-    // ۲. گرفتن user (برای تشخیص پیام ادمین در UI)
     const supabase = await getSupabase();
     const {
         data: { user },
     } = await supabase.auth.getUser();
 
-    // ۳. گرفتن تیکت‌ها از سرویس
     let result;
     try {
         result = await getTickets({
@@ -102,13 +99,13 @@ export default async function TicketList({ searchParams }) {
                     <Accordion
                         key={ticket.id}
                         summary={
-                            <>
+                            <div className="flex items-center justify-center gap-3">
                                 <span
                                     aria-hidden="true"
                                     className={`absolute inset-y-0 start-0 w-0.5 ${status.stripe}`}
                                 />
 
-                                <span className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-sky-700/50 bg-sky-100 font-bold text-sky-700 sm:h-12 sm:w-12 dark:bg-sky-500/20 dark:text-sky-300">
+                                <span className="relative ml-2 flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full border border-sky-700/50 bg-sky-100 sm:font-bold text-sky-700 sm:h-12 sm:w-12 dark:bg-sky-500/20 dark:text-sky-300">
                                     {ticket.profiles?.avatar_url ? (
                                         <Image
                                             src={ticket.profiles.avatar_url}
@@ -123,19 +120,18 @@ export default async function TicketList({ searchParams }) {
                                     )}
                                 </span>
 
-                                <span className="block min-w-0">
-                                    <span className="flex items-center gap-2 truncate text-base text-night-900 dark:text-cream-50">
+                                <span className="flex flex-col min-w-0">
+                                    <span className="flex items-center gap-2 truncate text-sm text-night-900 dark:text-cream-50">
                                         {senderName}
                                     </span>
                                     <span className="mt-0.5 flex items-center gap-1.5 text-xs text-night-700/70 dark:text-cream-50/60">
-                                        <FaRegCommentDots className="shrink-0" />
                                         <span className="truncate">
                                             {getCategoryLabel(ticket.category)}
                                         </span>
                                     </span>
                                 </span>
 
-                                <span className="order-last col-span-3 flex items-center justify-between gap-4 border-t border-cream-300/70 pt-3 sm:order-none sm:col-span-1 sm:justify-end sm:gap-5 sm:border-0 sm:pt-0 dark:border-night-700/70">
+                                <span className="col-span-3 mr-auto flex items-center justify-between gap-4 border-t border-cream-300/70 sm:col-span-1 sm:justify-end sm:gap-5 sm:border-0 sm:pt-0 dark:border-night-700/70">
                                     <span
                                         className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium ${status.classes}`}
                                     >
@@ -153,7 +149,7 @@ export default async function TicketList({ searchParams }) {
                                         </span>
                                     </span>
                                 </span>
-                            </>
+                            </div>
                         }
                     >
                         <div>

@@ -175,64 +175,70 @@ function RegisterFormContent({ onSuccess, currentRole }) {
                 name="gender"
                 value={form.gender}
             />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="flex flex-col gap-2">
+                    <label
+                        htmlFor="nationalId"
+                        className="flex gap-1 text-[1rem] font-medium"
+                    >
+                        &bull; کد ملی{" "}
+                        <IoStarSharp className="w-2 h-2 text-amber-600 dark:text-amber-500" />
+                    </label>
+                    <input
+                        id="nationalId"
+                        name="nationalId"
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={10}
+                        value={form.nationalId}
+                        onChange={(e) =>
+                            update(
+                                "nationalId",
+                                e.target.value.replace(/\D/g, ""),
+                            )
+                        }
+                        placeholder="۱۰ رقم بدون خط تیره"
+                        className={`placeholder:text-[0.8rem] ${baseInput} ${
+                            errors.nationalId ? errorBorder : normalBorder
+                        }`}
+                    />
+                    {errors.nationalId && (
+                        <span className="text-xs text-red-400">
+                            {errors.nationalId}
+                        </span>
+                    )}
+                </div>
 
-            <div className="flex flex-col gap-2">
-                <label
-                    htmlFor="nationalId"
-                    className="flex gap-1 text-[1rem] font-medium"
-                >
-                    &bull; کد ملی{" "}
-                    <IoStarSharp className="w-2 h-2 text-amber-600 dark:text-amber-500" />
-                </label>
-                <input
-                    id="nationalId"
-                    name="nationalId"
-                    type="text"
-                    inputMode="numeric"
-                    maxLength={10}
-                    value={form.nationalId}
-                    onChange={(e) =>
-                        update("nationalId", e.target.value.replace(/\D/g, ""))
-                    }
-                    placeholder="۱۰ رقم بدون خط تیره"
-                    className={`placeholder:text-[0.8rem] ${baseInput} ${
-                        errors.nationalId ? errorBorder : normalBorder
-                    }`}
-                />
-                {errors.nationalId && (
-                    <span className="text-xs text-red-400">
-                        {errors.nationalId}
-                    </span>
-                )}
-            </div>
-
-            <div className="flex flex-col gap-2">
-                <label
-                    htmlFor="phone"
-                    className="flex gap-1 text-[1rem] font-medium"
-                >
-                    &bull; شماره تلفن{" "}
-                    <IoStarSharp className="w-2 h-2 text-amber-600 dark:text-amber-500" />
-                </label>
-                <input
-                    id="phone"
-                    name="phone"
-                    type="tel"
-                    inputMode="numeric"
-                    maxLength={11}
-                    value={form.phone}
-                    onChange={(e) =>
-                        update("phone", e.target.value.replace(/\D/g, ""))
-                    }
-                    placeholder="09123456789"
-                    dir="ltr"
-                    className={`placeholder:text-[0.8rem] text-right ${baseInput} ${
-                        errors.phone ? errorBorder : normalBorder
-                    }`}
-                />
-                {errors.phone && (
-                    <span className="text-xs text-red-400">{errors.phone}</span>
-                )}
+                <div className="flex flex-col gap-2">
+                    <label
+                        htmlFor="phone"
+                        className="flex gap-1 text-[1rem] font-medium"
+                    >
+                        &bull; شماره تلفن{" "}
+                        <IoStarSharp className="w-2 h-2 text-amber-600 dark:text-amber-500" />
+                    </label>
+                    <input
+                        id="phone"
+                        name="phone"
+                        type="tel"
+                        inputMode="numeric"
+                        maxLength={11}
+                        value={form.phone}
+                        onChange={(e) =>
+                            update("phone", e.target.value.replace(/\D/g, ""))
+                        }
+                        placeholder="09123456789"
+                        dir="ltr"
+                        className={`placeholder:text-[0.8rem] text-right ${baseInput} ${
+                            errors.phone ? errorBorder : normalBorder
+                        }`}
+                    />
+                    {errors.phone && (
+                        <span className="text-xs text-red-400">
+                            {errors.phone}
+                        </span>
+                    )}
+                </div>
             </div>
 
             <div className="flex flex-col gap-2">
@@ -252,60 +258,63 @@ function RegisterFormContent({ onSuccess, currentRole }) {
                     <span className="text-xs text-red-400">{errors.role}</span>
                 )}
             </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="flex flex-col gap-2">
+                    <label
+                        htmlFor="jobTitle"
+                        className="text-[1rem] font-medium"
+                    >
+                        &bull; شغل یا سمت{" "}
+                        <span className="text-xs text-amber-600 dark:text-amber-300">
+                            (اختیاری)
+                        </span>
+                    </label>
+                    <input
+                        id="jobTitle"
+                        name="jobTitle"
+                        type="text"
+                        value={form.jobTitle}
+                        onChange={(e) => update("jobTitle", e.target.value)}
+                        // placeholder="مثلاً: مدیر پروژه، تکنسین نصب"
+                        className={`placeholder:text-[0.8rem] ${baseInput} ${
+                            errors.jobTitle ? errorBorder : normalBorder
+                        }`}
+                    />
+                    {errors.jobTitle && (
+                        <span className="text-xs text-red-400">
+                            {errors.jobTitle}
+                        </span>
+                    )}
+                </div>
 
-            <div className="flex flex-col gap-2">
-                <label
-                    htmlFor="jobTitle"
-                    className="text-[1rem] font-medium"
-                >
-                    &bull; شغل یا سمت{" "}
-                    <span className="text-xs text-amber-600 dark:text-amber-300">
-                        (اختیاری)
-                    </span>
-                </label>
-                <input
-                    id="jobTitle"
-                    name="jobTitle"
-                    type="text"
-                    value={form.jobTitle}
-                    onChange={(e) => update("jobTitle", e.target.value)}
-                    placeholder="مثلاً: مدیر پروژه، تکنسین نصب"
-                    className={`placeholder:text-[0.8rem] ${baseInput} ${
-                        errors.jobTitle ? errorBorder : normalBorder
-                    }`}
-                />
-                {errors.jobTitle && (
-                    <span className="text-xs text-red-400">
-                        {errors.jobTitle}
-                    </span>
-                )}
-            </div>
-
-            <div className="flex flex-col gap-2">
-                <label
-                    htmlFor="email"
-                    className="text-[1rem] font-medium"
-                >
-                    &bull; ایمیل{" "}
-                    <span className="text-xs text-amber-600 dark:text-amber-300">
-                        (اختیاری)
-                    </span>
-                </label>
-                <input
-                    id="email"
-                    name="email"
-                    type="email"
-                    value={form.email}
-                    onChange={(e) => update("email", e.target.value)}
-                    placeholder="example@mail.com"
-                    dir="ltr"
-                    className={`placeholder:text-[0.8rem] text-right ${baseInput} ${
-                        errors.email ? errorBorder : normalBorder
-                    }`}
-                />
-                {errors.email && (
-                    <span className="text-xs text-red-400">{errors.email}</span>
-                )}
+                <div className="flex flex-col gap-2">
+                    <label
+                        htmlFor="email"
+                        className="text-[1rem] font-medium"
+                    >
+                        &bull; ایمیل{" "}
+                        <span className="text-xs text-amber-600 dark:text-amber-300">
+                            (اختیاری)
+                        </span>
+                    </label>
+                    <input
+                        id="email"
+                        name="email"
+                        type="email"
+                        value={form.email}
+                        onChange={(e) => update("email", e.target.value)}
+                        placeholder="example@mail.com"
+                        dir="ltr"
+                        className={`placeholder:text-[0.8rem] text-right ${baseInput} ${
+                            errors.email ? errorBorder : normalBorder
+                        }`}
+                    />
+                    {errors.email && (
+                        <span className="text-xs text-red-400">
+                            {errors.email}
+                        </span>
+                    )}
+                </div>
             </div>
 
             <PasswordInputWithConfirm

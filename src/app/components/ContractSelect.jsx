@@ -1,15 +1,27 @@
 // app/components/ContractSelect.jsx
 "use client";
 
-import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
-import { FaChevronDown, FaCheck } from "react-icons/fa";
+import { useEffect, useRef, useState } from "react";
+import { FaCheck, FaChevronDown } from "react-icons/fa";
 import { estedad } from "../_fonts/fonts";
-import PersianNumber from "@/app/components/PersianNumber";
 
 const STATUS = {
-    draft: { label: "پیش‌نویس", dot: "bg-amber-500" },
-    active: { label: "فعال", dot: "bg-emerald-500" },
+    draft: {
+        label: "پیش‌نویس",
+        dot: "bg-amber-500",
+        badge: "border-amber-400/50 bg-amber-500/10 text-amber-700 dark:text-amber-300",
+    },
+    active: {
+        label: "فعال",
+        dot: "bg-emerald-500",
+        badge: "border-emerald-400/50 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+    },
+    expired: {
+        label: "منقضی",
+        dot: "bg-rose-500",
+        badge: "border-rose-400/50 bg-rose-500/10 text-rose-700 dark:text-rose-300",
+    },
 };
 
 const formatNumber = (n) =>
@@ -44,6 +56,9 @@ export default function ContractSelect({
     }, []);
 
     const selected = contracts.find((c) => c.id === value);
+    const selectedStatus = selected
+        ? STATUS[selected.status] || STATUS.active
+        : null;
 
     return (
         <div
@@ -85,6 +100,14 @@ export default function ContractSelect({
                                 قرارداد {formatNumber(selected.contract_number)}
                             </span>
                         </span>
+                        <span
+                            className={`flex shrink-0 items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-medium ${selectedStatus?.badge}`}
+                        >
+                            <span
+                                className={`h-1.5 w-1.5 rounded-full ${selectedStatus?.dot}`}
+                            />
+                            {selectedStatus?.label}
+                        </span>
                     </span>
                 ) : (
                     <span className="text-night-700/40 dark:text-cream-50/40">
@@ -119,40 +142,54 @@ export default function ContractSelect({
                     )}
                     {contracts.map((c) => {
                         const isSelected = value === c.id;
-                        const status = STATUS[c.status] || STATUS.draft;
+                        const status = STATUS[c.status] || STATUS.active;
+                        const userInactive = c.user_is_active === false;
+                        const isExpired = c.status === "expired";
+                        const disabled = userInactive || isExpired;
+
                         return (
                             <li key={c.id}>
                                 <button
                                     type="button"
                                     role="option"
                                     aria-selected={isSelected}
+                                    aria-disabled={disabled}
+                                    disabled={disabled}
                                     onClick={() => {
+                                        if (disabled) return;
                                         onChange(c.id);
                                         setOpen(false);
                                     }}
                                     className={`flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-right outline-none transition-colors ${
-                                        isSelected
+                                        disabled
+                                            ? "cursor-not-allowed"
+                                            : isSelected
                                             ? "bg-night-700/5 dark:bg-cream-50/10"
                                             : "hover:bg-night-700/[0.03] focus-visible:bg-night-700/[0.03] dark:hover:bg-cream-50/5 dark:focus-visible:bg-cream-50/5"
                                     }`}
                                 >
-                                    <Avatar
-                                        avatarUrl={c.user_avatar}
-                                        initial={c.user_initial}
-                                    />
+                                    <div
+                                        className={`flex w-full items-center gap-3 ${
+                                            disabled && "opacity-30"
+                                        }`}
+                                    >
+                                        <Avatar
+                                            avatarUrl={c.user_avatar}
+                                            initial={c.user_initial}
+                                        />
 
-                                    <span className="min-w-0 flex-1">
-                                        <span className="block truncate text-sm font-semibold text-night-900 dark:text-cream-50">
-                                            {c.user_name || "—"}
-                                        </span>
-                                        <span className="mt-0.5 flex items-center gap-1.5 text-xs text-night-700/50 dark:text-cream-50/50">
-                                            <span>
-                                                قرارداد{" "}
-                                                {formatNumber(
-                                                    c.contract_number,
-                                                )}
+                                        <span className={`min-w-0 flex-1`}>
+                                            <span className="block truncate text-sm text-night-900 dark:text-cream-50">
+                                                {c.user_name || "—"}
                                             </span>
-                                            {c.user_phone && (
+                                            <span className="mt-0.5 flex items-center gap-1.5 text-xs text-night-700/50 dark:text-cream-50/50">
+                                                <span>
+                                                    قرارداد{" "}
+                                                    {formatNumber(
+                                                        c.contract_number,
+                                                    )}
+                                                </span>
+                                                {/* {c.user_phone && (
                                                 <>
                                                     <span aria-hidden="true">
                                                         ·
@@ -163,18 +200,37 @@ export default function ContractSelect({
                                                         />
                                                     </span>
                                                 </>
-                                            )}
+                                            )} */}
+                                            </span>
                                         </span>
-                                    </span>
+                                    </div>
 
-                                    <span className="flex shrink-0 items-center gap-1.5 text-[11px] text-night-700/60 dark:text-cream-50 bg-green-400/20 rounded-full py-1 px-3 border border-green-400/50">
-                                        <span
-                                            className={`h-2 w-2 rounded-full ${status.dot}`}
-                                        />
-                                        {status.label}
-                                    </span>
+                                    {userInactive ? (
+                                        <span className="flex shrink-0 items-center gap-1.5 rounded-full border border-red-400/50 bg-red-500/10 px-3 py-1 text-[11px] font-medium text-red-700 dark:text-red-300">
+                                            <span className="h-2 w-2 rounded-full bg-red-500" />
+                                            کاربر غیرفعال است
+                                        </span>
+                                    ) : isExpired ? (
+                                        <span className="flex shrink-0 items-center gap-1.5 rounded-full border border-rose-400/50 bg-rose-500/10 px-3 py-1 text-[11px] font-medium text-rose-700 dark:text-rose-300">
+                                            <span className="h-2 w-2 rounded-full bg-rose-500" />
+                                            قرارداد منقضی است
+                                        </span>
+                                    ) : (
+                                        <>
+                                            <p className="text-xs opacity-50">
+                                                قرارداد:
+                                            </p>
+                                            <span
+                                                className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-medium ${status.badge}`}
+                                            >
+                                                <span
+                                                    className={`h-2 w-2 rounded-full ${status.dot}`}
+                                                />
+                                                {status.label}
+                                            </span>
+                                        </>
+                                    )}
 
-                                    {/* جای تیک همیشه رزرو است تا ستون وضعیت جابه‌جا نشود */}
                                     <FaCheck
                                         aria-hidden="true"
                                         className={`h-3 w-3 shrink-0 text-night-900 dark:text-green-400 ${
@@ -195,7 +251,7 @@ export default function ContractSelect({
 
 function Avatar({ avatarUrl, initial }) {
     return (
-        <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-night-700/5 text-sm font-semibold text-night-700/70 dark:bg-cream-50/10 dark:text-cream-50/70">
+        <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-night-700/5 border-night-700/30 border dark:border-cream-50/30 text-sm text-night-700/70 dark:bg-cream-50/10 dark:text-cream-50/70">
             {avatarUrl ? (
                 <Image
                     src={avatarUrl}

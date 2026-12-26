@@ -1,46 +1,66 @@
 // app/dashboard/admin/reviews/ReviewFilter.jsx
 "use client";
 
+import { useOptimistic, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import SlidingTabs from "@/app/components/SlidingTabs";
+
+const STATUSES = [
+    {
+        value: "pending",
+        label: "در انتظار بررسی",
+        pill: "bg-amber-500/20 ring-amber-600/60",
+        text: "text-amber-700 dark:text-amber-400",
+    },
+    {
+        value: "approved",
+        label: "تایید شده",
+        pill: "bg-emerald-500/15 ring-emerald-600/50",
+        text: "text-emerald-700 dark:text-emerald-400",
+    },
+    {
+        value: "rejected",
+        label: "رد شده",
+        pill: "bg-red-500/15 ring-red-500/50",
+        text: "text-red-600 dark:text-red-400",
+    },
+    {
+        value: "all",
+        label: "همه نظرات",
+        pill: "bg-blue-500/15 ring-blue-500/50",
+        text: "text-blue-600 dark:text-blue-400",
+    },
+];
 
 export default function ReviewFilter() {
     const router = useRouter();
     const searchParams = useSearchParams();
-    const currentStatus = searchParams.get("status") || "pending";
-
-    const statuses = [
-        { value: "pending", label: "در انتظار بررسی" },
-        { value: "approved", label: "تایید شده" },
-        { value: "rejected", label: "رد شده" },
-        { value: "all", label: "همه نظرات" },
-    ];
+    const [isPending, startTransition] = useTransition();
+    // دکمه‌ی فعال بلافاصله عوض می‌شود و منتظر سرور نمی‌ماند
+    const [current, setCurrent] = useOptimistic(
+        searchParams.get("status") || "pending",
+    );
 
     function handleFilter(status) {
         const params = new URLSearchParams(searchParams);
-        if (status === "pending") {
-            params.delete("status"); // پیش‌فرض نیازی به پارامتر نداره
-        } else {
-            params.set("status", status);
-        }
-        params.delete("page"); // ریست کردن صفحه با تغییر فیلتر
-        router.push(`?${params.toString()}`);
+        if (status === "pending") params.delete("status");
+        else params.set("status", status);
+        params.delete("page");
+
+        startTransition(() => {
+            setCurrent(status);
+            router.push(`?${params.toString()}`, { scroll: false });
+        });
     }
 
     return (
-        <div className="flex flex-wrap items-center gap-2 mb-6">
-            {statuses.map((s) => (
-                <button
-                    key={s.value}
-                    onClick={() => handleFilter(s.value)}
-                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                        currentStatus === s.value
-                            ? "text-blue-400 border border-blue-500/30 bg-blue-600/20 shadow-sm"
-                            : "border border-amber-800/20 hover:cursor-pointer dark:border-night-700 bg-cream-50 dark:bg-night-800 text-night-700  hover:border-amber-800/40 dark:hover:border-night-700/40 dark:text-cream-50 hover:bg-blue-600/20  dark:hover:bg-night-700"
-                    }`}
-                >
-                    {s.label}
-                </button>
-            ))}
-        </div>
+        <SlidingTabs
+            options={STATUSES}
+            value={current}
+            onChange={handleFilter}
+            busy={isPending}
+            label="فیلتر وضعیت نظرات"
+            className="sm:w-[28rem]"
+        />
     );
 }

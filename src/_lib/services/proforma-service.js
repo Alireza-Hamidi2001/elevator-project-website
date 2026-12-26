@@ -2,6 +2,10 @@
 import "server-only";
 import { getSupabase, throwIfError } from "./_shared";
 
+// lib/services/proforma-service.js — جایگزین getProformas
+
+// lib/services/proforma-service.js
+
 export async function getProformas({
     page = 1,
     limit = 10,
@@ -19,7 +23,8 @@ export async function getProformas({
         .select(
             `*,
              profiles:user_id(first_name,last_name,phone),
-             contracts:contract_id(contract_number, service_level, status)`,
+             contracts:contract_id(contract_number, service_level, status, address),
+             proforma_items(*)`,
             { count: "exact" },
         )
         .order("created_at", { ascending: false })
@@ -36,9 +41,10 @@ export async function getProformas({
     if (q) {
         const ql = q.toLowerCase();
         proformas = proformas.filter((p) => {
-            const fullName = `${p.profiles?.first_name ?? ""} ${
-                p.profiles?.last_name ?? ""
-            }`.toLowerCase();
+            const fullName =
+                `${p.profiles?.first_name ?? ""} ${
+                    p.profiles?.last_name ?? ""
+                }`.toLowerCase();
             const title = String(p.title ?? "").toLowerCase();
             const num = String(p.proforma_number ?? "").toLowerCase();
             const cnum = String(

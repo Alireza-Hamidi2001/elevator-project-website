@@ -1,13 +1,15 @@
 // app/dashboard/proforma/new/page.jsx
+import { Suspense } from "react";
 import { almarai } from "@/app/_fonts/fonts";
 import ProformaFormLoader from "./ProformaFormLoader";
+import ProformaFormSkeleton from "./skeleton/ProformaFormSkeleton";
 
 export const metadata = { title: "ایجاد پیش‌فاکتور" };
 
 export default function NewProformaPage({ searchParams }) {
     return (
         <div className="py-6 px-4 sm:px-6 bg-white dark:bg-night-900 shadow-sm overflow-auto h-[calc(100vh-4rem)]">
-            <div className="max-w-5xl mx-auto space-y-6 ">
+            <div className="max-w-5xl mx-auto space-y-6">
                 <div>
                     <h1
                         className={`${almarai.className} text-xl sm:text-2xl font-bold`}
@@ -18,7 +20,10 @@ export default function NewProformaPage({ searchParams }) {
                         پیش‌فاکتور باید به یک قرارداد موجود متصل باشد.
                     </p>
                 </div>
-                <ProformaFormLoader searchParams={searchParams} />
+
+                <Suspense fallback={<ProformaFormSkeleton />}>
+                    <ProformaFormLoader searchParams={searchParams} />
+                </Suspense>
             </div>
         </div>
     );

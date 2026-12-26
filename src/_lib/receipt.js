@@ -59,13 +59,6 @@ export function fullName(profile) {
     return `${profile.first_name ?? ""} ${profile.last_name ?? ""}`.trim();
 }
 
-/**
- * وضعیت حساب بر اساس مانده (خروجی contract_debt در دیتابیس)
- *   مانده > 0  → بدهکار
- *   مانده = 0  → تسویه‌شده
- *   مانده < 0  → بستانکار (بیش از مبلغ قرارداد دریافت شده)
- *   null       → نامشخص (مثلاً قرارداد ابطال‌شده)
- */
 export function getBalanceState(balance) {
     if (balance === null || balance === undefined) return null;
     const n = Number(balance);

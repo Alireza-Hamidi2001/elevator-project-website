@@ -1,6 +1,8 @@
 // app/dashboard/contracts/new/page.jsx
+import { Suspense } from "react";
 import { almarai } from "@/app/_fonts/fonts";
 import ContractFormLoader from "./ContractFormLoader";
+import ContractFormSkeleton from "./skeleton/ContractFormSkeleton";
 
 export const metadata = { title: "ایجاد قرارداد" };
 
@@ -18,7 +20,10 @@ export default function NewContractPage() {
                         اطلاعات قرارداد و تجهیزات را وارد کنید.
                     </p>
                 </div>
-                <ContractFormLoader />
+
+                <Suspense fallback={<ContractFormSkeleton />}>
+                    <ContractFormLoader />
+                </Suspense>
             </div>
         </div>
     );

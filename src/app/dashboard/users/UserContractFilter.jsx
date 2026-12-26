@@ -51,7 +51,7 @@ export default function UserContractFilter() {
         const params = new URLSearchParams(searchParams);
         if (value === "all") params.delete("contract");
         else params.set("contract", value);
-        params.delete("page"); // با تغییر فیلتر به صفحه اول برگرد
+        params.delete("page");
 
         startTransition(() => {
             setCurrent(value);

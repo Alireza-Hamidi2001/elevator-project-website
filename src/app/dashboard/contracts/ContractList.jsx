@@ -36,7 +36,7 @@ const dayFormatter = new Intl.DateTimeFormat("fa-IR", {
     month: "long",
     day: "numeric",
     timeZone: "UTC",
-}); 
+});
 
 const dateTimeFormatter = new Intl.DateTimeFormat("fa-IR", {
     calendar: "persian",
@@ -311,12 +311,10 @@ export default async function ContractList({ searchParams }) {
                                 </span>
 
                                 <span className="flex flex-col min-w-0">
-                                    <span className="flex items-center gap-2 truncate text-sm sm:text-base text-night-900 dark:text-cream-50">
+                                    <span className="flex items-center gap-2 truncate text-sm text-night-900 dark:text-cream-50">
                                         {customerName}
                                     </span>
-                                    <h3
-                                        className={`mt-1 text-sm text-night-800 dark:text-white/50`}
-                                    >
+                                    <h3 className={`mt-1 text-xs opacity-40`}>
                                         {contractNumberLabel}
                                     </h3>
                                 </span>

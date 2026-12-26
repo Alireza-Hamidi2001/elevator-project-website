@@ -27,9 +27,19 @@ export async function createProformaAction(prevState, formData) {
         const profile = await getCurrentProfile();
         if (!profile) return fail("احراز هویت نشده.");
 
-        if (!["admin", "CommercialSpecialist"].includes(profile.role)) {
+        if (
+            ![
+                "admin",
+                "CommercialSpecialist",
+                "MaintenanceSpecialist",
+            ].includes(profile.role)
+        ) {
             return fail("شما اجازه‌ی ثبت پیش‌فاکتور را ندارید.");
         }
+
+        const canPrice = ["admin", "CommercialSpecialist"].includes(
+            profile.role,
+        );
 
         // ============================================
         // اعتبارسنجی سمت سرور
@@ -52,13 +62,32 @@ export async function createProformaAction(prevState, formData) {
         } else {
             for (let i = 0; i < itemsCount; i++) {
                 const type = getText(formData, `item_type_${i}`);
-                const amount = Number(formData.get(`item_amount_${i}`) || 0);
+                const quantity = Number(
+                    formData.get(`item_quantity_${i}`) || 0,
+                );
 
                 if (!type || !ITEM_TYPES.includes(type)) {
                     errors[`item_${i}_type`] = "این فیلد الزامی است";
                 }
-                if (!amount || amount <= 0) {
-                    errors[`item_${i}_amount`] = "این فیلد الزامی است";
+                if (!quantity || quantity <= 0) {
+                    errors[`item_${i}_quantity`] = "این فیلد الزامی است";
+                }
+
+                if (canPrice) {
+                    const unitPrice = Number(
+                        formData.get(`item_unit_price_${i}`) || 0,
+                    );
+                    const discount = Number(
+                        formData.get(`item_discount_${i}`) || 0,
+                    );
+
+                    if (!unitPrice || unitPrice <= 0) {
+                        errors[`item_${i}_unit_price`] = "این فیلد الزامی است";
+                    }
+                    if (discount > unitPrice * quantity) {
+                        errors[`item_${i}_discount`] =
+                            "تخفیف بیشتر از قیمت است";
+                    }
                 }
             }
         }
@@ -77,29 +106,62 @@ export async function createProformaAction(prevState, formData) {
         // اعتبارسنجی قرارداد
         const { data: contract, error: cErr } = await supabase
             .from("contracts")
-            .select("id, user_id")
+            .select(
+                "id, user_id, status, end_date, profiles:user_id(is_active)",
+            )
             .eq("id", contractId)
             .single();
         if (cErr || !contract) return fail("قرارداد یافت نشد.");
 
+        if (contract.status !== "active") {
+            return fail("فقط قراردادهای فعال قابل استفاده هستند.");
+        }
+
+        if (contract.end_date) {
+            const end = new Date(contract.end_date);
+            end.setHours(0, 0, 0, 0);
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            if (end < today) {
+                return fail("قرارداد منقضی شده و قابل استفاده نیست.");
+            }
+        }
+
+        if (contract.profiles?.is_active === false) {
+            return fail("کاربر غیرفعال است و امکان ثبت پیش‌فاکتور نیست.");
+        }
+
         // خواندن آیتم‌ها
         const items = [];
+        let totalAmount = 0;
+
         for (let i = 0; i < itemsCount; i++) {
             const type = getText(formData, `item_type_${i}`);
             const itemTitle = getText(formData, `item_title_${i}`);
-            const amount = Number(formData.get(`item_amount_${i}`) || 0);
+            const quantity = Number(formData.get(`item_quantity_${i}`) || 1);
 
-            // عنوان اختیاری — اگه خالی باشه، از نوع پر می‌شه
             const finalTitle = itemTitle || ITEM_TYPE_LABEL[type] || "آیتم";
+
+            let unitPrice = 0;
+            let discount = 0;
+            let finalPrice = 0;
+
+            if (canPrice) {
+                unitPrice = Number(formData.get(`item_unit_price_${i}`) || 0);
+                discount = Number(formData.get(`item_discount_${i}`) || 0);
+                finalPrice = Math.max(0, unitPrice * quantity - discount);
+                totalAmount += finalPrice;
+            }
 
             items.push({
                 item_type: type,
                 title: finalTitle,
-                amount,
+                quantity,
+                unit_price: unitPrice,
+                discount,
+                final_price: finalPrice,
             });
         }
-
-        const totalAmount = items.reduce((s, it) => s + it.amount, 0);
 
         // ایجاد پیش‌فاکتور
         const { data: proforma, error: pErr } = await supabase
@@ -134,12 +196,13 @@ export async function createProformaAction(prevState, formData) {
             return fail("خطا در ذخیره‌ی آیتم‌ها.");
         }
 
-        // ⚠️ فقط مسیر مقصد (لیست پیش‌فاکتورها) رو revalidate کن
         revalidatePath("/dashboard/proforma");
 
         return {
             ok: true,
-            message: "پیش‌فاکتور با موفقیت ثبت شد.",
+            message: canPrice
+                ? "پیش‌فاکتور با موفقیت ثبت شد."
+                : "پیش‌فاکتور ثبت شد. جهت قیمت‌گذاری به امور مالی ارسال شد.",
             id: proforma.id,
             ts: Date.now(),
         };

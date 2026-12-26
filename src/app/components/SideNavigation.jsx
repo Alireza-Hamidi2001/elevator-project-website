@@ -67,7 +67,7 @@ function SideNavigation({ role, badges = {} }) {
                 <div className="flex items-center gap-2 mb-6">
                     <Logo />
                     <Link
-                        prefetch={false}
+                        // prefetch={false}
                         href="/"
                     >
                         <p>صفحه اصلی</p>
@@ -129,7 +129,7 @@ function SideNavigation({ role, badges = {} }) {
                                                                 href={
                                                                     child.href
                                                                 }
-                                                                prefetch={false}
+                                                                // prefetch={false}
                                                                 className={`px-4 py-2 rounded-sm transition-colors flex items-center gap-2 text-sm ${
                                                                     childActive
                                                                         ? "border-r-4 border-gray-400 dark:border-amber-300 dark:text-cream-50 text-night-700 dark:bg-night-700 bg-amber-800/10" // 👈 نوار زرد فقط برای زیرمنوی فعال
@@ -164,7 +164,7 @@ function SideNavigation({ role, badges = {} }) {
                             <li key={item.href}>
                                 <Link
                                     href={item.href}
-                                    prefetch={false}
+                                    // prefetch={false}
                                     className={`px-4 py-2 rounded-sm transition-colors flex items-center gap-2 ${
                                         active
                                             ? "border-r-4 border-gray-400 dark:border-amber-300 dark:text-cream-50 text-night-700 dark:bg-night-700 bg-amber-800/10 hover:bg-amber-400/20 dark:hover:bg-night-600"
@@ -248,7 +248,7 @@ function SideNavigation({ role, badges = {} }) {
                                 >
                                     <Link
                                         href={item.href || "#"}
-                                        prefetch={false}
+                                        // prefetch={false}
                                         className="relative z-10 w-full h-full flex items-center justify-center text-white hover:text-white transition-colors duration-300"
                                         aria-label={item.name}
                                     >

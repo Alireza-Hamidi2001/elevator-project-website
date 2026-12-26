@@ -1,9 +1,9 @@
 // app/dashboard/user/review/page.jsx
 import { Suspense } from "react";
-import ReviewList from "./ReviewList";
-import { almarai } from "@/app/_fonts/fonts";
-import { Fallback } from "@/app/components/Fallback";
 import Link from "next/link";
+import { almarai } from "@/app/_fonts/fonts";
+import ReviewList from "./ReviewList";
+import ReviewListSkeleton from "./skeleton/ReviewListSkeleton";
 import { FaPlus } from "react-icons/fa";
 
 export const metadata = { title: "نظرات من" };
@@ -11,7 +11,7 @@ export const metadata = { title: "نظرات من" };
 export default function UserReviewsPage() {
     return (
         <div className="py-6 px-4 sm:px-6 bg-white dark:bg-night-900 shadow-sm min-h-[calc(100vh-4rem)]">
-            <div className="max-w-5xl mx-auto space-y-6 ">
+            <div className="max-w-5xl mx-auto space-y-6">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
                         <h1
@@ -34,14 +34,7 @@ export default function UserReviewsPage() {
                     </Link>
                 </div>
 
-                <Suspense
-                    fallback={
-                        <Fallback
-                            variant="userReviews"
-                            // message="در حال دریافت نظرات شما"
-                        />
-                    }
-                >
+                <Suspense fallback={<ReviewListSkeleton />}>
                     <ReviewList />
                 </Suspense>
             </div>

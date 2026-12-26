@@ -1,13 +1,15 @@
 // app/dashboard/edit/page.jsx
-import EditProfilePageContent from "./EditProfilePageContent";
+import { Suspense } from "react";
 import { almarai } from "@/app/_fonts/fonts";
+import EditProfilePageContent from "./EditProfilePageContent";
+import EditProfileFormSkeleton from "./skeleton/EditProfileFormSkeleton";
 
 export const metadata = { title: "ویرایش پروفایل" };
 
 export default function EditProfilePage() {
     return (
-        <div className="overflow-auto py-6 px-4 sm:px-6 text-night-700 dark:text-cream-50 min-h-[calc(100vh-4rem)] bg-white dark:bg-night-900 shadow-sm">
-            <div className="w-full mx-auto max-w-5xl  rounded-lg overflow-hidden text-night-700 dark:text-cream-50">
+        <div className="overflow-auto py-6 px-4 sm:px-6 text-night-700 dark:text-cream-50 max-h-[calc(100vh-4rem)] bg-white dark:bg-night-900 shadow-sm">
+            <div className="w-full mx-auto max-w-5xl rounded-lg overflow-hidden text-night-700 dark:text-cream-50">
                 <div>
                     <div>
                         <h1
@@ -20,7 +22,9 @@ export default function EditProfilePage() {
                         </p>
                     </div>
 
-                    <EditProfilePageContent />
+                    <Suspense fallback={<EditProfileFormSkeleton />}>
+                        <EditProfilePageContent />
+                    </Suspense>
                 </div>
             </div>
         </div>

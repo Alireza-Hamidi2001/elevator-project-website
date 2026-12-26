@@ -10,7 +10,7 @@ import {
 } from "react-icons/fa";
 import { getProformas } from "@/_lib/services/proforma-service";
 import { getCurrentProfile } from "@/_lib/services/profile-service";
-import ProformaActions from "./ProformaActions";
+import ProformaMenu from "./ProformaMenu";
 
 function formatRial(value) {
     if (value === null || value === undefined) return "—";
@@ -63,11 +63,11 @@ const STATUS_MAP = {
 
 function DetailItem({ label, children }) {
     return (
-        <div className="flex flex-col gap-1 rounded-lg border border-cream-300 bg-cream-50 px-3 py-2.5 dark:border-night-700 dark:bg-night-800">
+        <div className="flex flex-col gap-1 rounded-lg bg-cream-50 px-3 py-2.5 dark:bg-night-900/50">
             <dt className="text-[0.6rem] text-night-700/60 dark:text-cream-50/50">
                 {label}
             </dt>
-            <dd className="text-[0.75rem] sm:font-medium text-night-900 dark:text-cream-50">
+            <dd className="text-[0.75rem] text-night-900 dark:text-cream-50">
                 {children}
             </dd>
         </div>
@@ -116,6 +116,7 @@ export default async function ProformaList({ searchParams }) {
                 const proformaNumberLabel = p.proforma_number
                     ? `${Number(p.proforma_number).toLocaleString("fa-IR")}`
                     : "پیش‌فاکتور بدون شماره";
+                const items = p.proforma_items ?? [];
 
                 return (
                     <Accordion
@@ -134,11 +135,11 @@ export default async function ProformaList({ searchParams }) {
                                         پیش فاکتور شماره {proformaNumberLabel} -
                                         <p className="opacity-60 text-xs">
                                             از قرارداد شماره{" "}
-                                            {contractNumberLabel}{" "}
+                                            {contractNumberLabel}
                                         </p>
                                     </span>
                                     <span className="flex items-center gap-1.5 text-[0.5rem] sm:text-xs text-night-700/70 dark:text-cream-50/60">
-                                        <div className="flex  flex-col sm:flex-row sm:gap-2 truncate">
+                                        <div className="flex flex-col sm:flex-row sm:gap-2 truncate">
                                             <p>{customerName}</p>
                                         </div>
                                     </span>
@@ -155,11 +156,36 @@ export default async function ProformaList({ searchParams }) {
                                             {formatDateTime(p.created_at)}
                                         </span>
                                     </span>
+                                    <ProformaMenu
+                                        proforma={{
+                                            id: p.id,
+                                            proforma_number: p.proforma_number,
+                                            status: p.status,
+                                            amount: p.amount,
+                                            title: p.title,
+                                            created_at: p.created_at,
+                                            user_id: p.user_id,
+                                            contract_id: p.contract_id,
+                                            customer_name:
+                                                `${
+                                                    p.profiles?.first_name ?? ""
+                                                } ${
+                                                    p.profiles?.last_name ?? ""
+                                                }`.trim() || "—",
+                                            customer_phone:
+                                                p.profiles?.phone ?? "",
+                                            address: p.contracts?.address ?? "",
+                                        }}
+                                        viewerRole={viewerRole}
+                                        isOwner={false}
+                                        items={items}
+                                    />
                                 </span>
                             </div>
                         }
                     >
                         <div>
+                            {/* اطلاعات اصلی */}
                             <dl className="grid grid-cols-3 gap-1 sm:gap-2 bg-amber-800/10 px-3 py-4 sm:grid-cols-6 sm:px-5 dark:bg-night-900/50">
                                 <DetailItem label="شماره پیش فاکتور">
                                     {proformaNumberLabel}
@@ -180,14 +206,52 @@ export default async function ProformaList({ searchParams }) {
                                     ثبت در {formatDateTime(p.created_at)}
                                 </DetailItem>
                             </dl>
-                            <div className="border-t border-cream-300 bg-amber-800/5 px-4 py-3 sm:px-5 dark:border-night-700 dark:bg-night-900/60">
-                                <ProformaActions
-                                    proformaId={p.id}
-                                    currentStatus={p.status}
-                                    viewerRole={viewerRole}
-                                    isOwner={false}
-                                />
-                            </div>
+
+                            {/* آیتم‌ها */}
+                            {items.length > 0 && (
+                                <div className="border-t border-cream-300 bg-amber-800/5 px-3 py-3 sm:px-5 dark:border-night-700 dark:bg-night-900/60">
+                                    <h4 className="mb-2 text-xs font-semibold text-night-800 dark:text-cream-50">
+                                        آیتم‌ها
+                                        <span className="mx-2 mb-2 px-2.5 py-1 bg-white dark:bg-night-900 rounded-full ">
+                                            {items.length.toLocaleString(
+                                                "fa-IR",
+                                            )}
+                                        </span>
+                                    </h4>
+                                    <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                        {items.map((it) => (
+                                            <li
+                                                key={it.id}
+                                                className="rounded-sm bg-white px-3 py-2 text-xs dark:bg-night-900"
+                                            >
+                                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                                    <span className="text-night-900 dark:text-cream-50">
+                                                        {it.title}
+                                                    </span>
+                                                    <span className="text-night-700/70 dark:text-cream-50/60">
+                                                        {it.quantity?.toLocaleString(
+                                                            "fa-IR",
+                                                        )}{" "}
+                                                        ×{" "}
+                                                        {formatRial(
+                                                            it.unit_price,
+                                                        )}
+                                                        {it.discount > 0 && (
+                                                            <>
+                                                                {" "}
+                                                                − تخفیف:{" "}
+                                                                {formatRial(
+                                                                    it.discount,
+                                                                )}
+                                                            </>
+                                                        )}
+                                                    </span>
+                                                </div>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            )}
                         </div>
                     </Accordion>
                 );

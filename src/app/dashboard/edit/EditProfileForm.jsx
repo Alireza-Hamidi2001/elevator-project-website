@@ -226,86 +226,93 @@ export default function EditProfileForm({ initialData }) {
                 name="gender"
                 value={form.gender}
             />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {/* کد ملی */}
+                <div className="flex flex-col gap-2">
+                    <label className="text-sm font-medium">&bull; کد ملی</label>
+                    <input
+                        name="nationalId"
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={10}
+                        value={form.nationalId}
+                        onChange={(e) =>
+                            update(
+                                "nationalId",
+                                e.target.value.replace(/\D/g, ""),
+                            )
+                        }
+                        placeholder="۱۰ رقم بدون خط تیره"
+                        className={`text-[0.9rem] placeholder:text-[0.8rem] ${baseInput} ${
+                            errors.nationalId ? errorBorder : normalBorder
+                        }`}
+                    />
+                    {errors.nationalId && (
+                        <span className="text-xs text-red-500">
+                            {errors.nationalId}
+                        </span>
+                    )}
+                </div>
 
-            {/* کد ملی */}
-            <div className="flex flex-col gap-2">
-                <label className="text-sm font-medium">&bull; کد ملی</label>
-                <input
-                    name="nationalId"
-                    type="text"
-                    inputMode="numeric"
-                    maxLength={10}
-                    value={form.nationalId}
-                    onChange={(e) =>
-                        update("nationalId", e.target.value.replace(/\D/g, ""))
-                    }
-                    placeholder="۱۰ رقم بدون خط تیره"
-                    className={`text-[0.9rem] placeholder:text-[0.8rem] ${baseInput} ${
-                        errors.nationalId ? errorBorder : normalBorder
-                    }`}
-                />
-                {errors.nationalId && (
-                    <span className="text-xs text-red-500">
-                        {errors.nationalId}
-                    </span>
-                )}
+                {/* تلفن (غیرفعال) */}
+                <div className="flex flex-col gap-2">
+                    <label className="text-sm font-medium">
+                        &bull; شماره تلفن{" "}
+                        <span className="text-xs opacity-60">
+                            (غیرقابل تغییر)
+                        </span>
+                    </label>
+                    <input
+                        type="tel"
+                        value={form.phone}
+                        disabled
+                        dir="ltr"
+                        className={`text-[0.9rem] placeholder:text-[0.8rem] text-right opacity-40 cursor-not-allowed ${baseInput} ${normalBorder}`}
+                    />
+                    <input
+                        type="hidden"
+                        name="phone"
+                        value={form.phone}
+                    />
+                </div>
             </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {/* شغل */}
+                <div className="flex flex-col gap-2">
+                    <label className="text-sm font-medium">
+                        &bull; شغل یا سمت{" "}
+                        <span className="text-xs opacity-60">(اختیاری)</span>
+                    </label>
+                    <input
+                        name="jobTitle"
+                        type="text"
+                        value={form.jobTitle}
+                        onChange={(e) => update("jobTitle", e.target.value)}
+                        // placeholder="مثلاً: تکنسین نصب"
+                        className={`text-[0.9rem] placeholder:text-[0.8rem] ${baseInput} ${
+                            errors.jobTitle ? errorBorder : normalBorder
+                        }`}
+                    />
+                </div>
 
-            {/* تلفن (غیرفعال) */}
-            <div className="flex flex-col gap-2">
-                <label className="text-sm font-medium">
-                    &bull; شماره تلفن{" "}
-                    <span className="text-xs opacity-60">(غیرقابل تغییر)</span>
-                </label>
-                <input
-                    type="tel"
-                    value={form.phone}
-                    disabled
-                    dir="ltr"
-                    className={`text-[0.9rem] placeholder:text-[0.8rem] text-right opacity-40 cursor-not-allowed ${baseInput} ${normalBorder}`}
-                />
-                <input
-                    type="hidden"
-                    name="phone"
-                    value={form.phone}
-                />
-            </div>
-
-            {/* شغل */}
-            <div className="flex flex-col gap-2">
-                <label className="text-sm font-medium">
-                    &bull; شغل یا سمت{" "}
-                    <span className="text-xs opacity-60">(اختیاری)</span>
-                </label>
-                <input
-                    name="jobTitle"
-                    type="text"
-                    value={form.jobTitle}
-                    onChange={(e) => update("jobTitle", e.target.value)}
-                    placeholder="مثلاً: تکنسین نصب"
-                    className={`text-[0.9rem] placeholder:text-[0.8rem] ${baseInput} ${
-                        errors.jobTitle ? errorBorder : normalBorder
-                    }`}
-                />
-            </div>
-
-            {/* ایمیل */}
-            <div className="flex flex-col gap-2">
-                <label className="text-sm font-medium">
-                    &bull; ایمیل{" "}
-                    <span className="text-xs opacity-60">(اختیاری)</span>
-                </label>
-                <input
-                    name="email"
-                    type="email"
-                    value={form.email}
-                    onChange={(e) => update("email", e.target.value)}
-                    placeholder="example@mail.com"
-                    dir="ltr"
-                    className={`text-[0.9rem] placeholder:text-[0.8rem] text-right ${baseInput} ${
-                        errors.email ? errorBorder : normalBorder
-                    }`}
-                />
+                {/* ایمیل */}
+                <div className="flex flex-col gap-2">
+                    <label className="text-sm font-medium">
+                        &bull; ایمیل{" "}
+                        <span className="text-xs opacity-60">(اختیاری)</span>
+                    </label>
+                    <input
+                        name="email"
+                        type="email"
+                        value={form.email}
+                        onChange={(e) => update("email", e.target.value)}
+                        placeholder="example@mail.com"
+                        dir="ltr"
+                        className={`text-[0.9rem] placeholder:text-[0.8rem] text-right ${baseInput} ${
+                            errors.email ? errorBorder : normalBorder
+                        }`}
+                    />
+                </div>
             </div>
 
             {/* آدرس */}

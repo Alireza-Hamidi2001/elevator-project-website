@@ -7,7 +7,9 @@ import { getCurrentProfile } from "@/_lib/services/profile-service";
 import UserInfo from "./UserInfo";
 import UserFinancialSummary from "./UserFinancialSummary";
 import UserContracts from "./UserContracts";
-import SectionSkeleton from "./SectionSkeleton";
+import UserInfoSkeleton from "./skeleton/UserInfoSkeleton";
+import UserFinancialSummarySkeleton from "./skeleton/UserFinancialSummarySkeleton";
+import UserContractsSkeleton from "./skeleton/UserContractsSkeleton";
 import { FaArrowRight } from "react-icons/fa";
 
 export const metadata = { title: "جزئیات کاربر" };
@@ -22,7 +24,7 @@ export default async function UserDetailPage({ params }) {
 
     return (
         <div className="h-[calc(100dvh-4rem)] overflow-y-auto bg-cream-50/50 px-3 py-4 dark:bg-night-900 sm:px-6 sm:py-6">
-            <div className="mx-auto max-w-5xl space-y-6 ">
+            <div className="mx-auto max-w-5xl space-y-6">
                 {/* هدر صفحه */}
                 <header className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
@@ -45,14 +47,14 @@ export default async function UserDetailPage({ params }) {
                     </Link>
                 </header>
 
-                {/* هر بخش جداگانه stream می‌شود و منتظر بقیه نمی‌ماند */}
-                <Suspense fallback={<SectionSkeleton rows={2} />}>
+                {/* هر بخش جداگانه stream می‌شود — fallback اختصاصی */}
+                <Suspense fallback={<UserInfoSkeleton />}>
                     <UserInfo userId={id} />
                 </Suspense>
-                <Suspense fallback={<SectionSkeleton cards />}>
+                <Suspense fallback={<UserFinancialSummarySkeleton />}>
                     <UserFinancialSummary userId={id} />
                 </Suspense>
-                <Suspense fallback={<SectionSkeleton rows={3} />}>
+                <Suspense fallback={<UserContractsSkeleton />}>
                     <UserContracts
                         userId={id}
                         viewerRole={profile.role}

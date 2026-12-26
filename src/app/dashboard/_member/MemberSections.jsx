@@ -1,4 +1,6 @@
 // app/dashboard/_member/MemberSections.jsx
+// بخش‌های داشبورد «کاربر عادی» و «تکنسین».
+// داده‌ی کاربر عادی با RLS فقط مال خودش است؛ هیچ فیلتر امنیتی دستی لازم نیست.
 import Link from "next/link";
 import {
     FaCalendarAlt,
@@ -66,7 +68,7 @@ export async function MemberStat({ kind, userId }) {
                         kind="text"
                         label="قرارداد"
                         value="ثبت نشده"
-                        href={ROUTES.contracts}
+                        href={ROUTES.myContracts}
                     />
                 );
             const tone = CONTRACT_TONE[current.tone];
@@ -79,7 +81,7 @@ export async function MemberStat({ kind, userId }) {
                         value={Math.max(0, current.remainingDays ?? 0)}
                         unit="روز"
                         sub={`پایان: ${formatDate(current.endDate)}`}
-                        href={ROUTES.contracts}
+                        href={ROUTES.myContracts}
                     />
                 );
             const text = {
@@ -94,7 +96,7 @@ export async function MemberStat({ kind, userId }) {
                     kind="text"
                     label="وضعیت قرارداد"
                     value={text}
-                    href={ROUTES.contracts}
+                    href={ROUTES.myContracts}
                 />
             );
         }
@@ -149,7 +151,7 @@ export async function MemberStat({ kind, userId }) {
                     tone={pendingProformas.count > 0 ? "warning" : "ok"}
                     label="پیش‌فاکتور در انتظار"
                     value={pendingProformas.count}
-                    href={ROUTES.proformas}
+                    href={ROUTES.myProformas}
                     sub={
                         pendingProformas.count > 0
                             ? "برای تأیید یا رد وارد شوید"
@@ -186,7 +188,7 @@ export async function ContractCard({ userId }) {
             title="قرارداد من"
             hint="پیشرفت زمان قرارداد جاری"
             icon={FaCalendarAlt}
-            action={<SeeAll href={ROUTES.contracts} />}
+            action={<SeeAll href={ROUTES.myContracts} />}
         >
             {!c ? (
                 <EmptyState icon={FaFileContract}>
@@ -303,7 +305,7 @@ function ContractBody({ c, others }) {
             {others > 0 && (
                 <p className={`mt-4 text-xs ${MUTED}`}>
                     {nf.format(others)} قرارداد دیگر هم دارید.{" "}
-                    <SeeAll href={ROUTES.contracts}>مشاهده</SeeAll>
+                    <SeeAll href={ROUTES.myContracts}>مشاهده</SeeAll>
                 </p>
             )}
         </div>
@@ -409,7 +411,7 @@ export async function MemberProformasCard({ userId }) {
             title="پیش‌فاکتورهای در انتظار"
             hint="منتظر تأیید یا رد شما هستند"
             icon={FaFileInvoiceDollar}
-            action={<SeeAll href={ROUTES.proformas} />}
+            action={<SeeAll href={ROUTES.myProformas} />}
         >
             {items.length === 0 ? (
                 <EmptyState icon={FaCheckCircle}>
@@ -421,7 +423,7 @@ export async function MemberProformasCard({ userId }) {
                         {items.map((p) => (
                             <li key={p.id}>
                                 <Link
-                                    href={ROUTES.proformas}
+                                    href={ROUTES.myProformas}
                                     className={`${ROW} ${ROW_NEUTRAL} transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-amber-600 dark:hover:bg-night-900`}
                                 >
                                     <span
@@ -476,6 +478,7 @@ export async function ReceiptsCard({ userId }) {
             title="آخرین پرداخت‌ها"
             hint="وصولی‌های ثبت‌شده برای قراردادهای شما"
             icon={FaReceipt}
+            action={<SeeAll href={ROUTES.myReceipts} />}
         >
             {ov.receipts.length === 0 ? (
                 <EmptyState icon={FaReceipt}>

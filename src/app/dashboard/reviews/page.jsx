@@ -1,9 +1,9 @@
 // app/dashboard/admin/reviews/page.jsx
 import { Suspense } from "react";
+import { almarai } from "@/app/_fonts/fonts";
 import ReviewList from "./ReviewList";
 import ReviewFilter from "./ReviewFilter";
-import { almarai } from "@/app/_fonts/fonts";
-import { Fallback } from "@/app/components/Fallback";
+import ReviewListSkeleton from "./skeleton/ReviewListSkeleton";
 
 export const metadata = { title: "بررسی نظرات" };
 
@@ -23,14 +23,8 @@ export default function AdminReviewsPage({ searchParams }) {
                 </div>
 
                 <ReviewFilter />
-                <Suspense
-                    fallback={
-                        <Fallback
-                            variant="list"
-                            message="در حال دریافت نظرات"
-                        />
-                    }
-                >
+
+                <Suspense fallback={<ReviewListSkeleton />}>
                     <ReviewList searchParams={searchParams} />
                 </Suspense>
             </div>

@@ -82,13 +82,13 @@ export default async function ReviewList({ searchParams }) {
                     <Accordion
                         key={review.id}
                         summary={
-                            <>
+                            <div className="flex items-center justify-center gap-3">
                                 <span
                                     aria-hidden="true"
                                     className={`absolute inset-y-0 start-0 w-0.5 ${status.stripe}`}
                                 />
 
-                                <span className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-sky-700/50 bg-sky-100 font-bold text-sky-700 sm:h-12 sm:w-12 dark:bg-sky-500/20 dark:text-sky-300">
+                                <span className="relative ml-2 flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full border border-sky-700/50 bg-sky-100 sm:font-bold text-sky-700 sm:h-12 sm:w-12 dark:bg-sky-500/20 dark:text-sky-300">
                                     {review.profiles?.avatar_url ? (
                                         <Image
                                             src={review.profiles.avatar_url}
@@ -103,29 +103,13 @@ export default async function ReviewList({ searchParams }) {
                                     )}
                                 </span>
 
-                                <span className="block min-w-0">
-                                    <span className="flex items-center gap-2 truncate text-base text-night-900 dark:text-cream-50">
+                                <span className="flex flex-col min-w-0">
+                                    <span className="flex items-center gap-2 truncate text-sm text-night-900 dark:text-cream-50">
                                         {senderName}
-                                    </span>
-                                    <span className="inline-flex items-center gap-1.5 text-sm text-night-900/50 dark:text-cream-50/50 mt-2">
-                                        <FaPhoneAlt className="text-[11px]" />
-                                        {phone ? (
-                                            <a
-                                                href={`tel:${phone}`}
-                                                dir="ltr"
-                                                className="hover:underline"
-                                            >
-                                                <PersianNumber value={phone} />
-                                            </a>
-                                        ) : (
-                                            <span>
-                                                خطا در نمایش شماره همراه کاربر.
-                                            </span>
-                                        )}
                                     </span>
                                 </span>
 
-                                <span className="order-last col-span-3 flex items-center justify-between gap-4 border-t border-cream-300/70 pt-3 sm:order-none sm:col-span-1 sm:justify-end sm:gap-5 sm:border-0 sm:pt-0 dark:border-night-700/70">
+                                <span className="col-span-3 mr-auto flex items-center justify-between gap-4 border-t border-cream-300/70 sm:col-span-1 sm:justify-end sm:gap-5 sm:border-0 sm:pt-0 dark:border-night-700/70">
                                     <span
                                         className={`inline-flex items-center gap-1.5 rounded-sm border px-2.5 py-1 text-[11px] font-medium ${status.classes}`}
                                     >
@@ -143,7 +127,7 @@ export default async function ReviewList({ searchParams }) {
                                         </span>
                                     </span>
                                 </span>
-                            </>
+                            </div>
                         }
                     >
                         <div>

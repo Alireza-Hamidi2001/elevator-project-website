@@ -1,8 +1,8 @@
 // app/dashboard/my-proformas/page.jsx
 import { Suspense } from "react";
 import { almarai } from "@/app/_fonts/fonts";
-import { Fallback } from "@/app/components/Fallback";
 import MyProformaList from "./MyProformaList";
+import MyProformaListSkeleton from "./skeleton/MyProformaListSkeleton";
 
 export const metadata = { title: "پیش‌فاکتورهای من" };
 
@@ -21,9 +21,8 @@ export default function MyProformasPage() {
                         رد کنید.
                     </p>
                 </div>
-                <Suspense
-                    fallback={<Fallback message="در حال دریافت پیش‌فاکتورها" />}
-                >
+
+                <Suspense fallback={<MyProformaListSkeleton />}>
                     <MyProformaList />
                 </Suspense>
             </div>

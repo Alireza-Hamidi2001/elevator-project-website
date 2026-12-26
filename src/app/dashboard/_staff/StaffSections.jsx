@@ -275,7 +275,7 @@ export async function AttentionCard() {
 }
 export const AttentionSkeleton = () => (
     <ListSkeleton
-        rows={6}
+        rows={4}
         cols={2}
     />
 );
@@ -483,52 +483,48 @@ export async function ProformasCard() {
             ) : (
                 <ul className="space-y-2 max-h-80 overflow-auto">
                     {pendingProformas.map((pf) => (
-                        <>
-                            <li key={pf.id}>
-                                <Link
-                                    href={ROUTES.proformas}
-                                    className={`${ROW} ${ROW_NEUTRAL} transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-amber-600 dark:hover:bg-night-900`}
+                        <li key={pf.id}>
+                            <Link
+                                href={ROUTES.proformas}
+                                className={`${ROW} ${ROW_NEUTRAL} transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-amber-600 dark:hover:bg-night-900`}
+                            >
+                                <span
+                                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border ${TONES.warning.soft} ${TONES.warning.border} ${TONES.warning.text}`}
                                 >
-                                    <span
-                                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border ${TONES.warning.soft} ${TONES.warning.border} ${TONES.warning.text}`}
+                                    <FaFileInvoiceDollar
+                                        className="h-3 w-3"
+                                        aria-hidden="true"
+                                    />
+                                </span>
+                                <div className="min-w-0 flex-1">
+                                    <p
+                                        className={`truncate text-xs font-medium ${STRONG}`}
                                     >
-                                        <FaFileInvoiceDollar
-                                            className="h-3 w-3"
-                                            aria-hidden="true"
-                                        />
-                                    </span>
-                                    <div className="min-w-0 flex-1">
-                                        <p
-                                            className={`truncate text-xs font-medium ${STRONG}`}
-                                        >
-                                            {pf.title || "پیش‌فاکتور"}
-                                        </p>
-                                        <p
-                                            className={`mt-0.5 truncate text-[0.6rem] ${MUTED}`}
-                                        >
-                                            {fullName(pf)}
-                                            {pf.proforma_number ? (
-                                                <>
-                                                    ، شماره{" "}
-                                                    <PersianNumber
-                                                        value={
-                                                            pf.proforma_number
-                                                        }
-                                                    />
-                                                </>
-                                            ) : null}
-                                        </p>
-                                    </div>
-                                    <span
-                                        className={`shrink-0 text-[0.6rem] text-center ${STRONG}`}
+                                        {pf.title || "پیش‌فاکتور"}
+                                    </p>
+                                    <p
+                                        className={`mt-0.5 truncate text-[0.6rem] ${MUTED}`}
                                     >
-                                        {nfCompact.format(pf.amount)}
-                                        <br />
-                                        (ريال)
-                                    </span>
-                                </Link>
-                            </li>
-                        </>
+                                        {fullName(pf)}
+                                        {pf.proforma_number ? (
+                                            <>
+                                                ، شماره{" "}
+                                                <PersianNumber
+                                                    value={pf.proforma_number}
+                                                />
+                                            </>
+                                        ) : null}
+                                    </p>
+                                </div>
+                                <span
+                                    className={`shrink-0 text-[0.6rem] text-center ${STRONG}`}
+                                >
+                                    {nfCompact.format(pf.amount)}
+                                    <br />
+                                    (ريال)
+                                </span>
+                            </Link>
+                        </li>
                     ))}
                 </ul>
             )}
@@ -719,50 +715,46 @@ export async function TopDebtorsCard() {
                             (Number(d.balance) / max) * 100,
                         );
                         return (
-                            <>
-                                <li key={d.id}>
-                                    <Link
-                                        href={ROUTES.user(d.user_id)}
-                                        className={`${ROW} ${ROW_NEUTRAL} transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-amber-600 dark:hover:bg-night-900`}
-                                    >
-                                        <Avatar
-                                            src={d.avatar_url}
-                                            name={name}
-                                            tone="danger"
-                                        />
-                                        <div className="min-w-0 flex-1">
-                                            <div className="flex items-center justify-between gap-2">
-                                                <p
-                                                    className={`truncate text-xs font-medium ${STRONG}`}
-                                                >
-                                                    {name}
-                                                </p>
-                                                <span
-                                                    className={`shrink-0 text-[0.6rem] text-center ${TONES.danger.text}`}
-                                                    title={`${nf.format(
-                                                        Math.round(d.balance),
-                                                    )} ${CURRENCY}`}
-                                                >
-                                                    {nfCompact.format(
-                                                        d.balance,
-                                                    )}
-                                                    <br />
-                                                    (ريال)
-                                                </span>
-                                            </div>
-                                            <div className="mt-2.5 h-1.5 rounded-full bg-night-700/10 dark:bg-cream-50/10">
-                                                <div
-                                                    className={`dash-grow-x h-full rounded-full ${TONES.danger.bar}`}
-                                                    style={{
-                                                        width: `${pct}%`,
-                                                        "--i": i,
-                                                    }}
-                                                />
-                                            </div>
+                            <li key={d.id}>
+                                <Link
+                                    href={ROUTES.user(d.user_id)}
+                                    className={`${ROW} ${ROW_NEUTRAL} transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-amber-600 dark:hover:bg-night-900`}
+                                >
+                                    <Avatar
+                                        src={d.avatar_url}
+                                        name={name}
+                                        tone="danger"
+                                    />
+                                    <div className="min-w-0 flex-1">
+                                        <div className="flex items-center justify-between gap-2">
+                                            <p
+                                                className={`truncate text-xs font-medium ${STRONG}`}
+                                            >
+                                                {name}
+                                            </p>
+                                            <span
+                                                className={`shrink-0 text-[0.6rem] text-center ${TONES.danger.text}`}
+                                                title={`${nf.format(
+                                                    Math.round(d.balance),
+                                                )} ${CURRENCY}`}
+                                            >
+                                                {nfCompact.format(d.balance)}
+                                                <br />
+                                                (ريال)
+                                            </span>
                                         </div>
-                                    </Link>
-                                </li>
-                            </>
+                                        <div className="mt-2.5 h-1.5 rounded-full bg-night-700/10 dark:bg-cream-50/10">
+                                            <div
+                                                className={`dash-grow-x h-full rounded-full ${TONES.danger.bar}`}
+                                                style={{
+                                                    width: `${pct}%`,
+                                                    "--i": i,
+                                                }}
+                                            />
+                                        </div>
+                                    </div>
+                                </Link>
+                            </li>
                         );
                     })}
                 </ul>
@@ -770,4 +762,4 @@ export async function TopDebtorsCard() {
         </Card>
     );
 }
-export const TopDebtorsSkeleton = () => <ListSkeleton rows={5} />;
+export const TopDebtorsSkeleton = () => <ListSkeleton rows={3} />;

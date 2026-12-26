@@ -52,7 +52,7 @@ export default function InvoiceForm() {
                 >
                     <input
                         list="desc-options"
-                        placeholder="شرح (مثلا: طرح یک نقره‌ای / قطعه فلان)"
+                        placeholder="شرح"
                         value={row.description}
                         onChange={(e) =>
                             updateRow(i, "description", e.target.value)

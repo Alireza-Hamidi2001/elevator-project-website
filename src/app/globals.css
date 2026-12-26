@@ -678,10 +678,10 @@ body {
         background-position: -150% 0;
     }
     60% {
-        background-position: 250% 0; /* هاله رد می‌شود */
+        background-position: 250% 0;
     }
     100% {
-        background-position: 250% 0; /* مکث */
+        background-position: 250% 0;
     }
 }
 
@@ -689,9 +689,11 @@ body {
     background-image: linear-gradient(
         to right,
         transparent 0%,
-        transparent 40%,
-        #f3f4f6 50%,
-        transparent 60%,
+        transparent 35%,
+        rgba(255, 255, 255, 0.35) 45%,
+        rgba(255, 255, 255, 0.5) 50%,
+        rgba(255, 255, 255, 0.35) 55%,
+        transparent 65%,
         transparent 100%
     );
     background-color: #e5e7eb;
@@ -704,15 +706,16 @@ body {
     background-image: linear-gradient(
         to right,
         transparent 0%,
-        transparent 40%,
-        #56565698 50%,
-        transparent 60%,
+        transparent 35%,
+        rgba(255, 255, 255, 0.06) 45%,
+        rgba(255, 255, 255, 0.1) 50%,
+        rgba(255, 255, 255, 0.06) 55%,
+        transparent 65%,
         transparent 100%
     );
     background-color: #373737;
 }
 
-/* app/globals.css */
 
 @keyframes fadeInUp {
     from {

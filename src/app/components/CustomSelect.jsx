@@ -49,7 +49,7 @@ export default function CustomSelect({
             <button
                 type="button"
                 onClick={() => setIsOpen((prev) => !prev)}
-                className={`w-full flex items-center justify-between px-3 py-0.5 min-h-11 text-sm rounded-sm border transition-all duration-300 outline-none focus:ring-1 
+                className={`w-full flex items-center justify-between px-3 py-0.5 min-h-11 text-xs rounded-sm border transition-all duration-300 outline-none focus:ring-1 
                     ${
                         error
                             ? "border-red-500 focus:ring-red-500/50"
@@ -103,7 +103,7 @@ export default function CustomSelect({
                                     onChange(option.value);
                                     setIsOpen(false);
                                 }}
-                                className={`w-full flex items-center justify-between px-3 py-2.5 text-sm text-right transition-colors duration-150
+                                className={`w-full flex items-center justify-between px-3 py-2.5 text-xs text-right transition-colors duration-150
                                     ${
                                         value === option.value
                                             ? "bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 font-medium"

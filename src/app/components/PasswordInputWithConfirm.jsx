@@ -24,7 +24,7 @@ export default function PasswordInputWithConfirm({
     const errorBorder = "border-red-500 focus:ring-red-500/50";
 
     return (
-        <div className="flex flex-col gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* رمز عبور */}
             <div className="flex flex-col gap-2">
                 <label
@@ -61,7 +61,6 @@ export default function PasswordInputWithConfirm({
                     </span>
                 )}
             </div>
-
             {/* تکرار رمز عبور */}
             <div className="flex flex-col gap-2">
                 <label

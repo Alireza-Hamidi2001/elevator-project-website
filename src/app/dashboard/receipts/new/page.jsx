@@ -2,7 +2,7 @@
 import { Suspense } from "react";
 import { almarai } from "@/app/_fonts/fonts";
 import NewReceiptContent from "./NewReceiptContent";
-import NewReceiptSkeleton from "./NewReceiptSkeleton";
+import ReceiptFormSkeleton from "./skeleton/ReceiptFormSkeleton";
 
 export const metadata = { title: "ثبت وصولی جدید" };
 
@@ -22,7 +22,7 @@ export default function NewReceiptPage({ searchParams }) {
                     </p>
                 </div>
 
-                <Suspense fallback={<NewReceiptSkeleton />}>
+                <Suspense fallback={<ReceiptFormSkeleton />}>
                     <NewReceiptContent searchParams={searchParams} />
                 </Suspense>
             </div>

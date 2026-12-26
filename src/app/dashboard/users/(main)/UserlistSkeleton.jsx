@@ -193,17 +193,18 @@ function TableRowSkeleton() {
             </td>
 
             {/* تاریخ قرارداد */}
+            {/* تاریخ قرارداد */}
             <td className={TD}>
                 <div className="mx-auto w-52 space-y-2">
                     <div className="flex justify-between gap-3">
                         <Skeleton
                             variant="text"
-                            width={60}
+                            width={80}
                             height={12}
                         />
                         <Skeleton
                             variant="text"
-                            width={60}
+                            width={80}
                             height={12}
                         />
                     </div>
@@ -212,11 +213,6 @@ function TableRowSkeleton() {
                         width="100%"
                         height={6}
                         className="rounded-full"
-                    />
-                    <Skeleton
-                        variant="text"
-                        width={70}
-                        height={11}
                     />
                 </div>
             </td>

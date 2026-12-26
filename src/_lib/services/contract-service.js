@@ -218,3 +218,41 @@ export async function getContractStatusCounts(userId) {
         active: active.count ?? 0,
     };
 }
+
+
+export async function getActiveContractsForProforma() {
+    const supabase = await getSupabase();
+
+    const { data, error } = await supabase
+        .from("contracts")
+        .select(
+            "id, contract_number, user_id, status, start_date, end_date, profiles:user_id(first_name,last_name,avatar_url,phone,is_active)",
+        )
+        .eq("status", "active")
+        .order("created_at", { ascending: false });
+
+    throwIfError(error, "getActiveContractsForProforma");
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    return (data ?? []).map((c) => {
+        const end = c.end_date ? new Date(c.end_date) : null;
+        if (end) end.setHours(0, 0, 0, 0);
+        const isExpired = end && end < today;
+
+        return {
+            id: c.id,
+            contract_number: c.contract_number,
+            user_name:
+                `${c.profiles?.first_name ?? ""} ${
+                    c.profiles?.last_name ?? ""
+                }`.trim() || "کاربر نامشخص",
+            user_avatar: c.profiles?.avatar_url ?? null,
+            user_initial: c.profiles?.first_name?.charAt(0) || "?",
+            user_phone: c.profiles?.phone ?? null,
+            user_is_active: c.profiles?.is_active !== false,
+            status: isExpired ? "expired" : c.status,
+        };
+    });
+}

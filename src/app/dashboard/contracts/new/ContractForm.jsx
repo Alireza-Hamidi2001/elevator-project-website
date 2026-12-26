@@ -169,7 +169,7 @@ function Field({
 function Section({ step, title, description, children, className = "" }) {
     return (
         <section
-            className={`rounded-lg border border-night-700/10 bg-white p-4 shadow-md shadow-black/20 dark:shadow-white/20 dark:border-cream-50/10 dark:bg-night-900 sm:p-6 ${className}`}
+            className={`rounded-lg border border-night-700/10 bg-white p-4 dark:border-cream-50/10 dark:bg-night-900 sm:p-6 ${className}`}
         >
             <header className="mb-5 flex items-start gap-3">
                 <span
@@ -287,12 +287,12 @@ function UserSearchSelect({ users, value, onChange, error, describedBy }) {
                             size="sm"
                         />
                         <span className="flex min-w-0 flex-col text-right">
-                            <span className="truncate text-sm font-semibold text-night-900 dark:text-cream-50">
+                            <span className="truncate text-sm text-night-900 dark:text-cream-50">
                                 {`${selected.first_name ?? ""} ${
                                     selected.last_name ?? ""
                                 }`.trim() || "کاربر"}
                             </span>
-                            <span className="truncate text-[11px] text-night-700/60 dark:text-cream-50/60">
+                            {/* <span className="truncate text-[11px] text-night-700/60 dark:text-cream-50/60">
                                 {selected.national_id ? (
                                     <>
                                         کد ملی:{" "}
@@ -305,7 +305,7 @@ function UserSearchSelect({ users, value, onChange, error, describedBy }) {
                                 ) : (
                                     "—"
                                 )}
-                            </span>
+                            </span> */}
                         </span>
                     </span>
                 ) : (
@@ -325,7 +325,7 @@ function UserSearchSelect({ users, value, onChange, error, describedBy }) {
             </button>
 
             {open && (
-                <div className="absolute z-50 mt-2 w-full overflow-hidden rounded-sm border border-night-700/10 bg-white shadow-2xl dark:border-cream-50/10 dark:bg-night-800">
+                <div className="absolute z-50 mt-2 w-full overflow-hidden rounded-sm border border-night-700/10 bg-white dark:border-cream-50/10 dark:bg-night-800">
                     <div className="border-b border-night-700/10 p-2 dark:border-cream-50/10">
                         <input
                             autoFocus
@@ -713,7 +713,7 @@ function ContractFormInner({ users, formAction, state, pending }) {
                                             }}
                                             className={`relative flex h-10 cursor-pointer items-center justify-center gap-2 rounded-sm border text-sm font-medium outline-none transition-all duration-200 focus-visible:ring-4 focus-visible:ring-amber-500/20 ${
                                                 isSelected
-                                                    ? "border-amber-500 bg-amber-50 text-amber-700 shadow-sm dark:bg-amber-500/10 dark:text-amber-300"
+                                                    ? "border-amber-500 bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300"
                                                     : "border-night-700/15 bg-white hover:border-amber-500/50 hover:bg-amber-50/40 dark:border-cream-50/15 dark:bg-night-800/60 dark:hover:bg-amber-500/5"
                                             }`}
                                         >
@@ -770,7 +770,7 @@ function ContractFormInner({ users, formAction, state, pending }) {
                 <Section
                     step={4}
                     title="آدرس"
-                    description="محل استقرار تجهیزات"
+                    description="آدرس دقیق محل قرارداد مشتری"
                 >
                     <Field
                         errorKey="address"
@@ -795,7 +795,7 @@ function ContractFormInner({ users, formAction, state, pending }) {
                             }
                             className={`${inputCls(
                                 errors.address,
-                            )} h-auto resize-none py-3 leading-7`}
+                            )} placeholder:text-xs h-auto resize-none py-3 leading-7`}
                         />
                     </Field>
                 </Section>
@@ -1198,7 +1198,7 @@ function ContractFormInner({ users, formAction, state, pending }) {
             </div>
 
             {/* نوار عملیات چسبان */}
-            <div className="sticky bottom-0 z-40 -mx-3 border-t border-night-700/10 bg-white/85 px-3 py-3 backdrop-blur-md dark:border-cream-50/10 dark:bg-night-900/85 sm:mx-0 sm:rounded-lg sm:border sm:px-5 sm:shadow-lg">
+            <div className="sticky bottom-0 z-40 -mx-3 border-t border-night-700/10 bg-white/85 px-3 py-3 backdrop-blur-sm dark:border-cream-50/10 dark:bg-night-800/85 sm:mx-0 sm:rounded-lg sm:border sm:px-5">
                 <div className="flex items-center justify-between gap-3">
                     <div className="flex min-w-0 flex-col">
                         <span className="text-[11px] text-night-700/60 dark:text-cream-50/60">
@@ -1220,7 +1220,7 @@ function SubmitButton({ pending }) {
         <button
             type="submit"
             disabled={pending}
-            className={`flex h-12 min-w-[140px] items-center justify-center gap-2 rounded-sm bg-blue-600 px-6 text-lg text-white shadow-md shadow-blue-600/20 outline-none transition-all duration-200 focus-visible:ring-4 focus-visible:ring-blue-500/30 ${
+            className={`flex h-10 min-w-[140px] items-center justify-center gap-2 rounded-sm bg-blue-600 px-6 text-sm text-white outline-none transition-all duration-200 focus-visible:ring-4 focus-visible:ring-blue-500/30 ${
                 pending
                     ? "cursor-not-allowed opacity-60"
                     : "cursor-pointer hover:-translate-y-0.5 hover:bg-blue-500 active:translate-y-0"

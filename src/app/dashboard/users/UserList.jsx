@@ -234,7 +234,7 @@ export default async function UserList({ searchParams }) {
 
                                         <Cell className="col-span-2 px-10 xl:px-3">
                                             <div className="flex items-center gap-3">
-                                                <div className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-amber-800/10 font-bold text-amber-800 ring-2 ring-amber-800/20 dark:bg-amber-800/30 dark:text-amber-200">
+                                                <div className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-amber-800/10 text-amber-800 border border-amber-800/20 dark:border-amber-200/40 dark:bg-amber-800/30 dark:text-amber-200">
                                                     {user.avatar_url ? (
                                                         <Image
                                                             src={
@@ -257,11 +257,11 @@ export default async function UserList({ searchParams }) {
                                                     <p className="truncate text-night-900 dark:text-cream-50">
                                                         {fullName || "—"}
                                                     </p>
-                                                    <p
+                                                    {/* <p
                                                         className={`mt-0.5 truncate text-xs ${MUTED}`}
                                                     >
                                                         {user.job_title || "—"}
-                                                    </p>
+                                                    </p> */}
                                                 </div>
                                             </div>
                                         </Cell>
@@ -286,7 +286,7 @@ export default async function UserList({ searchParams }) {
                                             className="order-1 col-span-2"
                                         >
                                             {contract ? (
-                                                <div className="text-xs xl:mx-auto xl:w-52">
+                                                <div className="xl:mx-auto xl:w-52">
                                                     <div className="flex justify-between gap-3 whitespace-nowrap text-night-900 dark:text-cream-50">
                                                         {[
                                                             [
@@ -299,16 +299,24 @@ export default async function UserList({ searchParams }) {
                                                             ],
                                                         ].map(
                                                             ([title, date]) => (
-                                                                <p key={title}>
-                                                                    <span
-                                                                        className={`block text-[11px] ${MUTED}`}
+                                                                <div
+                                                                    key={title}
+                                                                    className="flex items-center gap-1"
+                                                                >
+                                                                    <p
+                                                                        className={`block text-[0.6rem] ${MUTED}`}
                                                                     >
-                                                                        {title}
-                                                                    </span>
-                                                                    {formatDate(
-                                                                        date,
-                                                                    ) || "—"}
-                                                                </p>
+                                                                        {title}:
+                                                                    </p>
+                                                                    <p
+                                                                        className={`block text-xs`}
+                                                                    >
+                                                                        {formatDate(
+                                                                            date,
+                                                                        ) ||
+                                                                            "—"}
+                                                                    </p>
+                                                                </div>
                                                             ),
                                                         )}
                                                     </div>
@@ -325,14 +333,14 @@ export default async function UserList({ searchParams }) {
                                                                     }}
                                                                 />
                                                             </div>
-                                                            <p
+                                                            {/* <p
                                                                 className={`mt-1 text-[11px] ${MUTED}`}
                                                             >
                                                                 {progress.toLocaleString(
                                                                     "fa-IR",
                                                                 )}
                                                                 ٪ سپری‌شده
-                                                            </p>
+                                                            </p> */}
                                                         </>
                                                     )}
                                                 </div>
