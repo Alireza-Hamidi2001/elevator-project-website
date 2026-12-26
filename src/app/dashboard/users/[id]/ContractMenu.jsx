@@ -146,9 +146,9 @@ export default function ContractMenu({
                                 type="button"
                                 role="menuitem"
                                 onClick={handlePrint}
-                                className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-right text-sm text-night-700 transition-colors hover:bg-emerald-500/10 dark:text-cream-50/70"
+                                className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-right text-sm text-night-700 transition-colors hover:bg-blue-500/10 dark:text-cream-50/70"
                             >
-                                <FaPrint className="h-3.5 w-3.5 text-emerald-600" />
+                                <FaPrint className="h-3.5 w-3.5 text-blue-600" />
                                 پرینت قرارداد
                             </button>
                         )}

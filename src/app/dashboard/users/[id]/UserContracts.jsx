@@ -70,6 +70,28 @@ function formatNumber(value) {
 }
 
 /* ──────────────────────────────────────────────────────────
+   وضعیت واقعی قرارداد بر اساس end_date
+   ────────────────────────────────────────────────────────── */
+function getEffectiveStatus(c) {
+    // اگه status از قبل cancelled/finished → همون
+    if (c.status === "cancelled" || c.status === "finished") {
+        return c.status;
+    }
+
+    // اگه end_date گذشته → expired
+    if (c.end_date) {
+        const end = new Date(c.end_date);
+        end.setHours(0, 0, 0, 0);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        if (end < today) return "expired";
+    }
+
+    // در غیر این صورت → status اصلی
+    return c.status;
+}
+
+/* ──────────────────────────────────────────────────────────
    Labels
    ────────────────────────────────────────────────────────── */
 const SERVICE_LABEL = {
@@ -105,6 +127,13 @@ const C_STATUS = {
         classes:
             "border-emerald-600/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
         stripe: "bg-emerald-600",
+    },
+    expired: {
+        label: "منقضی‌شده",
+        icon: <FaRegClock className="text-[10px]" />,
+        classes:
+            "border-slate-500/40 bg-slate-500/10 text-slate-700 dark:text-slate-300",
+        stripe: "bg-slate-500",
     },
     finished: {
         label: "پایان‌یافته",
@@ -328,7 +357,9 @@ export default async function UserContracts({ userId, viewerRole }) {
             ) : (
                 <div className="space-y-3">
                     {contracts.map((c) => {
-                        const st = C_STATUS[c.status] || {
+                        // ✅ وضعیت واقعی بر اساس end_date
+                        const effectiveStatus = getEffectiveStatus(c);
+                        const st = C_STATUS[effectiveStatus] || {
                             label: c.status,
                             icon: null,
                             classes:
@@ -354,7 +385,7 @@ export default async function UserContracts({ userId, viewerRole }) {
                         const canCreateProforma =
                             canAddProforma &&
                             PROFORMA_ALLOWED_CONTRACT_STATUSES.includes(
-                                c.status,
+                                effectiveStatus,
                             );
                         const showProformaGuide =
                             canAddProforma && !canCreateProforma;
@@ -363,7 +394,7 @@ export default async function UserContracts({ userId, viewerRole }) {
                         const canReceive =
                             canDelete &&
                             RECEIPT_ALLOWED_CONTRACT_STATUSES.includes(
-                                c.status,
+                                effectiveStatus,
                             ) &&
                             balance !== null &&
                             balance > 0;
@@ -371,7 +402,7 @@ export default async function UserContracts({ userId, viewerRole }) {
                         const showReceiptGuide =
                             canDelete &&
                             !RECEIPT_ALLOWED_CONTRACT_STATUSES.includes(
-                                c.status,
+                                effectiveStatus,
                             ) &&
                             balance !== null;
 
@@ -521,7 +552,7 @@ export default async function UserContracts({ userId, viewerRole }) {
                                     <div className="border-t border-cream-300 px-3 py-3 dark:border-night-700 sm:px-5">
                                         <ContractActions
                                             contractId={c.id}
-                                            currentStatus={c.status}
+                                            currentStatus={effectiveStatus}
                                             viewerRole={viewerRole}
                                         />
                                     </div>

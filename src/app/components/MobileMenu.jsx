@@ -1,108 +1,133 @@
-// app/components/MobileMenu.jsx
 "use client";
-import { useState, useEffect } from "react";
-import { createPortal } from "react-dom";
-import { FaBars, FaTimes } from "react-icons/fa";
-import { estedad } from "../_fonts/fonts";
 
-const navigations = [
-    { id: 2, label: "درباره ما", target: "about" },
-    { id: 3, label: "ارتباط با ما", target: "contact" },
-    { id: 4, label: "خدمات", target: "services" },
-];
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import Logo from "./Logo";
+import Theme from "./Theme";
+import LogoutButton from "./LogoutButton";
+import NavList from "./NavList";
 
-function MobileMenu() {
-    const [open, setOpen] = useState(false);
-    const [active, setActive] = useState("home");
-    const [mounted, setMounted] = useState(false);
+// مرکز دایره دقیقاً روی مرکز دکمه است (۱rem فاصله + نصف دکمه ۳rem)
+const ORIGIN =
+    "calc(100% - 2.5rem) calc(2.5rem + env(safe-area-inset-top, 0px))";
 
-    useEffect(() => {
-        setMounted(true);
-    }, []);
+function MobileMenu({ links, badges = {} }) {
+    const pathName = usePathname();
+    const [isOpen, setIsOpen] = useState(false);
+    const close = () => setIsOpen(false);
 
-    useEffect(() => {
-        document.body.style.overflow = open ? "hidden" : "";
-        return () => {
-            document.body.style.overflow = "";
-        };
-    }, [open]);
-
-    const handleScroll = (e, id) => {
-        e.preventDefault();
-        setActive(id);
-        setOpen(false);
-        setTimeout(() => {
-            const elem = document.getElementById(id);
-            if (elem) elem.scrollIntoView({ behavior: "smooth" });
-        }, 300);
-    };
-
-    const menu = (
-        <>
-            <div
-                onClick={() => setOpen(false)}
-                className={`fixed inset-0 z-[9998] bg-black/40 backdrop-blur-sm transition-opacity duration-300
-                            lg:hidden ${
-                                open
-                                    ? "opacity-100 pointer-events-auto"
-                                    : "opacity-0 pointer-events-none"
-                            }`}
-            />
-
-            <aside
-                dir="rtl"
-                className={`fixed top-0 right-0 z-[9999] h-dvh w-[75%] max-w-sm overflow-y-auto
-                            bg-cream-50 dark:bg-night-900
-                            shadow-2xl border-l border-night-700/10 dark:border-cream-50/10
-                            transition-transform duration-300 ease-out
-                            lg:hidden
-                            ${open ? "translate-x-0" : "translate-x-full"}`}
-            >
-                <div className="flex items-center justify-between p-5 border-b border-night-700/10 dark:border-cream-50/10">
-                    <button
-                        onClick={() => setOpen(false)}
-                        aria-label="بستن منو"
-                        className="w-10 h-10 rounded-full flex items-center justify-center text-night-700 dark:text-cream-50 hover:bg-night-700/10 dark:hover:bg-cream-50/10 transition-colors duration-300"
-                    >
-                        <FaTimes size={20} />
-                    </button>
-                </div>
-
-                <ul className="flex flex-col p-4 gap-1">
-                    {navigations.map((nav) => (
-                        <li key={nav.id}>
-                            <a
-                                href={`#${nav.target}`}
-                                onClick={(e) => handleScroll(e, nav.target)}
-                                className={`block px-4 py-3 rounded-lg text-[1.05rem] transition-colors duration-300 ${
-                                    estedad.className
-                                } ${
-                                    active === nav.target
-                                        ? "text-night-700 dark:text-cream-50 font-bold"
-                                        : "text-night-700/70 dark:text-cream-50/70 hover:text-night-700 dark:hover:text-cream-50"
-                                }`}
-                            >
-                                {nav.label}
-                            </a>
-                        </li>
-                    ))}
-                </ul>
-            </aside>
-        </>
+    const hasBadge = links.some(
+        (item) => item.badgeKey && (badges[item.badgeKey] ?? 0) > 0,
     );
 
+    // با تغییر صفحه منو بسته شود
+    useEffect(() => {
+        setIsOpen(false);
+    }, [pathName]);
+
+    // قفل اسکرول، بستن با Escape و هنگام رفتن به سایز دسکتاپ
+    useEffect(() => {
+        if (!isOpen) return;
+
+        const desktop = window.matchMedia("(min-width: 768px)");
+        const onKey = (e) => e.key === "Escape" && setIsOpen(false);
+        const onResize = (e) => e.matches && setIsOpen(false);
+        const previousOverflow = document.body.style.overflow;
+
+        document.body.style.overflow = "hidden";
+        window.addEventListener("keydown", onKey);
+        desktop.addEventListener("change", onResize);
+
+        return () => {
+            document.body.style.overflow = previousOverflow;
+            window.removeEventListener("keydown", onKey);
+            desktop.removeEventListener("change", onResize);
+        };
+    }, [isOpen]);
+
+    const line =
+        "absolute left-0 h-0.5 w-full rounded-full bg-current transition-all duration-300";
+
     return (
-        <>
+        <div className="md:hidden">
+            {/* دکمه دایره‌ای ثابت: همبرگر ↔ ضربدر */}
             <button
-                onClick={() => setOpen(true)}
-                aria-label="باز کردن منو"
-                className="lg:hidden flex items-center justify-center w-10 h-10 rounded-lg text-night-700 dark:text-cream-50 hover:bg-night-700/10 dark:hover:bg-cream-50/10 transition-colors duration-300"
+                type="button"
+                onClick={() => setIsOpen((v) => !v)}
+                aria-expanded={isOpen}
+                aria-controls="mobile-menu"
+                aria-label={isOpen ? "بستن منو" : "باز کردن منو"}
+                style={{ top: "calc(1rem + env(safe-area-inset-top, 0px))" }}
+                className={`fixed right-4 z-50 h-12 w-12 rounded-full flex items-center justify-center transition-all duration-300 active:scale-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 ${
+                    isOpen
+                        ? "bg-night-700/10 text-night-700 dark:bg-cream-50/10 dark:text-cream-50"
+                        : "bg-amber-400 text-night-700 shadow-lg dark:bg-amber-600 dark:text-cream-50"
+                }`}
             >
-                <FaBars size={22} />
+                <span className="relative block h-4 w-5">
+                    <span
+                        className={`${line} ${
+                            isOpen ? "top-[7px] rotate-45" : "top-0"
+                        }`}
+                    />
+                    <span
+                        className={`${line} top-[7px] ${
+                            isOpen ? "opacity-0" : ""
+                        }`}
+                    />
+                    <span
+                        className={`${line} ${
+                            isOpen ? "top-[7px] -rotate-45" : "top-[14px]"
+                        }`}
+                    />
+                </span>
+
+                {hasBadge && !isOpen && (
+                    <span className="absolute top-0 left-0 h-3 w-3 rounded-full bg-red-500 border-2 border-cream-50 dark:border-night-800" />
+                )}
             </button>
 
-            {mounted && createPortal(menu, document.body)}
-        </>
+            {/* پنل تمام‌صفحه که از دل دکمه باز می‌شود */}
+            <nav
+                id="mobile-menu"
+                style={{
+                    clipPath: `circle(${
+                        isOpen ? "150%" : "1.5rem"
+                    } at ${ORIGIN})`,
+                    paddingTop: "env(safe-area-inset-top, 0px)",
+                    paddingBottom: "env(safe-area-inset-bottom, 0px)",
+                }}
+                className={`fixed inset-x-0 top-0 z-40 h-dvh flex flex-col bg-cream-50 dark:bg-night-800 transition-[clip-path,visibility] duration-500 ease-in-out motion-reduce:transition-none ${
+                    isOpen ? "visible" : "invisible"
+                }`}
+            >
+                <div className="h-20 shrink-0 flex items-center gap-2 pr-20 pl-4 border-b border-night-700/10 dark:border-cream-50/10">
+                    <Logo />
+                    <Link
+                        href="/"
+                        onClick={close}
+                    >
+                        <p>صفحه اصلی</p>
+                    </Link>
+                    <div className="mr-auto">
+                        <Theme />
+                    </div>
+                </div>
+
+                <div className="flex-1 min-h-0 flex flex-col px-6 py-4">
+                    <NavList
+                        links={links}
+                        badges={badges}
+                        onNavigate={close}
+                    />
+
+                    <div className="mt-auto pt-4 border-t border-night-700/20 dark:border-cream-50/20">
+                        <LogoutButton />
+                    </div>
+                </div>
+            </nav>
+        </div>
     );
 }
 

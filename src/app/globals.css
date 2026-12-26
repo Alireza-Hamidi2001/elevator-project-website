@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+html[data-theme-transition]::view-transition-old(root),
+html[data-theme-transition]::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
 @custom-variant dark (&:where(.dark, .dark *));
 :root {
     --background: #ffffff;
@@ -715,7 +721,6 @@ body {
     );
     background-color: #373737;
 }
-
 
 @keyframes fadeInUp {
     from {

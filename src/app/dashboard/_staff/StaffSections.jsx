@@ -253,7 +253,7 @@ export async function AttentionCard() {
                 </EmptyState>
             ) : (
                 <>
-                    <ul className="grid gap-2 sm:grid-cols-2 max-h-80 overflow-auto">
+                    <ul className="grid gap-2 sm:grid-cols-2 max-h-160 sm:max-h-80 overflow-auto">
                         {attention.map((a, i) => (
                             <AttentionItem
                                 key={a.id}
@@ -481,7 +481,7 @@ export async function ProformasCard() {
                     پیش‌فاکتور در انتظاری وجود ندارد.
                 </p>
             ) : (
-                <ul className="space-y-2 max-h-80 overflow-auto">
+                <ul className="space-y-2 max-h-160 sm:max-h-80 overflow-auto">
                     {pendingProformas.map((pf) => (
                         <li key={pf.id}>
                             <Link
@@ -707,7 +707,7 @@ export async function TopDebtorsCard() {
                     مانده‌ی وصول‌نشده‌ای وجود ندارد.
                 </EmptyState>
             ) : (
-                <ul className="space-y-2 max-h-80 overflow-auto">
+                <ul className="space-y-2 max-h-160 sm:max-h-80 overflow-auto">
                     {topDebtors.map((d, i) => {
                         const name = fullName(d);
                         const pct = Math.max(

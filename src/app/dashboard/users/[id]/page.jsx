@@ -15,7 +15,6 @@ import { FaArrowRight } from "react-icons/fa";
 export const metadata = { title: "جزئیات کاربر" };
 
 export default async function UserDetailPage({ params }) {
-    // params و پروفایل (cache شده) هم‌زمان
     const [{ id }, profile] = await Promise.all([params, getCurrentProfile()]);
 
     if (!profile || !["admin", "CommercialSpecialist"].includes(profile.role)) {

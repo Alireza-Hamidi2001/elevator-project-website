@@ -67,7 +67,7 @@ export default function StaffDashboard({ profile, yearParam }) {
             {KPIS.map((kind) => (
                 <Slot
                     key={kind}
-                    span="col-span-6 lg:col-span-3"
+                    span="col-span-12 lg:col-span-3"
                     fallback={<StatTileSkeleton />}
                 >
                     <Kpi kind={kind} />

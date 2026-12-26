@@ -395,7 +395,7 @@ export function DashboardHero({ profile, actions = [] }) {
                 {actions.length > 0 && (
                     <nav
                         aria-label="دسترسی سریع"
-                        className="flex flex-wrap gap-2"
+                        className="sm:hidden flex flex-wrap gap-2"
                     >
                         {actions.map(({ href, label, icon: Icon }) => (
                             <Link
@@ -403,10 +403,6 @@ export function DashboardHero({ profile, actions = [] }) {
                                 href={href}
                                 className="inline-flex items-center gap-2 rounded-full border border-amber-800/25 bg-white/70 px-3.5 py-2 text-xs font-medium text-night-900 transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-amber-600 dark:border-night-700 dark:bg-night-900/60 dark:text-cream-50 dark:hover:bg-night-900"
                             >
-                                <Icon
-                                    className="h-3.5 w-3.5"
-                                    aria-hidden="true"
-                                />
                                 {label}
                             </Link>
                         ))}

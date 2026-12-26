@@ -57,6 +57,8 @@ export async function createProformaAction(prevState, formData) {
         }
 
         const itemsCount = Number(formData.get("items_count") || 0);
+        const vat = canPrice && formData.get("vat") === "on";
+
         if (itemsCount <= 0) {
             errors.items = "حداقل یک آیتم لازم است";
         } else {
@@ -84,9 +86,10 @@ export async function createProformaAction(prevState, formData) {
                     if (!unitPrice || unitPrice <= 0) {
                         errors[`item_${i}_unit_price`] = "این فیلد الزامی است";
                     }
-                    if (discount > unitPrice * quantity) {
+                    // ✅ تخفیف نباید بیشتر از قیمت واحد باشه (نه × تعداد)
+                    if (discount > unitPrice) {
                         errors[`item_${i}_discount`] =
-                            "تخفیف بیشتر از قیمت است";
+                            "تخفیف بیشتر از قیمت واحد است";
                     }
                 }
             }
@@ -133,7 +136,7 @@ export async function createProformaAction(prevState, formData) {
 
         // خواندن آیتم‌ها
         const items = [];
-        let totalAmount = 0;
+        let itemsSum = 0;
 
         for (let i = 0; i < itemsCount; i++) {
             const type = getText(formData, `item_type_${i}`);
@@ -149,8 +152,9 @@ export async function createProformaAction(prevState, formData) {
             if (canPrice) {
                 unitPrice = Number(formData.get(`item_unit_price_${i}`) || 0);
                 discount = Number(formData.get(`item_discount_${i}`) || 0);
-                finalPrice = Math.max(0, unitPrice * quantity - discount);
-                totalAmount += finalPrice;
+                // ✅ finalPrice = (unitPrice - discount) × quantity
+                finalPrice = Math.max(0, (unitPrice - discount) * quantity);
+                itemsSum += finalPrice;
             }
 
             items.push({
@@ -163,6 +167,10 @@ export async function createProformaAction(prevState, formData) {
             });
         }
 
+        // محاسبه‌ی نهایی با VAT
+        const vatAmount = vat ? Math.round(itemsSum * 0.1) : 0;
+        const totalAmount = itemsSum + vatAmount;
+
         // ایجاد پیش‌فاکتور
         const { data: proforma, error: pErr } = await supabase
             .from("proformas")
@@ -171,6 +179,7 @@ export async function createProformaAction(prevState, formData) {
                 user_id: contract.user_id,
                 title,
                 amount: totalAmount,
+                vat: canPrice ? vat : false,
                 status: "pending",
                 created_by: profile.id,
             })

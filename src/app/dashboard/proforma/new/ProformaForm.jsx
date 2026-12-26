@@ -139,8 +139,8 @@ function ItemRow({
     const unitPrice = Number(item.unit_price || 0);
     const quantity = Number(item.quantity || 0);
     const discount = Number(item.discount || 0);
-    const finalPrice = Math.max(0, unitPrice * quantity - discount);
-    const discountTooHigh = discount > unitPrice * quantity && discount > 0;
+    const finalPrice = Math.max(0, (unitPrice - discount) * quantity);
+    const discountTooHigh = discount > unitPrice && discount > 0;
 
     const trashCls = `flex h-9 w-9 items-center justify-center rounded-lg outline-none transition-colors focus-visible:ring-4 focus-visible:ring-rose-500/20 ${
         canRemove
@@ -175,7 +175,7 @@ function ItemRow({
                 label="نوع"
                 required
                 error={typeErr}
-                className="sm:col-span-2"
+                className="col-span-full sm:col-span-3"
             >
                 <CustomSelect
                     name={`item_type_${index}`}
@@ -196,7 +196,7 @@ function ItemRow({
                 htmlFor={`item_title_${index}`}
                 label="عنوان"
                 optional
-                className="col-span-2 sm:col-span-4"
+                className="col-span-2 sm:col-span-3"
             >
                 <input
                     id={`item_title_${index}`}
@@ -204,7 +204,6 @@ function ItemRow({
                     name={`item_title_${index}`}
                     value={item.title}
                     onChange={(e) => onChange(index, "title", e.target.value)}
-                    // placeholder="مثلاً: سرویس کامل"
                     className={inputCls(false)}
                 />
             </Field>
@@ -231,7 +230,7 @@ function ItemRow({
                 />
             </Field>
 
-            {/* قیمت واحد — فقط برای Commercial/admin */}
+            {/* قیمت واحد + تخفیف */}
             {canPrice && (
                 <>
                     <Field
@@ -258,12 +257,10 @@ function ItemRow({
                     <Field
                         errorKey={`item_${index}_discount`}
                         htmlFor={`item_discount_${index}`}
-                        label="تخفیف"
+                        label="تخفیف (واحد)"
                         hint="(ریال)"
                         error={
-                            discountTooHigh
-                                ? "تخفیف > قیمت × تعداد"
-                                : discountErr
+                            discountTooHigh ? "تخفیف > قیمت واحد" : discountErr
                         }
                         className="sm:col-span-2"
                     >
@@ -306,7 +303,7 @@ function ItemRow({
 export default function ProformaForm({
     contracts = [],
     preselectedContractId = null,
-    canPrice = false, // ← از سرور پاس داده می‌شه
+    canPrice = false,
 }) {
     const router = useRouter();
     const [state, formAction] = useActionState(createProformaAction, {
@@ -337,17 +334,21 @@ export default function ProformaForm({
     const [title, setTitle] = useState("");
     const [items, setItems] = useState([emptyItem()]);
     const [errors, setErrors] = useState({});
+    const [vat, setVat] = useState(false);
 
-    const totalAmount = items.reduce(
+    // ✅ محاسبه: (unit_price - discount) × quantity
+    const itemsSum = items.reduce(
         (s, it) =>
             s +
             Math.max(
                 0,
-                Number(it.unit_price || 0) * Number(it.quantity || 0) -
-                    Number(it.discount || 0),
+                (Number(it.unit_price || 0) - Number(it.discount || 0)) *
+                    Number(it.quantity || 0),
             ),
         0,
     );
+    const vatAmount = vat ? Math.round(itemsSum * 0.1) : 0;
+    const totalAmount = itemsSum + vatAmount;
 
     function updateItem(index, field, value) {
         setItems((prev) =>
@@ -397,16 +398,15 @@ export default function ProformaForm({
             if (!it.quantity || Number(it.quantity) <= 0)
                 errs[`item_${i}_quantity`] = REQUIRED_MSG;
 
-            // قیمت فقط برای Commercial/admin
             if (canPrice) {
                 if (!it.unit_price || Number(it.unit_price) <= 0)
                     errs[`item_${i}_unit_price`] = REQUIRED_MSG;
 
                 const up = Number(it.unit_price || 0);
-                const qty = Number(it.quantity || 0);
                 const disc = Number(it.discount || 0);
-                if (disc > up * qty) {
-                    errs[`item_${i}_discount`] = "تخفیف بیشتر از قیمت است";
+                // ✅ تخفیف > قیمت واحد
+                if (disc > up) {
+                    errs[`item_${i}_discount`] = "تخفیف بیشتر از قیمت واحد است";
                 }
             }
         });
@@ -451,6 +451,7 @@ export default function ProformaForm({
                 setTitle("");
                 setItems([emptyItem()]);
                 setErrors({});
+                setVat(false);
                 router.push("/dashboard/proforma");
             } else {
                 toast.error(state.message);
@@ -479,9 +480,14 @@ export default function ProformaForm({
             >
                 {/* اطلاعات پایه */}
                 <section className="flex flex-col gap-3 rounded-lg border border-night-700/10 bg-white p-3.5 dark:border-cream-50/10 dark:bg-night-900 sm:p-5">
-                    <h2 className="text-sm font-bold text-night-900 dark:text-cream-50">
-                        اطلاعات پیش‌فاکتور
-                    </h2>
+                    <div className="flex items-center gap-2">
+                        <p className="flex items-center justify-center w-6 h-6 bg-cream-200 dark:bg-night-700 rounded-full text-xs">
+                            1
+                        </p>
+                        <h2 className="text-lg text-night-900 dark:text-cream-50">
+                            اطلاعات پیش‌فاکتور
+                        </h2>
+                    </div>
 
                     <Field
                         errorKey="contract_id"
@@ -534,7 +540,6 @@ export default function ProformaForm({
                                 setTitle(e.target.value);
                                 clearError("title");
                             }}
-                            // placeholder="مثلاً: پیش‌فاکتور تجهیزات"
                             aria-invalid={!!errors.title}
                             aria-describedby={
                                 errors.title ? "title-error" : undefined
@@ -546,13 +551,18 @@ export default function ProformaForm({
 
                 {/* آیتم‌ها */}
                 <section className="flex flex-col gap-2.5 rounded-lg border border-night-700/10 bg-white p-3.5 dark:border-cream-50/10 dark:bg-night-900 sm:p-5">
-                    <div className="flex items-center justify-between">
-                        <h2 className="text-sm font-bold text-night-900 dark:text-cream-50">
-                            آیتم‌ها
-                        </h2>
-                        <span className="rounded-full bg-night-700/5 px-2 py-0.5 text-[11px] text-night-700/70 dark:bg-cream-50/10 dark:text-cream-50/70">
-                            {items.length.toLocaleString("fa-IR")} سطر
-                        </span>
+                    <div className="flex items-center gap-2">
+                        <p className="flex items-center justify-center w-6 h-6 bg-cream-200 dark:bg-night-700 rounded-full text-xs">
+                            2
+                        </p>
+                        <div className="flex w-full items-center justify-between">
+                            <h2 className="text-lg text-night-900 dark:text-cream-50">
+                                آیتم‌ها
+                            </h2>
+                            <span className="rounded-full bg-night-700/5 px-2 py-0.5 text-[11px] text-night-700/70 dark:bg-cream-50/10 dark:text-cream-50/70">
+                                {items.length.toLocaleString("fa-IR")} سطر
+                            </span>
+                        </div>
                     </div>
 
                     <div className="flex flex-col gap-2">
@@ -586,6 +596,43 @@ export default function ProformaForm({
                         value={items.length}
                     />
                 </section>
+
+                {/* ارزش افزوده — فقط Commercial/admin */}
+                {canPrice && (
+                    <section className="flex flex-col gap-2.5 rounded-lg border border-night-700/10 bg-white p-3.5 dark:border-cream-50/10 dark:bg-night-900 sm:p-5">
+                        <div className="flex items-center gap-2">
+                            <p className="flex items-center justify-center w-6 h-6 bg-cream-200 dark:bg-night-700 rounded-full text-xs">
+                                3
+                            </p>
+                            <h2 className="text-lg text-night-900 dark:text-cream-50">
+                                ارزش افزوده
+                            </h2>
+                        </div>
+
+                        <label className="flex cursor-pointer items-center gap-3 rounded-sm border border-night-700/10 p-3 transition-colors hover:bg-night-700/5 dark:border-cream-50/10 dark:hover:bg-cream-50/5">
+                            <input
+                                type="checkbox"
+                                name="vat"
+                                checked={vat}
+                                onChange={(e) => setVat(e.target.checked)}
+                                className="h-4 w-4 accent-blue-600"
+                            />
+                            <div className="flex-1">
+                                <p className="text-sm font-medium text-night-900 dark:text-cream-50">
+                                    مشمول ارزش افزوده (۱۰٪)
+                                </p>
+                                {/* <p className="mt-0.5 text-[11px] text-night-700/60 dark:text-cream-50/60">
+                                    اگه تیک بخوره، ۱۰٪ به مبلغ کل اضافه می‌شه
+                                </p> */}
+                            </div>
+                            {vat && (
+                                <span className="text-sm font-bold text-amber-800 dark:text-amber-300">
+                                    + {vatAmount.toLocaleString("fa-IR")} ریال
+                                </span>
+                            )}
+                        </label>
+                    </section>
+                )}
             </div>
 
             {/* نوار پایین */}
@@ -602,6 +649,13 @@ export default function ProformaForm({
                             >
                                 {totalAmount.toLocaleString("fa-IR")} ریال
                             </output>
+                            {vat && (
+                                <span className="text-[10px] text-night-700/60 dark:text-cream-50/60">
+                                    (با ارزش افزوده:{" "}
+                                    {itemsSum.toLocaleString("fa-IR")} +{" "}
+                                    {vatAmount.toLocaleString("fa-IR")})
+                                </span>
+                            )}
                         </div>
                     )}
 

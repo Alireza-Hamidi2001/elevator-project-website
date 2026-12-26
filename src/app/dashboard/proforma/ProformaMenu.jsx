@@ -97,20 +97,28 @@ export default function ProformaMenu({
 
     return (
         <>
-            <button
+            <div
                 ref={triggerRef}
-                type="button"
+                role="button"
+                tabIndex={0}
                 onClick={(e) => {
                     e.stopPropagation();
                     mounted && visible ? closeMenu() : openMenu();
                 }}
+                onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        mounted && visible ? closeMenu() : openMenu();
+                    }
+                }}
                 aria-label="گزینه‌های بیشتر"
                 aria-haspopup="menu"
                 aria-expanded={mounted && visible}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full text-night-700/60 transition-colors hover:bg-night-700/10 hover:text-night-900 dark:text-cream-50/60 dark:hover:bg-cream-50/10 dark:hover:text-cream-50 shrink-0"
+                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-night-700/60 transition-colors hover:bg-night-700/10 hover:text-night-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 dark:text-cream-50/60 dark:hover:bg-cream-50/10 dark:hover:text-cream-50 shrink-0"
             >
                 <FaEllipsisV className="h-3.5 w-3.5" />
-            </button>
+            </div>
 
             {mounted &&
                 createPortal(

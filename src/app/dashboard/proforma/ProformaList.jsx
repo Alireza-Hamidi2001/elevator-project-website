@@ -117,6 +117,20 @@ export default async function ProformaList({ searchParams }) {
                     ? `${Number(p.proforma_number).toLocaleString("fa-IR")}`
                     : "پیش‌فاکتور بدون شماره";
                 const items = p.proforma_items ?? [];
+                const hasVat = p.vat === true;
+                // ✅ محاسبه: (unit_price - discount) × quantity
+                const itemsSum = items.reduce(
+                    (s, it) =>
+                        s +
+                        Math.max(
+                            0,
+                            (Number(it.unit_price || 0) -
+                                Number(it.discount || 0)) *
+                                Number(it.quantity || 0),
+                        ),
+                    0,
+                );
+                const vatAmount = hasVat ? Math.round(itemsSum * 0.1) : 0;
 
                 return (
                     <Accordion
@@ -166,6 +180,7 @@ export default async function ProformaList({ searchParams }) {
                                             created_at: p.created_at,
                                             user_id: p.user_id,
                                             contract_id: p.contract_id,
+                                            vat: hasVat,
                                             customer_name:
                                                 `${
                                                     p.profiles?.first_name ?? ""
@@ -199,13 +214,30 @@ export default async function ProformaList({ searchParams }) {
                                 <DetailItem label="عنوان">
                                     {p.title || "—"}
                                 </DetailItem>
-                                <DetailItem label="مبلغ">
+                                <DetailItem label="مبلغ کل">
                                     {formatRial(p.amount)}
+                                    {hasVat && (
+                                        <span className="ms-1 text-[0.6rem] text-amber-700 dark:text-amber-300">
+                                            (با ارزش افزوده)
+                                        </span>
+                                    )}
                                 </DetailItem>
                                 <DetailItem>
                                     ثبت در {formatDateTime(p.created_at)}
                                 </DetailItem>
                             </dl>
+
+                            {/* مالیات بر ارزش افزوده */}
+                            {hasVat && items.length > 0 && (
+                                <div className="border-t border-cream-300 bg-amber-800/5 px-3 py-2 sm:px-5 dark:border-night-700 dark:bg-night-900/60">
+                                    <p className="text-[11px] text-night-700/70 dark:text-cream-50/60">
+                                        <span className="font-medium">
+                                            مالیات بر ارزش افزوده (۱۰٪):
+                                        </span>{" "}
+                                        {formatRial(vatAmount)}
+                                    </p>
+                                </div>
+                            )}
 
                             {/* آیتم‌ها */}
                             {items.length > 0 && (
@@ -239,7 +271,7 @@ export default async function ProformaList({ searchParams }) {
                                                         {it.discount > 0 && (
                                                             <>
                                                                 {" "}
-                                                                − تخفیف:{" "}
+                                                                − تخفیف واحد:{" "}
                                                                 {formatRial(
                                                                     it.discount,
                                                                 )}
