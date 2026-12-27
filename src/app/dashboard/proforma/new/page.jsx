@@ -17,7 +17,8 @@ export default function NewProformaPage({ searchParams }) {
                         ایجاد پیش‌فاکتور جدید
                     </h1>
                     <p className="mt-1 text-sm text-night-700/60 dark:text-cream-50/60">
-                        پیش‌فاکتور باید به یک قرارداد موجود متصل باشد.
+                        پیش‌فاکتور می‌تواند به یک قرارداد متصل باشد یا به‌صورت
+                        آزاد (بدون قرارداد) ثبت شود.
                     </p>
                 </div>
 

@@ -26,7 +26,6 @@ function FieldSkeleton({ labelWidth = 80, controlHeight = 44 }) {
 function ItemRowSkeleton() {
     return (
         <div className="grid grid-cols-2 items-start gap-x-2 gap-y-2 rounded-sm border border-night-700/10 bg-cream-50/60 p-2.5 dark:border-cream-50/10 dark:bg-night-800/40 sm:grid-cols-12 sm:p-3">
-            {/* نوع — sm:col-span-2 */}
             <div className="col-span-full flex min-w-0 flex-col gap-1 sm:col-span-2">
                 <Skeleton
                     variant="text"
@@ -42,7 +41,6 @@ function ItemRowSkeleton() {
                 <div className="min-h-[16px]" />
             </div>
 
-            {/* عنوان — col-span-2 sm:col-span-3 */}
             <div className="col-span-2 flex min-w-0 flex-col gap-1 sm:col-span-3">
                 <Skeleton
                     variant="text"
@@ -58,7 +56,6 @@ function ItemRowSkeleton() {
                 <div className="min-h-[16px]" />
             </div>
 
-            {/* تعداد — sm:col-span-1 */}
             <div className="flex min-w-0 flex-col gap-1 sm:col-span-1">
                 <Skeleton
                     variant="text"
@@ -74,7 +71,6 @@ function ItemRowSkeleton() {
                 <div className="min-h-[16px]" />
             </div>
 
-            {/* واحد — sm:col-span-1 */}
             <div className="flex min-w-0 flex-col gap-1 sm:col-span-1">
                 <Skeleton
                     variant="text"
@@ -90,7 +86,6 @@ function ItemRowSkeleton() {
                 <div className="min-h-[16px]" />
             </div>
 
-            {/* قیمت واحد — sm:col-span-2 */}
             <div className="flex min-w-0 flex-col gap-1 sm:col-span-2">
                 <Skeleton
                     variant="text"
@@ -106,7 +101,6 @@ function ItemRowSkeleton() {
                 <div className="min-h-[16px]" />
             </div>
 
-            {/* تخفیف — sm:col-span-2 */}
             <div className="flex min-w-0 flex-col gap-1 sm:col-span-2">
                 <Skeleton
                     variant="text"
@@ -122,7 +116,6 @@ function ItemRowSkeleton() {
                 <div className="min-h-[16px]" />
             </div>
 
-            {/* حذف — sm:col-span-1 */}
             <div className="hidden sm:col-span-1 sm:flex sm:justify-end sm:pt-[22px]">
                 <Skeleton
                     variant="circle"
@@ -138,13 +131,28 @@ export default function ProformaFormSkeleton() {
     return (
         <div className="mx-auto my-3 flex max-w-3xl flex-col gap-3 px-3 sm:my-6 sm:gap-4 sm:px-0">
             <div className="flex flex-col gap-3 sm:gap-8">
-                {/* اطلاعات پیش‌فاکتور */}
                 <section className={SECTION}>
                     <Skeleton
                         variant="text"
                         width={120}
                         height={16}
                     />
+
+                    {/* radio toggle */}
+                    <div className="flex gap-2">
+                        <Skeleton
+                            variant="rect"
+                            width="50%"
+                            height={44}
+                            className="rounded-sm"
+                        />
+                        <Skeleton
+                            variant="rect"
+                            width="50%"
+                            height={44}
+                            className="rounded-sm"
+                        />
+                    </div>
 
                     {/* قرارداد */}
                     <FieldSkeleton
@@ -159,7 +167,6 @@ export default function ProformaFormSkeleton() {
                     />
                 </section>
 
-                {/* آیتم‌ها */}
                 <section className={SECTION}>
                     <div className="flex items-center justify-between">
                         <Skeleton
@@ -179,7 +186,6 @@ export default function ProformaFormSkeleton() {
                         <ItemRowSkeleton />
                     </div>
 
-                    {/* دکمه افزودن سطر — h-10 */}
                     <Skeleton
                         variant="rect"
                         width="100%"
@@ -189,7 +195,6 @@ export default function ProformaFormSkeleton() {
                 </section>
             </div>
 
-            {/* نوار عملیات چسبان: جمع کل + ثبت */}
             <div className="sticky z-40 -mx-3 border-t border-night-700/10 bg-white/85 px-3 py-2.5 backdrop-blur-md dark:border-cream-50/10 dark:bg-night-900/85 sm:mx-0 sm:rounded-lg sm:border sm:px-5">
                 <div className="flex items-center justify-between gap-3">
                     <div className="flex min-w-0 flex-col gap-1.5">

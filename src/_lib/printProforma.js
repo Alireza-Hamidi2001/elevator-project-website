@@ -23,7 +23,9 @@ const ITEM_TYPE_LABEL = {
 
 function fmtRial(n) {
     if (n === null || n === undefined) return "—";
-    return toFa(Number(n).toLocaleString("en-US"));
+    const num = Number(n);
+    if (!Number.isFinite(num)) return "—";
+    return toFa(num.toLocaleString("en-US"));
 }
 
 function fmtDate(d) {
@@ -65,6 +67,8 @@ export function printProforma(proforma, items = []) {
     const printDate = fmtDate(now);
     const printTime = fmtTime(now);
 
+    const isFree = proforma.is_free === true || !proforma.contract_id;
+
     const status = STATUS_LABEL[proforma.status] || {
         label: proforma.status,
         color: "#64748b",
@@ -72,12 +76,26 @@ export function printProforma(proforma, items = []) {
     };
 
     const proformaNumber = proforma.proforma_number
-        ? toFa(proforma.proforma_number)
+        ? isFree
+            ? `آزاد ${toFa(proforma.proforma_number)}`
+            : toFa(proforma.proforma_number)
         : "—";
 
-    const contractNumber = proforma.contract_number
-        ? toFa(proforma.contract_number)
-        : null;
+    const contractNumber =
+        !isFree && proforma.contract_number
+            ? toFa(proforma.contract_number)
+            : null;
+
+    // مشتری
+    const customerName = isFree
+        ? proforma.free_customer_name || "—"
+        : proforma.customer_name || "—";
+    const customerPhone = isFree
+        ? proforma.free_customer_phone || "—"
+        : proforma.customer_phone || "—";
+    const customerAddress = isFree
+        ? proforma.free_customer_address || "—"
+        : proforma.address || "—";
 
     const itemsSum = items.reduce(
         (s, it) =>
@@ -92,15 +110,9 @@ export function printProforma(proforma, items = []) {
 
     const hasVat = proforma.vat === true;
 
-    // ✅ خواندن کسر می‌گردد از چند فیلد ممکن (fallback)
     const roundingAmount = Math.max(
         0,
-        Number(
-            proforma.rounding_adjustment ??
-                proforma.rounding ??
-                proforma.rounding_amount ??
-                0,
-        ),
+        Number(proforma.rounding_adjustment ?? 0),
     );
     const afterRounding = Math.max(0, itemsSum - roundingAmount);
     const vatAmount = hasVat ? Math.round(afterRounding * 0.1) : 0;
@@ -173,7 +185,6 @@ export function printProforma(proforma, items = []) {
     .main {
         flex: 1;
     }
-    /* ── سربرگ: لوگو سمت چپ، نام شرکت بزرگ ── */
     .head {
         position: relative;
         text-align: center;
@@ -237,6 +248,17 @@ export function printProforma(proforma, items = []) {
         background: ${status.bg};
         color: ${status.color};
         margin: 8px 0;
+    }
+    .free-badge {
+        display: inline-block;
+        padding: 3px 12px;
+        border-radius: 3px;
+        font-size: 11px;
+        font-weight: bold;
+        border: 1px solid #1d4ed8;
+        background: #dbeafe;
+        color: #1d4ed8;
+        margin: 8px 4px 8px 0;
     }
     .parties {
         display: flex;
@@ -302,7 +324,6 @@ export function printProforma(proforma, items = []) {
         font-size: 11px;
         padding: 20px 0;
     }
-    /* ── فوتر: اطلاعات شرکت + بانکی ── */
     .footer {
         margin-top: 20px;
         padding-top: 8px;
@@ -358,24 +379,30 @@ export function printProforma(proforma, items = []) {
             </div>
 
             <div style="text-align: center;">
-                <span class="status-badge">وضعیت: ${status.label}</span>
+                    ${
+                        isFree ? (
+                            "<span></span>"
+                        ) : (
+                            <span class="status-badge">
+                                وضعیت: `${status.label}`
+                            </span>
+                        )
+                    }
+                ${
+                    isFree
+                        ? '<span class="free-badge">پیش‌فاکتور بدون قرارداد</span>'
+                        : ""
+                }
             </div>
 
             <div class="parties">
                 <div class="party">
                     <h3>مشخصات کارفرما</h3>
                     <p><strong>نام و نام خانوادگی:</strong> ${esc(
-                        proforma.customer_name || "—",
-                        // "عشقی",
+                        customerName,
                     )}</p>
-                    <p><strong>تلفن تماس:</strong> ${toFa(
-                        proforma.customer_phone || "—",
-                        // "09157069957",
-                    )}</p>
-                    <p><strong>نشانی:</strong> ${esc(
-                        proforma.address || "—",
-                        // "مشهد، سرافرازان 13، رای 6، ساختمان 5، پلاک 16",
-                    )}</p>
+                    <p><strong>تلفن تماس:</strong> ${toFa(customerPhone)}</p>
+                    <p><strong>نشانی:</strong> ${esc(customerAddress)}</p>
                 </div>
                 <div class="party">
                     <h3>اطلاعات بانکی</h3>
@@ -480,7 +507,6 @@ export function printProforma(proforma, items = []) {
 </body>
 </html>`;
 
-    // ✅ پنجره‌ی جدید — URL چاپ‌شده about:blank (نه /dashboard/proforma)
     const printWindow = window.open("", "_blank");
     if (!printWindow) {
         alert("لطفاً popup را برای پرینت فعال کنید.");

@@ -13,7 +13,9 @@ import {
 
 function formatRial(value) {
     if (value === null || value === undefined) return "—";
-    return `${Number(value).toLocaleString("fa-IR")} ریال`;
+    const num = Number(value);
+    if (!Number.isFinite(num)) return "—";
+    return `${num.toLocaleString("fa-IR")} ریال`;
 }
 
 function formatDay(dateString) {
@@ -34,6 +36,13 @@ function formatTime(dateString) {
         minute: "2-digit",
         timeZone: "Asia/Tehran",
     }).format(new Date(dateString));
+}
+
+function formatProformaNumber(num) {
+    if (!num) return null;
+    const n = Number(num);
+    if (Number.isFinite(n)) return n.toLocaleString("fa-IR");
+    return String(num);
 }
 
 const STATUS = {
@@ -80,18 +89,6 @@ function DetailItem({ label, children }) {
     );
 }
 
-/**
- * ProformaCard — کامپوننت مشترک برای نمایش پیش‌فاکتور در همه‌جا
- *
- * props:
- *  - proforma: آبجکت پیش‌فاکتور (شامل items و اطلاعات مشتری/قرارداد)
- *  - contractNumberLabel: متن آماده‌ی شماره قرارداد (اختیاری)
- *  - viewerRole: نقش بیننده
- *  - isOwner: آیا بیننده مالک است؟
- *  - items: آرایه‌ی آیتم‌ها (اختیاری؛ اگر نباشد از proforma.proforma_items می‌خواند)
- *  - variant: "list" | "embedded" — پیش‌فرض "list"
- *             "embedded" = کمی فشرده‌تر برای صفحه‌ی کاربر
- */
 export default function ProformaCard({
     proforma,
     contractNumberLabel,
@@ -108,42 +105,50 @@ export default function ProformaCard({
         stripe: "bg-slate-500/80 border border-slate-600",
     };
 
-    const proformaNumberLabel = proforma.proforma_number
-        ? `پیش‌فاکتور شماره ${Number(proforma.proforma_number).toLocaleString(
-              "fa-IR",
-          )}`
+    const isFree = proforma.is_free === true || !proforma.contract_id;
+
+    const numberLabel = formatProformaNumber(proforma.proforma_number);
+    const proformaNumberLabel = numberLabel
+        ? `${
+              isFree ? "پیش‌فاکتور آزاد شماره" : "پیش‌فاکتور شماره"
+          } ${numberLabel}`
         : "پیش‌فاکتور بدون شماره";
 
     const resolvedItems = items ?? proforma.proforma_items ?? [];
 
-    // برچسب شماره قرارداد: اگر prop داده نشده، از خود proforma بساز
-    const resolvedContractLabel =
-        contractNumberLabel ??
-        (proforma.contracts?.contract_number
-            ? `قرارداد شماره ${Number(
-                  proforma.contracts.contract_number,
-              ).toLocaleString("fa-IR")}`
-            : proforma.contract_number
-            ? `قرارداد شماره ${Number(proforma.contract_number).toLocaleString(
-                  "fa-IR",
-              )}`
-            : "بدون قرارداد");
+    // برچسب شماره قرارداد — فقط برای غیرآزاد
+    const resolvedContractLabel = isFree
+        ? null
+        : contractNumberLabel ??
+          (proforma.contracts?.contract_number
+              ? `قرارداد شماره ${Number(
+                    proforma.contracts.contract_number,
+                ).toLocaleString("fa-IR")}`
+              : proforma.contract_number
+              ? `قرارداد شماره ${Number(
+                    proforma.contract_number,
+                ).toLocaleString("fa-IR")}`
+              : null);
 
-    const customerName =
-        proforma.customer_name ??
-        `${proforma.profiles?.first_name ?? ""} ${
-            proforma.profiles?.last_name ?? ""
-        }`.trim() ??
-        "—";
+    // مشتری — پرانتزگذاری دور مخلوط ?? و || طبق الزام JS
+    const customerName = isFree
+        ? proforma.free_customer_name || "—"
+        : (proforma.customer_name ??
+              `${proforma.profiles?.first_name ?? ""} ${
+                  proforma.profiles?.last_name ?? ""
+              }`.trim()) ||
+          "—";
 
-    const customerPhone =
-        proforma.customer_phone ?? proforma.profiles?.phone ?? "";
+    const customerPhone = isFree
+        ? proforma.free_customer_phone || ""
+        : proforma.customer_phone ?? proforma.profiles?.phone ?? "";
 
-    const address = proforma.address ?? proforma.contracts?.address ?? "";
+    const address = isFree
+        ? proforma.free_customer_address || ""
+        : proforma.address ?? proforma.contracts?.address ?? "";
 
     const hasVat = proforma.vat === true;
 
-    // محاسبه‌ی جمع آیتم‌ها (برای نمایش در صورت نیاز)
     const itemsSum = resolvedItems.reduce(
         (s, it) =>
             s +
@@ -157,17 +162,11 @@ export default function ProformaCard({
 
     const roundingAmount = Math.max(
         0,
-        Number(
-            proforma.rounding_adjustment ??
-                proforma.rounding ??
-                proforma.rounding_amount ??
-                0,
-        ),
+        Number(proforma.rounding_adjustment ?? 0),
     );
     const afterRounding = Math.max(0, itemsSum - roundingAmount);
     const vatAmount = hasVat ? Math.round(afterRounding * 0.1) : 0;
 
-    // داده‌ی لازم برای منو و پرینت
     const menuProforma = {
         id: proforma.id,
         proforma_number: proforma.proforma_number,
@@ -179,13 +178,18 @@ export default function ProformaCard({
         contract_id: proforma.contract_id,
         vat: hasVat,
         rounding_adjustment: roundingAmount,
+        is_free: isFree,
         customer_name: customerName,
         customer_phone: customerPhone,
         address,
-        contract_number:
-            proforma.contracts?.contract_number ??
-            proforma.contract_number ??
-            null,
+        free_customer_name: isFree ? proforma.free_customer_name : null,
+        free_customer_phone: isFree ? proforma.free_customer_phone : null,
+        free_customer_address: isFree ? proforma.free_customer_address : null,
+        contract_number: isFree
+            ? null
+            : proforma.contracts?.contract_number ??
+              proforma.contract_number ??
+              null,
     };
 
     const isEmbedded = variant === "embedded";
@@ -217,7 +221,9 @@ export default function ProformaCard({
                                 <>
                                     <FaFileInvoiceDollar className="shrink-0 h-2.5 w-2.5" />
                                     <span className="truncate">
-                                        {resolvedContractLabel}
+                                        {isFree
+                                            ? "پیش‌فاکتور آزاد"
+                                            : resolvedContractLabel || "—"}
                                     </span>
                                 </>
                             ) : (
@@ -276,11 +282,18 @@ export default function ProformaCard({
                     <DetailItem label="شماره پیش فاکتور">
                         {proformaNumberLabel}
                     </DetailItem>
-                    <DetailItem label="شماره قرارداد">
-                        {resolvedContractLabel}
-                    </DetailItem>
+                    {!isFree && resolvedContractLabel && (
+                        <DetailItem label="شماره قرارداد">
+                            {resolvedContractLabel}
+                        </DetailItem>
+                    )}
                     {!isEmbedded && (
-                        <DetailItem label="کاربر">{customerName}</DetailItem>
+                        <DetailItem label={isFree ? "مشتری" : "کاربر"}>
+                            {customerName}
+                        </DetailItem>
+                    )}
+                    {isFree && customerPhone && (
+                        <DetailItem label="تلفن">{customerPhone}</DetailItem>
                     )}
                     <DetailItem label="عنوان">
                         {proforma.title || "—"}

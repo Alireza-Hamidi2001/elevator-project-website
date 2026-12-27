@@ -15,7 +15,14 @@ import CustomSelect from "@/app/components/CustomSelect";
 import ContractSelect from "@/app/components/ContractSelect";
 import { toast } from "@/app/components/toast";
 import { IoStarSharp } from "react-icons/io5";
-import { FaPlus, FaTrashAlt, FaInfoCircle } from "react-icons/fa";
+import {
+    FaPlus,
+    FaTrashAlt,
+    FaInfoCircle,
+    FaLink,
+    FaUnlink,
+    FaLock,
+} from "react-icons/fa";
 import { createProformaAction } from "./actions";
 
 const labelClass =
@@ -32,8 +39,15 @@ const inputOk =
 
 const inputBad = "border-red-500/70 focus:border-red-500 focus:ring-red-500/15";
 
+const inputDisabled =
+    "border-night-700/10 dark:border-cream-50/10 bg-night-700/5 dark:bg-cream-50/5 " +
+    "cursor-not-allowed opacity-60";
+
 const inputCls = (error, extra = "") =>
     `${baseInput} ${error ? inputBad : inputOk} ${extra}`;
+
+const inputClsDisabled = (extra = "") =>
+    `${baseInput} ${inputDisabled} ${extra}`;
 
 const ITEM_TYPES = [
     { value: "service", label: "خدمات" },
@@ -170,7 +184,6 @@ function ItemRow({
                 </button>
             </div>
 
-            {/* ── سطر اول: نوع + تعداد + واحد + قیمت + تخفیف + حذف ── */}
             {/* نوع */}
             <Field
                 errorKey={`item_${index}_type`}
@@ -230,64 +243,93 @@ function ItemRow({
                     name={`item_unit_${index}`}
                     value={item.unit}
                     onChange={(e) => onChange(index, "unit", e.target.value)}
-                    className={`${inputCls(unitErr, "text-center")} text-[0.6rem]`}
+                    className={`${inputCls(
+                        unitErr,
+                        "text-center",
+                    )} text-[0.6rem]`}
                 />
             </Field>
 
-            {/* قیمت واحد + تخفیف */}
-            {canPrice && (
-                <>
-                    <Field
-                        errorKey={`item_${index}_unit_price`}
-                        htmlFor={`item_unit_price_${index}`}
-                        label="قیمت واحد"
-                        required
-                        hint="(ریال)"
-                        error={priceErr}
-                        className="sm:col-span-2"
-                    >
+            {/* قیمت واحد + تخفیف — همیشه نمایش، ولی برای غیر canPrice غیرفعال */}
+            <Field
+                errorKey={`item_${index}_unit_price`}
+                htmlFor={`item_unit_price_${index}`}
+                label="قیمت واحد"
+                required={canPrice}
+                hint="(ریال)"
+                error={canPrice ? priceErr : null}
+                className="sm:col-span-2"
+            >
+                {canPrice ? (
+                    <MoneyInput
+                        id={`item_unit_price_${index}`}
+                        name={`item_unit_price_${index}`}
+                        value={item.unit_price}
+                        onChange={(v) => {
+                            onChange(index, "unit_price", v);
+                            clearError(`item_${index}_unit_price`);
+                        }}
+                        className={inputCls(priceErr)}
+                    />
+                ) : (
+                    <div className="relative">
                         <MoneyInput
                             id={`item_unit_price_${index}`}
                             name={`item_unit_price_${index}`}
-                            value={item.unit_price}
-                            onChange={(v) => {
-                                onChange(index, "unit_price", v);
-                                clearError(`item_${index}_unit_price`);
-                            }}
-                            className={inputCls(priceErr)}
+                            value=""
+                            onChange={() => {}}
+                            className={inputClsDisabled()}
+                            disabled
+                            readOnly
                         />
-                    </Field>
+                        <FaLock className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3 w-3 text-night-700/40 dark:text-cream-50/40" />
+                    </div>
+                )}
+            </Field>
 
-                    <Field
-                        errorKey={`item_${index}_discount`}
-                        htmlFor={`item_discount_${index}`}
-                        label="تخفیف (واحد)"
-                        hint="(ریال)"
-                        error={
-                            discountTooHigh ? "تخفیف > قیمت واحد" : discountErr
-                        }
-                        className="sm:col-span-2"
-                    >
+            <Field
+                errorKey={`item_${index}_discount`}
+                htmlFor={`item_discount_${index}`}
+                label="تخفیف (واحد)"
+                hint="(ریال)"
+                error={
+                    canPrice
+                        ? discountTooHigh
+                            ? "تخفیف > قیمت واحد"
+                            : discountErr
+                        : null
+                }
+                className="sm:col-span-2"
+            >
+                {canPrice ? (
+                    <MoneyInput
+                        id={`item_discount_${index}`}
+                        name={`item_discount_${index}`}
+                        value={item.discount}
+                        onChange={(v) => {
+                            onChange(index, "discount", v);
+                            clearError(`item_${index}_discount`);
+                        }}
+                        className={inputCls(discountTooHigh || discountErr)}
+                    />
+                ) : (
+                    <div className="relative">
                         <MoneyInput
                             id={`item_discount_${index}`}
                             name={`item_discount_${index}`}
-                            value={item.discount}
-                            onChange={(v) => {
-                                onChange(index, "discount", v);
-                                clearError(`item_${index}_discount`);
-                            }}
-                            className={inputCls(discountTooHigh || discountErr)}
+                            value=""
+                            onChange={() => {}}
+                            className={inputClsDisabled()}
+                            disabled
+                            readOnly
                         />
-                    </Field>
-                </>
-            )}
+                        <FaLock className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3 w-3 text-night-700/40 dark:text-cream-50/40" />
+                    </div>
+                )}
+            </Field>
 
-            {/* حذف دسکتاپ — هم‌ردیف با سطر اول */}
-            <div
-                className={`hidden sm:flex sm:items-end sm:justify-end sm:pt-[22px] ${
-                    canPrice ? "sm:col-span-1" : "sm:col-span-7"
-                }`}
-            >
+            {/* حذف دسکتاپ */}
+            <div className="hidden sm:flex sm:items-end sm:justify-end sm:pt-[22px] sm:col-span-1">
                 <button
                     type="button"
                     onClick={() => onRemove(index)}
@@ -301,7 +343,7 @@ function ItemRow({
                 </button>
             </div>
 
-            {/* ── سطر دوم: عنوان (تمام عرض) ── */}
+            {/* عنوان */}
             <Field
                 errorKey={`item_${index}_title`}
                 htmlFor={`item_title_${index}`}
@@ -322,6 +364,27 @@ function ItemRow({
     );
 }
 
+function ModeRadio({ value, current, onChange, label, icon, disabled }) {
+    const active = current === value;
+    return (
+        <button
+            type="button"
+            role="radio"
+            aria-checked={active}
+            disabled={disabled}
+            onClick={() => onChange(value)}
+            className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-sm border px-3 py-2.5 text-sm font-medium transition-all outline-none focus-visible:ring-4 focus-visible:ring-blue-500/20 ${
+                active
+                    ? "border-blue-500 bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300"
+                    : "border-night-700/15 bg-white text-night-700/70 hover:border-night-700/30 dark:border-cream-50/15 dark:bg-night-800/60 dark:text-cream-50/70"
+            } ${disabled ? "cursor-not-allowed opacity-50" : ""}`}
+        >
+            {icon}
+            {label}
+        </button>
+    );
+}
+
 export default function ProformaForm({
     contracts = [],
     preselectedContractId = null,
@@ -338,6 +401,8 @@ export default function ProformaForm({
     const [isPending, startTransition] = useTransition();
     const formRef = useRef(null);
 
+    const [isFree, setIsFree] = useState(false);
+
     const [contractId, setContractId] = useState(() => {
         if (
             preselectedContractId &&
@@ -353,13 +418,16 @@ export default function ProformaForm({
         return "";
     });
 
+    const [freeCustomerName, setFreeCustomerName] = useState("");
+    const [freeCustomerPhone, setFreeCustomerPhone] = useState("");
+    const [freeCustomerAddress, setFreeCustomerAddress] = useState("");
+
     const [title, setTitle] = useState("");
     const [items, setItems] = useState([emptyItem()]);
     const [errors, setErrors] = useState({});
     const [vat, setVat] = useState(false);
     const [rounding, setRounding] = useState("");
 
-    // ✅ محاسبه: (unit_price - discount) × quantity
     const itemsSum = items.reduce(
         (s, it) =>
             s +
@@ -412,10 +480,41 @@ export default function ProformaForm({
         });
     }
 
+    function switchMode(nextFree) {
+        if (isPending) return;
+        if (nextFree === isFree) return;
+
+        setIsFree(nextFree);
+
+        setErrors((prev) => {
+            const next = { ...prev };
+            if (nextFree) {
+                delete next.contract_id;
+            } else {
+                delete next.free_customer_name;
+                delete next.free_customer_phone;
+                delete next.free_customer_address;
+            }
+            return next;
+        });
+    }
+
     function validate() {
         const errs = {};
 
-        if (!contractId) errs.contract_id = REQUIRED_MSG;
+        if (isFree) {
+            if (!freeCustomerName.trim()) {
+                errs.free_customer_name = REQUIRED_MSG;
+            }
+            if (!freeCustomerPhone.trim()) {
+                errs.free_customer_phone = REQUIRED_MSG;
+            } else if (!/^[0-9+\-\s()]{7,20}$/.test(freeCustomerPhone.trim())) {
+                errs.free_customer_phone = "شماره تماس معتبر نیست";
+            }
+        } else {
+            if (!contractId) errs.contract_id = REQUIRED_MSG;
+        }
+
         if (!title || title.trim() === "") errs.title = REQUIRED_MSG;
 
         items.forEach((it, i) => {
@@ -462,6 +561,8 @@ export default function ProformaForm({
         }
 
         const formData = new FormData(e.currentTarget);
+        formData.set("is_free", isFree ? "true" : "false");
+
         startTransition(() => {
             formAction(formData);
         });
@@ -472,6 +573,10 @@ export default function ProformaForm({
             if (state.ok) {
                 toast.success(state.message);
                 setContractId("");
+                setIsFree(false);
+                setFreeCustomerName("");
+                setFreeCustomerPhone("");
+                setFreeCustomerAddress("");
                 setTitle("");
                 setItems([emptyItem()]);
                 setErrors({});
@@ -514,39 +619,147 @@ export default function ProformaForm({
                         </h2>
                     </div>
 
-                    <Field
-                        errorKey="contract_id"
-                        asSpan
-                        label="قرارداد"
-                        required
-                        error={errors.contract_id}
+                    {/* انتخاب نوع */}
+                    <div
+                        role="radiogroup"
+                        aria-label="نوع پیش‌فاکتور"
+                        className="flex gap-2"
                     >
-                        <ContractSelect
-                            name="contract_id"
-                            value={contractId}
-                            onChange={(v) => {
-                                if (isPending) return;
-                                setContractId(v);
-                                clearError("contract_id");
-                            }}
-                            contracts={contracts}
-                            placeholder="انتخاب قرارداد فعال..."
-                            error={errors.contract_id}
+                        <ModeRadio
+                            value={false}
+                            current={isFree}
+                            onChange={switchMode}
+                            label="قراردادی"
+                            icon={<FaLink className="h-3 w-3" />}
+                            disabled={isPending}
                         />
-                        {contracts.length === 0 ? (
-                            <p className="flex items-start gap-1.5 text-[11px] text-rose-500 dark:text-rose-400">
-                                <FaInfoCircle className="mt-0.5 h-3 w-3 shrink-0" />
-                                هیچ قرارداد فعالی وجود ندارد.
-                            </p>
-                        ) : (
-                            <p className="flex items-start gap-1.5 text-[11px] text-blue-700/80 dark:text-blue-300/80">
-                                <FaInfoCircle className="mt-0.5 h-3 w-3 shrink-0" />
-                                {canPrice
-                                    ? "فقط قراردادهای فعال قابل انتخاب هستند."
-                                    : "لیست آیتم‌ها را وارد کنید. قیمت‌گذاری توسط امور مالی انجام می‌شود."}
-                            </p>
-                        )}
-                    </Field>
+                        <ModeRadio
+                            value={true}
+                            current={isFree}
+                            onChange={switchMode}
+                            label="آزاد (بدون قرارداد)"
+                            icon={<FaUnlink className="h-3 w-3" />}
+                            disabled={isPending}
+                        />
+                    </div>
+
+                    {/* حالت قراردادی */}
+                    {!isFree && (
+                        <Field
+                            errorKey="contract_id"
+                            asSpan
+                            label="قرارداد"
+                            required
+                            error={errors.contract_id}
+                        >
+                            <ContractSelect
+                                name="contract_id"
+                                value={contractId}
+                                onChange={(v) => {
+                                    if (isPending) return;
+                                    setContractId(v);
+                                    clearError("contract_id");
+                                }}
+                                contracts={contracts}
+                                placeholder="انتخاب قرارداد فعال..."
+                                error={errors.contract_id}
+                            />
+                            {contracts.length === 0 ? (
+                                <p className="flex items-start gap-1.5 text-[11px] text-rose-500 dark:text-rose-400">
+                                    <FaInfoCircle className="mt-0.5 h-3 w-3 shrink-0" />
+                                    هیچ قرارداد فعالی وجود ندارد. می‌توانید
+                                    پیش‌فاکتور آزاد ثبت کنید.
+                                </p>
+                            ) : (
+                                <p className="flex items-start gap-1.5 text-[11px] text-blue-700/80 dark:text-blue-300/80">
+                                    <FaInfoCircle className="mt-0.5 h-3 w-3 shrink-0" />
+                                    {canPrice
+                                        ? "فقط قراردادهای فعال قابل انتخاب هستند."
+                                        : "لیست آیتم‌ها را وارد کنید. قیمت‌گذاری توسط امور مالی انجام می‌شود."}
+                                </p>
+                            )}
+                        </Field>
+                    )}
+
+                    {/* حالت آزاد */}
+                    {isFree && (
+                        <div className="flex flex-col gap-3">
+                            <Field
+                                errorKey="free_customer_name"
+                                htmlFor="free_customer_name"
+                                label="نام و نام خانوادگی مشتری"
+                                required
+                                error={errors.free_customer_name}
+                            >
+                                <input
+                                    id="free_customer_name"
+                                    name="free_customer_name"
+                                    type="text"
+                                    value={freeCustomerName}
+                                    onChange={(e) => {
+                                        if (isPending) return;
+                                        setFreeCustomerName(e.target.value);
+                                        clearError("free_customer_name");
+                                    }}
+                                    aria-invalid={!!errors.free_customer_name}
+                                    className={inputCls(
+                                        errors.free_customer_name,
+                                    )}
+                                />
+                            </Field>
+
+                            <Field
+                                errorKey="free_customer_phone"
+                                htmlFor="free_customer_phone"
+                                label="شماره تماس"
+                                required
+                                error={errors.free_customer_phone}
+                            >
+                                <input
+                                    id="free_customer_phone"
+                                    name="free_customer_phone"
+                                    type="tel"
+                                    inputMode="tel"
+                                    dir="ltr"
+                                    value={freeCustomerPhone}
+                                    onChange={(e) => {
+                                        if (isPending) return;
+                                        setFreeCustomerPhone(e.target.value);
+                                        clearError("free_customer_phone");
+                                    }}
+                                    aria-invalid={!!errors.free_customer_phone}
+                                    className={inputCls(
+                                        errors.free_customer_phone,
+                                        "text-left",
+                                    )}
+                                />
+                            </Field>
+
+                            <Field
+                                errorKey="free_customer_address"
+                                htmlFor="free_customer_address"
+                                label="نشانی"
+                                optional
+                                error={errors.free_customer_address}
+                            >
+                                <textarea
+                                    id="free_customer_address"
+                                    name="free_customer_address"
+                                    rows={2}
+                                    value={freeCustomerAddress}
+                                    onChange={(e) => {
+                                        if (isPending) return;
+                                        setFreeCustomerAddress(e.target.value);
+                                        clearError("free_customer_address");
+                                    }}
+                                    className={inputCls(
+                                        errors.free_customer_address,
+                                        "!h-auto min-h-11 py-2 resize-y",
+                                    )}
+                                />
+                            </Field>
+                        </div>
+                    )}
 
                     <Field
                         errorKey="title"
@@ -590,6 +803,13 @@ export default function ProformaForm({
                         </div>
                     </div>
 
+                    {!canPrice && (
+                        <p className="flex items-start gap-1.5 rounded-sm bg-amber-500/10 px-3 py-2 text-[11px] text-amber-800 dark:text-amber-300">
+                            <FaLock className="mt-0.5 h-3 w-3 shrink-0" />
+                            فیلدهای قیمت و تخفیف توسط امور مالی تکمیل می‌شوند.
+                        </p>
+                    )}
+
                     <div className="flex flex-col gap-2">
                         {items.map((item, i) => (
                             <ItemRow
@@ -606,6 +826,15 @@ export default function ProformaForm({
                         ))}
                     </div>
 
+                    {errors.items && (
+                        <p
+                            role="alert"
+                            className="text-[11px] font-medium text-red-600 dark:text-red-400"
+                        >
+                            {errors.items}
+                        </p>
+                    )}
+
                     <button
                         type="button"
                         onClick={addItem}
@@ -620,45 +849,59 @@ export default function ProformaForm({
                         name="items_count"
                         value={items.length}
                     />
+                    <input
+                        type="hidden"
+                        name="is_free"
+                        value={isFree ? "true" : "false"}
+                    />
                 </section>
 
-                {/* ارزش افزوده — فقط Commercial/admin */}
-                {canPrice && (
-                    <section className="flex flex-col gap-2.5 rounded-lg border border-night-700/10 bg-white p-3.5 dark:border-cream-50/10 dark:bg-night-900 sm:p-5">
-                        <div className="flex items-center gap-2">
-                            <p className="flex items-center justify-center w-6 h-6 bg-cream-200 dark:bg-night-700 rounded-full text-xs">
-                                3
-                            </p>
-                            <h2 className="text-lg text-night-900 dark:text-cream-50">
-                                ارزش افزوده
-                            </h2>
-                        </div>
+                {/* ارزش افزوده — همیشه نمایش، برای غیر canPrice غیرفعال */}
+                <section className="flex flex-col gap-2.5 rounded-lg border border-night-700/10 bg-white p-3.5 dark:border-cream-50/10 dark:bg-night-900 sm:p-5">
+                    <div className="flex items-center gap-2">
+                        <p className="flex items-center justify-center w-6 h-6 bg-cream-200 dark:bg-night-700 rounded-full text-xs">
+                            3
+                        </p>
+                        <h2 className="text-lg text-night-900 dark:text-cream-50">
+                            ارزش افزوده
+                        </h2>
+                    </div>
 
-                        <label className="flex cursor-pointer items-center gap-3 rounded-sm border border-night-700/10 p-3 transition-colors hover:bg-night-700/5 dark:border-cream-50/10 dark:hover:bg-cream-50/5">
-                            <input
-                                type="checkbox"
-                                name="vat"
-                                checked={vat}
-                                onChange={(e) => setVat(e.target.checked)}
-                                className="h-4 w-4 accent-blue-600"
-                            />
-                            <div className="flex-1">
-                                <p className="text-sm font-medium text-night-900 dark:text-cream-50">
-                                    مشمول ارزش افزوده (۱۰٪)
-                                </p>
-                            </div>
-                            {vat && (
-                                <span className="text-sm font-bold text-amber-800 dark:text-amber-300">
-                                    + {vatAmount.toLocaleString("fa-IR")} ریال
-                                </span>
-                            )}
-                        </label>
-                    </section>
-                )}
+                    <label
+                        className={`flex items-center gap-3 rounded-sm border border-night-700/10 p-3 transition-colors dark:border-cream-50/10 ${
+                            canPrice
+                                ? "cursor-pointer hover:bg-night-700/5 dark:hover:bg-cream-50/5"
+                                : "cursor-not-allowed opacity-60"
+                        }`}
+                    >
+                        <input
+                            type="checkbox"
+                            name="vat"
+                            checked={vat}
+                            disabled={!canPrice}
+                            onChange={(e) => setVat(e.target.checked)}
+                            className="h-4 w-4 accent-blue-600 disabled:cursor-not-allowed"
+                        />
+                        <div className="flex-1">
+                            <p className="text-sm font-medium text-night-900 dark:text-cream-50">
+                                مشمول ارزش افزوده (۱۰٪)
+                            </p>
+                        </div>
+                        {canPrice && vat && (
+                            <span className="text-sm font-bold text-amber-800 dark:text-amber-300">
+                                + {vatAmount.toLocaleString("fa-IR")} ریال
+                            </span>
+                        )}
+                        {!canPrice && (
+                            <FaLock className="h-3 w-3 text-night-700/40 dark:text-cream-50/40" />
+                        )}
+                    </label>
+                </section>
             </div>
 
             {/* نوار پایین */}
             <div className="sticky z-40 -mx-3 border-t border-night-700/10 bg-white/85 px-3 py-2.5 backdrop-blur-md dark:border-cream-50/10 dark:bg-night-900/85 sm:mx-0 sm:rounded-lg sm:border sm:px-5">
+                {/* خلاصه‌ی مالی — فقط برای canPrice */}
                 {canPrice && (
                     <div className="mb-2 flex flex-col gap-1.5 border-b border-night-700/10 pb-2 dark:border-cream-50/10">
                         <div className="flex items-center justify-between gap-2 text-xs">
@@ -711,7 +954,7 @@ export default function ProformaForm({
                 )}
 
                 <div className="flex items-center justify-between gap-3">
-                    {canPrice && (
+                    {canPrice ? (
                         <div className="flex min-w-0 flex-col">
                             <span className="text-[11px] text-night-700/60 dark:text-cream-50/60">
                                 مبلغ نهایی
@@ -723,6 +966,11 @@ export default function ProformaForm({
                                 {totalAmount.toLocaleString("fa-IR")} ریال
                             </output>
                         </div>
+                    ) : (
+                        <div className="flex items-center gap-2 text-[11px] text-amber-700 dark:text-amber-300">
+                            <FaLock className="h-3 w-3" />
+                            قیمت‌گذاری توسط امور مالی انجام می‌شود
+                        </div>
                     )}
 
                     <button
@@ -732,7 +980,7 @@ export default function ProformaForm({
                             isPending
                                 ? "cursor-not-allowed opacity-60"
                                 : "cursor-pointer hover:-translate-y-0.5 hover:bg-blue-500 active:translate-y-0"
-                        } ${!canPrice ? "ms-auto" : ""}`}
+                        }`}
                     >
                         {isPending ? (
                             <>

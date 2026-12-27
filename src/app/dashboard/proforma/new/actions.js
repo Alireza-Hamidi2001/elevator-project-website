@@ -16,11 +16,7 @@ const fail = (message, errors = null) => ({
 
 const ITEM_TYPES = ["service", "part", "periodic_service"];
 
-const ITEM_TYPE_LABEL = {
-    service: "خدمات",
-    part: "قطعه",
-    periodic_service: "سرویس دوره‌ای",
-};
+const PHONE_RE = /^[0-9+\-\s()]{7,20}$/;
 
 export async function createProformaAction(prevState, formData) {
     try {
@@ -41,14 +37,31 @@ export async function createProformaAction(prevState, formData) {
             profile.role,
         );
 
+        const isFree = formData.get("is_free") === "true";
+
         // ============================================
-        // اعتبارسنجی سمت سرور
+        // اعتبارسنجی سمت سرور (لایه‌ی اول)
         // ============================================
         const errors = {};
 
         const contractId = getText(formData, "contract_id");
-        if (!contractId) {
-            errors.contract_id = "این فیلد الزامی است";
+        const freeCustomerName = getText(formData, "free_customer_name");
+        const freeCustomerPhone = getText(formData, "free_customer_phone");
+        const freeCustomerAddress = getText(formData, "free_customer_address");
+
+        if (isFree) {
+            if (!freeCustomerName) {
+                errors.free_customer_name = "این فیلد الزامی است";
+            }
+            if (!freeCustomerPhone) {
+                errors.free_customer_phone = "این فیلد الزامی است";
+            } else if (!PHONE_RE.test(freeCustomerPhone)) {
+                errors.free_customer_phone = "شماره تماس معتبر نیست";
+            }
+        } else {
+            if (!contractId) {
+                errors.contract_id = "این فیلد الزامی است";
+            }
         }
 
         const title = getText(formData, "title");
@@ -57,13 +70,6 @@ export async function createProformaAction(prevState, formData) {
         }
 
         const itemsCount = Number(formData.get("items_count") || 0);
-        const vat = canPrice && formData.get("vat") === "on";
-
-        const roundingRaw = Number(formData.get("rounding_adjustment") || 0);
-        const roundingAmount =
-            canPrice && Number.isFinite(roundingRaw) && roundingRaw > 0
-                ? Math.round(roundingRaw)
-                : 0;
 
         if (itemsCount <= 0) {
             errors.items = "حداقل یک آیتم لازم است";
@@ -109,114 +115,68 @@ export async function createProformaAction(prevState, formData) {
             );
         }
 
-        const supabase = await getSupabase();
-
-        // اعتبارسنجی قرارداد
-        const { data: contract, error: cErr } = await supabase
-            .from("contracts")
-            .select(
-                "id, user_id, status, end_date, profiles:user_id(is_active)",
-            )
-            .eq("id", contractId)
-            .single();
-        if (cErr || !contract) return fail("قرارداد یافت نشد.");
-
-        if (contract.status !== "active") {
-            return fail("فقط قراردادهای فعال قابل استفاده هستند.");
-        }
-
-        if (contract.end_date) {
-            const end = new Date(contract.end_date);
-            end.setHours(0, 0, 0, 0);
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
-            if (end < today) {
-                return fail("قرارداد منقضی شده و قابل استفاده نیست.");
-            }
-        }
-
-        if (contract.profiles?.is_active === false) {
-            return fail("کاربر غیرفعال است و امکان ثبت پیش‌فاکتور نیست.");
-        }
-
-        // خواندن آیتم‌ها
+        // ============================================
+        // ساخت آرایه‌ی آیتم‌ها برای تابع
+        // ============================================
         const items = [];
-        let itemsSum = 0;
-
         for (let i = 0; i < itemsCount; i++) {
             const type = getText(formData, `item_type_${i}`);
             const itemTitle = getText(formData, `item_title_${i}`);
             const quantity = Number(formData.get(`item_quantity_${i}`) || 1);
             const unit = getText(formData, `item_unit_${i}`);
 
-            const finalTitle = itemTitle || ITEM_TYPE_LABEL[type] || "آیتم";
-
             let unitPrice = 0;
             let discount = 0;
-            let finalPrice = 0;
-
             if (canPrice) {
                 unitPrice = Number(formData.get(`item_unit_price_${i}`) || 0);
                 discount = Number(formData.get(`item_discount_${i}`) || 0);
-                finalPrice = Math.max(0, (unitPrice - discount) * quantity);
-                itemsSum += finalPrice;
             }
 
             items.push({
                 item_type: type,
-                title: finalTitle,
+                title: itemTitle || "",
                 quantity,
-                unit,
+                unit: unit || "",
                 unit_price: unitPrice,
                 discount,
-                final_price: finalPrice,
             });
         }
 
-        // محاسبه‌ی نهایی: (itemsSum - rounding) سپس VAT
-        const afterRounding = Math.max(0, itemsSum - roundingAmount);
-        const vatAmount = vat ? Math.round(afterRounding * 0.1) : 0;
-        const totalAmount = afterRounding + vatAmount;
+        // ============================================
+        // فراخوانی تابع اتمیک (SECURITY DEFINER)
+        // امنیت اینجا تأمین می‌شه: تابع خودش نقش رو چک می‌کنه
+        // و برای غیر canPrice قیمت‌ها رو صفر می‌کنه
+        // ============================================
+        const vat = canPrice && formData.get("vat") === "on";
+        const roundingRaw = Number(formData.get("rounding_adjustment") || 0);
+        const rounding =
+            canPrice && Number.isFinite(roundingRaw) && roundingRaw > 0
+                ? Math.round(roundingRaw)
+                : 0;
 
-        // ایجاد پیش‌فاکتور
-        const { data: proforma, error: pErr } = await supabase
-            .from("proformas")
-            .insert({
-                contract_id: contractId,
-                user_id: contract.user_id,
-                title,
-                amount: totalAmount,
-                vat: canPrice ? vat : false,
-                rounding_adjustment: roundingAmount,
-                status: "pending",
-                created_by: profile.id,
-            })
-            .select("id")
-            .single();
+        const supabase = await getSupabase();
 
-        if (pErr) {
-            console.error("createProforma:", pErr);
-            return fail(pErr.message || "خطا در ثبت پیش‌فاکتور.");
-        }
-
-        // درج آیتم‌ها
-        const { error: iErr } = await supabase.from("proforma_items").insert(
-            items.map((it) => ({
-                ...it,
-                proforma_id: proforma.id,
-            })),
+        const { data: proformaId, error: rpcErr } = await supabase.rpc(
+            "create_proforma_with_items",
+            {
+                p_contract_id: isFree ? null : contractId,
+                p_title: title,
+                p_is_free: isFree,
+                p_free_customer_name: isFree ? freeCustomerName : null,
+                p_free_customer_phone: isFree ? freeCustomerPhone : null,
+                p_free_customer_address: isFree ? freeCustomerAddress : null,
+                p_items: items,
+                p_vat: vat,
+                p_rounding: rounding,
+            },
         );
 
-        if (iErr) {
-            console.error("insert proforma_items:", iErr);
-            await supabase.from("proformas").delete().eq("id", proforma.id);
-            return fail("خطا در ذخیره‌ی آیتم‌ها.");
+        if (rpcErr || !proformaId) {
+            console.error("create_proforma_with_items:", rpcErr);
+            // ترجمه‌ی خطاهای رایج
+            const msg = rpcErr?.message || "خطا در ثبت پیش‌فاکتور.";
+            return fail(msg);
         }
-
-        await supabase
-            .from("proformas")
-            .update({ amount: totalAmount })
-            .eq("id", proforma.id);
 
         revalidatePath("/dashboard/proforma");
 
@@ -225,7 +185,7 @@ export async function createProformaAction(prevState, formData) {
             message: canPrice
                 ? "پیش‌فاکتور با موفقیت ثبت شد."
                 : "پیش‌فاکتور ثبت شد. جهت قیمت‌گذاری به امور مالی ارسال شد.",
-            id: proforma.id,
+            id: proformaId,
             ts: Date.now(),
         };
     } catch (err) {
