@@ -1,6 +1,6 @@
 // app/components/ProformaCard.jsx
 import Accordion from "@/app/components/Accordion";
-import ProformaActions from "@/app/dashboard/proforma/ProformaActions";
+import ProformaMenu from "@/app/dashboard/proforma/ProformaMenu";
 import {
     FaBan,
     FaCheckCircle,
@@ -32,6 +32,7 @@ function formatTime(dateString) {
     return new Intl.DateTimeFormat("fa-IR", {
         hour: "2-digit",
         minute: "2-digit",
+        timeZone: "Asia/Tehran",
     }).format(new Date(dateString));
 }
 
@@ -68,22 +69,36 @@ const STATUS = {
 
 function DetailItem({ label, children }) {
     return (
-        <div className="flex flex-col gap-1 rounded-lg border border-cream-300 bg-cream-50 px-2 py-2.5 dark:border-night-700 dark:bg-night-800">
-            <dt className="text-[0.5rem] sm:text-xs text-night-700/60 dark:text-cream-50/50">
+        <div className="flex flex-col gap-1 rounded-lg bg-cream-50 px-3 py-2.5 dark:bg-night-900/50">
+            <dt className="text-[0.6rem] text-night-700/60 dark:text-cream-50/50">
                 {label}
             </dt>
-            <dd className="text-[0.5rem] sm:text-sm sm:font-medium text-night-900 dark:text-cream-50">
+            <dd className="text-[0.75rem] text-night-900 dark:text-cream-50">
                 {children}
             </dd>
         </div>
     );
 }
 
+/**
+ * ProformaCard — کامپوننت مشترک برای نمایش پیش‌فاکتور در همه‌جا
+ *
+ * props:
+ *  - proforma: آبجکت پیش‌فاکتور (شامل items و اطلاعات مشتری/قرارداد)
+ *  - contractNumberLabel: متن آماده‌ی شماره قرارداد (اختیاری)
+ *  - viewerRole: نقش بیننده
+ *  - isOwner: آیا بیننده مالک است؟
+ *  - items: آرایه‌ی آیتم‌ها (اختیاری؛ اگر نباشد از proforma.proforma_items می‌خواند)
+ *  - variant: "list" | "embedded" — پیش‌فرض "list"
+ *             "embedded" = کمی فشرده‌تر برای صفحه‌ی کاربر
+ */
 export default function ProformaCard({
     proforma,
     contractNumberLabel,
     viewerRole,
     isOwner = false,
+    items,
+    variant = "list",
 }) {
     const st = STATUS[proforma.status] || {
         label: proforma.status,
@@ -99,10 +114,86 @@ export default function ProformaCard({
           )}`
         : "پیش‌فاکتور بدون شماره";
 
+    const resolvedItems = items ?? proforma.proforma_items ?? [];
+
+    // برچسب شماره قرارداد: اگر prop داده نشده، از خود proforma بساز
+    const resolvedContractLabel =
+        contractNumberLabel ??
+        (proforma.contracts?.contract_number
+            ? `قرارداد شماره ${Number(
+                  proforma.contracts.contract_number,
+              ).toLocaleString("fa-IR")}`
+            : proforma.contract_number
+            ? `قرارداد شماره ${Number(proforma.contract_number).toLocaleString(
+                  "fa-IR",
+              )}`
+            : "بدون قرارداد");
+
+    const customerName =
+        proforma.customer_name ??
+        `${proforma.profiles?.first_name ?? ""} ${
+            proforma.profiles?.last_name ?? ""
+        }`.trim() ??
+        "—";
+
+    const customerPhone =
+        proforma.customer_phone ?? proforma.profiles?.phone ?? "";
+
+    const address = proforma.address ?? proforma.contracts?.address ?? "";
+
+    const hasVat = proforma.vat === true;
+
+    // محاسبه‌ی جمع آیتم‌ها (برای نمایش در صورت نیاز)
+    const itemsSum = resolvedItems.reduce(
+        (s, it) =>
+            s +
+            Math.max(
+                0,
+                (Number(it.unit_price || 0) - Number(it.discount || 0)) *
+                    Number(it.quantity || 0),
+            ),
+        0,
+    );
+
+    const roundingAmount = Math.max(
+        0,
+        Number(
+            proforma.rounding_adjustment ??
+                proforma.rounding ??
+                proforma.rounding_amount ??
+                0,
+        ),
+    );
+    const afterRounding = Math.max(0, itemsSum - roundingAmount);
+    const vatAmount = hasVat ? Math.round(afterRounding * 0.1) : 0;
+
+    // داده‌ی لازم برای منو و پرینت
+    const menuProforma = {
+        id: proforma.id,
+        proforma_number: proforma.proforma_number,
+        status: proforma.status,
+        amount: proforma.amount,
+        title: proforma.title,
+        created_at: proforma.created_at,
+        user_id: proforma.user_id,
+        contract_id: proforma.contract_id,
+        vat: hasVat,
+        rounding_adjustment: roundingAmount,
+        customer_name: customerName,
+        customer_phone: customerPhone,
+        address,
+        contract_number:
+            proforma.contracts?.contract_number ??
+            proforma.contract_number ??
+            null,
+    };
+
+    const isEmbedded = variant === "embedded";
+
     return (
         <Accordion
             summary={
-                <div className="flex items-center justify-start gap-0 sm:gap-3 ">
+                <div className="flex items-center justify-start gap-0 sm:gap-3">
                     <span
                         aria-hidden="true"
                         className={`absolute inset-y-0 start-0 w-0.5 ${st.stripe}`}
@@ -115,12 +206,23 @@ export default function ProformaCard({
                     <span className="flex flex-col min-w-0">
                         <span className="flex items-center gap-2 truncate text-[0.6rem] sm:text-base text-night-900 dark:text-cream-50">
                             {proformaNumberLabel}
+                            {!isEmbedded && resolvedContractLabel && (
+                                <p className="opacity-60 text-xs">
+                                    از {resolvedContractLabel}
+                                </p>
+                            )}
                         </span>
                         <span className="flex items-center gap-1.5 text-[0.5rem] sm:text-xs text-night-700/70 dark:text-cream-50/60">
-                            <FaFileInvoiceDollar className="shrink-0 h-2.5 w-2.5" />
-                            <span className="truncate">
-                                {contractNumberLabel || "بدون قرارداد"}
-                            </span>
+                            {isEmbedded ? (
+                                <>
+                                    <FaFileInvoiceDollar className="shrink-0 h-2.5 w-2.5" />
+                                    <span className="truncate">
+                                        {resolvedContractLabel}
+                                    </span>
+                                </>
+                            ) : (
+                                <span className="truncate">{customerName}</span>
+                            )}
                         </span>
                     </span>
 
@@ -132,50 +234,128 @@ export default function ProformaCard({
                         </span>
 
                         <span className="flex flex-col text-[0.5rem] sm:text-xs text-night-700/70 dark:text-cream-50/60">
-                            <span className="inline-flex items-center gap-1.5">
-                                <FaRegCalendarAlt className="shrink-0 text-night-700/50 dark:text-cream-50/40" />
-                                {formatDay(proforma.created_at)}
-                            </span>
-                            <span className="inline-flex items-center gap-1.5">
-                                <FaRegClock className="shrink-0 text-night-700/50 dark:text-cream-50/40" />
-                                {formatTime(proforma.created_at)}
-                            </span>
+                            {isEmbedded ? (
+                                <>
+                                    <span className="inline-flex items-center gap-1.5">
+                                        <FaRegCalendarAlt className="shrink-0 text-night-700/50 dark:text-cream-50/40" />
+                                        {formatDay(proforma.created_at)}
+                                    </span>
+                                    <span className="inline-flex items-center gap-1.5">
+                                        <FaRegClock className="shrink-0 text-night-700/50 dark:text-cream-50/40" />
+                                        {formatTime(proforma.created_at)}
+                                    </span>
+                                </>
+                            ) : (
+                                <span className="inline-flex items-center gap-1.5">
+                                    <FaRegClock className="shrink-0" />
+                                    {formatDay(proforma.created_at)} —{" "}
+                                    {formatTime(proforma.created_at)}
+                                </span>
+                            )}
                         </span>
+
+                        <ProformaMenu
+                            proforma={menuProforma}
+                            viewerRole={viewerRole}
+                            isOwner={isOwner}
+                            items={resolvedItems}
+                        />
                     </span>
                 </div>
             }
         >
             <div>
                 {/* اطلاعات پیش‌فاکتور */}
-                <dl className="grid grid-cols-3 gap-1 sm:gap-2 bg-amber-800/80 px-3 py-4 sm:grid-cols-6 sm:px-5 dark:bg-night-900/50">
-                    <DetailItem label="پیش‌فاکتور">
+                <dl
+                    className={`grid gap-1 bg-amber-800/10 px-3 py-4 sm:gap-2 sm:px-5 dark:bg-night-900/50 ${
+                        isEmbedded
+                            ? "grid-cols-3 sm:grid-cols-6"
+                            : "grid-cols-7"
+                    }`}
+                >
+                    <DetailItem label="شماره پیش فاکتور">
                         {proformaNumberLabel}
                     </DetailItem>
-                    <DetailItem label="قرارداد">
-                        {contractNumberLabel || "—"}
+                    <DetailItem label="شماره قرارداد">
+                        {resolvedContractLabel}
                     </DetailItem>
-                    <DetailItem label="وضعیت">{st.label}</DetailItem>
+                    {!isEmbedded && (
+                        <DetailItem label="کاربر">{customerName}</DetailItem>
+                    )}
                     <DetailItem label="عنوان">
                         {proforma.title || "—"}
                     </DetailItem>
-                    <DetailItem label="جمع کل">
-                        {formatRial(proforma.amount)}
+                    <DetailItem label="جمع آیتم‌ها">
+                        {formatRial(itemsSum)}
                     </DetailItem>
-                    <DetailItem label="تاریخ ثبت">
-                        {formatDay(proforma.created_at)} —{" "}
-                        {formatTime(proforma.created_at)}
+                    <DetailItem label="کسر می‌گردد">
+                        {formatRial(roundingAmount)}
+                    </DetailItem>
+                    <DetailItem label="مبلغ کل">
+                        {formatRial(proforma.amount)}
+                        {hasVat && (
+                            <span className="ms-1 text-[0.6rem] text-amber-700 dark:text-amber-300">
+                                (با ارزش افزوده)
+                            </span>
+                        )}
                     </DetailItem>
                 </dl>
 
-                {/* دکمه‌های عملیاتی */}
-                <div className="border-t border-cream-300 bg-amber-800/5 px-4 py-3 sm:px-5 dark:border-night-700 dark:bg-night-900/60">
-                    <ProformaActions
-                        proformaId={proforma.id}
-                        currentStatus={proforma.status}
-                        viewerRole={viewerRole}
-                        isOwner={isOwner}
-                    />
-                </div>
+                {/* مالیات بر ارزش افزوده */}
+                {hasVat && resolvedItems.length > 0 && (
+                    <div className="border-t border-cream-300 bg-amber-800/5 px-3 py-2 sm:px-5 dark:border-night-700 dark:bg-night-900/60">
+                        <p className="text-[11px] text-night-700/70 dark:text-cream-50/60">
+                            <span className="font-medium">
+                                مالیات بر ارزش افزوده (۱۰٪):
+                            </span>{" "}
+                            {formatRial(vatAmount)}
+                            <span className="mx-2 opacity-50">|</span>
+                            <span className="font-medium">
+                                مبلغ پس از کسر:
+                            </span>{" "}
+                            {formatRial(afterRounding)}
+                        </p>
+                    </div>
+                )}
+
+                {/* آیتم‌ها */}
+                {resolvedItems.length > 0 && (
+                    <div className="border-t border-cream-300 bg-amber-800/5 px-3 py-3 sm:px-5 dark:border-night-700 dark:bg-night-900/60">
+                        <h4 className="mb-2 text-xs font-semibold text-night-800 dark:text-cream-50">
+                            آیتم‌ها
+                            <span className="mx-2 mb-2 px-2.5 py-1 bg-white dark:bg-night-900 rounded-full ">
+                                {resolvedItems.length.toLocaleString("fa-IR")}
+                            </span>
+                        </h4>
+                        <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            {resolvedItems.map((it) => (
+                                <li
+                                    key={it.id}
+                                    className="rounded-sm bg-white px-3 py-2 text-xs dark:bg-night-900"
+                                >
+                                    <div className="flex flex-wrap items-center justify-between gap-2">
+                                        <span className="text-night-900 dark:text-cream-50">
+                                            {it.title}
+                                        </span>
+                                        <span className="text-night-700/70 dark:text-cream-50/60">
+                                            {it.quantity?.toLocaleString(
+                                                "fa-IR",
+                                            )}{" "}
+                                            × {formatRial(it.unit_price)}
+                                            {it.discount > 0 && (
+                                                <>
+                                                    {" "}
+                                                    − تخفیف واحد:{" "}
+                                                    {formatRial(it.discount)}
+                                                </>
+                                            )}
+                                        </span>
+                                    </div>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                )}
             </div>
         </Accordion>
     );

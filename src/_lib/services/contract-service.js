@@ -7,7 +7,7 @@ const CONTRACT_FULL_SELECT = `
     *,
     profiles:user_id(first_name,last_name,phone,national_id,address),
     contract_equipment(*),
-    proformas(*, profiles:user_id(first_name,last_name,phone)),
+    proformas(*, profiles:user_id(first_name,last_name,phone), proforma_items(*)),
     receipts(*, creator:created_by(first_name,last_name)),
     balance:contract_balance,
     paid:contract_paid,
@@ -31,7 +31,7 @@ export async function getContracts({
             `*,
              profiles:user_id(first_name,last_name,phone,national_id,address),
              contract_equipment(*),
-             proformas(*, profiles:user_id(first_name,last_name,phone)),
+             proformas(*, profiles:user_id(first_name,last_name,phone), proforma_items(*)),
              receipts(*, creator:created_by(first_name,last_name)),
              balance:contract_balance,
              paid:contract_paid,
@@ -44,6 +44,10 @@ export async function getContracts({
             ascending: false,
         })
         .order("created_at", { referencedTable: "proformas", ascending: false })
+        .order("created_at", {
+            referencedTable: "proformas.proforma_items",
+            ascending: true,
+        })
         .range(from, to);
 
     if (status) query = query.eq("status", status);
@@ -96,6 +100,10 @@ export async function getContractsByUser(userId) {
         .order("created_at", {
             referencedTable: "proformas",
             ascending: false,
+        })
+        .order("created_at", {
+            referencedTable: "proformas.proforma_items",
+            ascending: true,
         });
     throwIfError(error, "getContractsByUser");
     return data ?? [];
@@ -218,7 +226,6 @@ export async function getContractStatusCounts(userId) {
         active: active.count ?? 0,
     };
 }
-
 
 export async function getActiveContractsForProforma() {
     const supabase = await getSupabase();

@@ -1,7 +1,7 @@
 // app/components/Header.jsx
 import LoginBtn from "./LoginBtn";
 import Logo from "./Logo";
-import MobileMenu from "./MobileMenu";
+import MobileMenu from "./DashboardMobileMenu";
 import Navigation from "./Navigation";
 import Theme from "./Theme";
 import UserMenu from "./UserMenu";

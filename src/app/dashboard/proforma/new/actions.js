@@ -59,6 +59,12 @@ export async function createProformaAction(prevState, formData) {
         const itemsCount = Number(formData.get("items_count") || 0);
         const vat = canPrice && formData.get("vat") === "on";
 
+        const roundingRaw = Number(formData.get("rounding_adjustment") || 0);
+        const roundingAmount =
+            canPrice && Number.isFinite(roundingRaw) && roundingRaw > 0
+                ? Math.round(roundingRaw)
+                : 0;
+
         if (itemsCount <= 0) {
             errors.items = "حداقل یک آیتم لازم است";
         } else {
@@ -86,7 +92,6 @@ export async function createProformaAction(prevState, formData) {
                     if (!unitPrice || unitPrice <= 0) {
                         errors[`item_${i}_unit_price`] = "این فیلد الزامی است";
                     }
-                    // ✅ تخفیف نباید بیشتر از قیمت واحد باشه (نه × تعداد)
                     if (discount > unitPrice) {
                         errors[`item_${i}_discount`] =
                             "تخفیف بیشتر از قیمت واحد است";
@@ -142,6 +147,7 @@ export async function createProformaAction(prevState, formData) {
             const type = getText(formData, `item_type_${i}`);
             const itemTitle = getText(formData, `item_title_${i}`);
             const quantity = Number(formData.get(`item_quantity_${i}`) || 1);
+            const unit = getText(formData, `item_unit_${i}`);
 
             const finalTitle = itemTitle || ITEM_TYPE_LABEL[type] || "آیتم";
 
@@ -152,7 +158,6 @@ export async function createProformaAction(prevState, formData) {
             if (canPrice) {
                 unitPrice = Number(formData.get(`item_unit_price_${i}`) || 0);
                 discount = Number(formData.get(`item_discount_${i}`) || 0);
-                // ✅ finalPrice = (unitPrice - discount) × quantity
                 finalPrice = Math.max(0, (unitPrice - discount) * quantity);
                 itemsSum += finalPrice;
             }
@@ -161,15 +166,17 @@ export async function createProformaAction(prevState, formData) {
                 item_type: type,
                 title: finalTitle,
                 quantity,
+                unit,
                 unit_price: unitPrice,
                 discount,
                 final_price: finalPrice,
             });
         }
 
-        // محاسبه‌ی نهایی با VAT
-        const vatAmount = vat ? Math.round(itemsSum * 0.1) : 0;
-        const totalAmount = itemsSum + vatAmount;
+        // محاسبه‌ی نهایی: (itemsSum - rounding) سپس VAT
+        const afterRounding = Math.max(0, itemsSum - roundingAmount);
+        const vatAmount = vat ? Math.round(afterRounding * 0.1) : 0;
+        const totalAmount = afterRounding + vatAmount;
 
         // ایجاد پیش‌فاکتور
         const { data: proforma, error: pErr } = await supabase
@@ -180,6 +187,7 @@ export async function createProformaAction(prevState, formData) {
                 title,
                 amount: totalAmount,
                 vat: canPrice ? vat : false,
+                rounding_adjustment: roundingAmount,
                 status: "pending",
                 created_by: profile.id,
             })
@@ -204,6 +212,11 @@ export async function createProformaAction(prevState, formData) {
             await supabase.from("proformas").delete().eq("id", proforma.id);
             return fail("خطا در ذخیره‌ی آیتم‌ها.");
         }
+
+        await supabase
+            .from("proformas")
+            .update({ amount: totalAmount })
+            .eq("id", proforma.id);
 
         revalidatePath("/dashboard/proforma");
 

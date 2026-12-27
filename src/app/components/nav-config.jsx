@@ -3,10 +3,9 @@ import { BiMessage, BiSolidMessage } from "react-icons/bi";
 import { BsSearch } from "react-icons/bs";
 import {
     FaClipboardCheck,
-    FaFileInvoice,
     FaRegStar,
     FaStar,
-    FaUserPlus,
+    FaUserPlus
 } from "react-icons/fa";
 import { FiUserPlus } from "react-icons/fi";
 import { GoDotFill, GoHome, GoHomeFill } from "react-icons/go";

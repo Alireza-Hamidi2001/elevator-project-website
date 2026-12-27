@@ -46,7 +46,6 @@ export default async function UserDetailPage({ params }) {
                     </Link>
                 </header>
 
-                {/* هر بخش جداگانه stream می‌شود — fallback اختصاصی */}
                 <Suspense fallback={<UserInfoSkeleton />}>
                     <UserInfo userId={id} />
                 </Suspense>

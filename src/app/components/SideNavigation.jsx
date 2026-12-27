@@ -6,7 +6,7 @@ import Logo from "./Logo";
 import Theme from "./Theme";
 import LogoutButton from "./LogoutButton";
 import NavList from "./NavList";
-import MobileMenu from "./MobileMenu";
+import MobileMenu from "./DashboardMobileMenu";
 
 function SideNavigation({ role, badges = {} }) {
     const links = navItems.filter((item) => item.roles.includes(role));

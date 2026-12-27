@@ -31,7 +31,6 @@ export default function ProformaMenu({
         clearTimeout(closeTimer.current);
         const rect = triggerRef.current.getBoundingClientRect();
 
-        // موقعیت: زیر trigger، یا بالا اگه جا نبود
         const estimatedHeight = 220; // ارتفاع تقریبی popover
         const top =
             rect.bottom + 8 + estimatedHeight > window.innerHeight

@@ -47,6 +47,7 @@ const emptyItem = () => ({
     item_type: "",
     title: "",
     quantity: "1",
+    unit: "",
     unit_price: "",
     discount: "",
 });
@@ -133,6 +134,7 @@ function ItemRow({
 }) {
     const typeErr = errors[`item_${index}_type`];
     const quantityErr = errors[`item_${index}_quantity`];
+    const unitErr = errors[`item_${index}_unit`];
     const priceErr = errors[`item_${index}_unit_price`];
     const discountErr = errors[`item_${index}_discount`];
 
@@ -168,6 +170,7 @@ function ItemRow({
                 </button>
             </div>
 
+            {/* ── سطر اول: نوع + تعداد + واحد + قیمت + تخفیف + حذف ── */}
             {/* نوع */}
             <Field
                 errorKey={`item_${index}_type`}
@@ -190,24 +193,6 @@ function ItemRow({
                 />
             </Field>
 
-            {/* عنوان */}
-            <Field
-                errorKey={`item_${index}_title`}
-                htmlFor={`item_title_${index}`}
-                label="عنوان"
-                optional
-                className="col-span-2 sm:col-span-3"
-            >
-                <input
-                    id={`item_title_${index}`}
-                    type="text"
-                    name={`item_title_${index}`}
-                    value={item.title}
-                    onChange={(e) => onChange(index, "title", e.target.value)}
-                    className={inputCls(false)}
-                />
-            </Field>
-
             {/* تعداد */}
             <Field
                 errorKey={`item_${index}_quantity`}
@@ -215,7 +200,7 @@ function ItemRow({
                 label="تعداد"
                 required
                 error={quantityErr}
-                className="sm:col-span-1"
+                className="sm:col-span-2"
             >
                 <input
                     id={`item_quantity_${index}`}
@@ -227,6 +212,25 @@ function ItemRow({
                         onChange(index, "quantity", e.target.value)
                     }
                     className={inputCls(quantityErr, "text-center")}
+                />
+            </Field>
+
+            {/* واحد */}
+            <Field
+                errorKey={`item_${index}_unit`}
+                htmlFor={`item_unit_${index}`}
+                label="واحد"
+                optional
+                error={unitErr}
+                className="sm:col-span-2"
+            >
+                <input
+                    id={`item_unit_${index}`}
+                    type="text"
+                    name={`item_unit_${index}`}
+                    value={item.unit}
+                    onChange={(e) => onChange(index, "unit", e.target.value)}
+                    className={`${inputCls(unitErr, "text-center")} text-[0.6rem]`}
                 />
             </Field>
 
@@ -278,10 +282,10 @@ function ItemRow({
                 </>
             )}
 
-            {/* حذف دسکتاپ */}
+            {/* حذف دسکتاپ — هم‌ردیف با سطر اول */}
             <div
                 className={`hidden sm:flex sm:items-end sm:justify-end sm:pt-[22px] ${
-                    canPrice ? "sm:col-span-1" : "sm:col-span-3"
+                    canPrice ? "sm:col-span-1" : "sm:col-span-7"
                 }`}
             >
                 <button
@@ -296,6 +300,24 @@ function ItemRow({
                     <FaTrashAlt className="h-4 w-4" />
                 </button>
             </div>
+
+            {/* ── سطر دوم: عنوان (تمام عرض) ── */}
+            <Field
+                errorKey={`item_${index}_title`}
+                htmlFor={`item_title_${index}`}
+                label="عنوان"
+                optional
+                className="col-span-2 sm:col-span-12"
+            >
+                <input
+                    id={`item_title_${index}`}
+                    type="text"
+                    name={`item_title_${index}`}
+                    value={item.title}
+                    onChange={(e) => onChange(index, "title", e.target.value)}
+                    className={inputCls(false)}
+                />
+            </Field>
         </div>
     );
 }
@@ -335,6 +357,7 @@ export default function ProformaForm({
     const [items, setItems] = useState([emptyItem()]);
     const [errors, setErrors] = useState({});
     const [vat, setVat] = useState(false);
+    const [rounding, setRounding] = useState("");
 
     // ✅ محاسبه: (unit_price - discount) × quantity
     const itemsSum = items.reduce(
@@ -347,8 +370,10 @@ export default function ProformaForm({
             ),
         0,
     );
-    const vatAmount = vat ? Math.round(itemsSum * 0.1) : 0;
-    const totalAmount = itemsSum + vatAmount;
+    const roundingAmount = Math.max(0, Number(rounding || 0));
+    const afterRounding = Math.max(0, itemsSum - roundingAmount);
+    const vatAmount = vat ? Math.round(afterRounding * 0.1) : 0;
+    const totalAmount = afterRounding + vatAmount;
 
     function updateItem(index, field, value) {
         setItems((prev) =>
@@ -404,7 +429,6 @@ export default function ProformaForm({
 
                 const up = Number(it.unit_price || 0);
                 const disc = Number(it.discount || 0);
-                // ✅ تخفیف > قیمت واحد
                 if (disc > up) {
                     errs[`item_${i}_discount`] = "تخفیف بیشتر از قیمت واحد است";
                 }
@@ -452,6 +476,7 @@ export default function ProformaForm({
                 setItems([emptyItem()]);
                 setErrors({});
                 setVat(false);
+                setRounding("");
                 router.push("/dashboard/proforma");
             } else {
                 toast.error(state.message);
@@ -584,7 +609,7 @@ export default function ProformaForm({
                     <button
                         type="button"
                         onClick={addItem}
-                        className="flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-sm border border-dashed border-blue-500/50 text-sm font-medium text-blue-600 outline-none transition-all duration-200 hover:bg-blue-50/60 focus-visible:ring-4 focus-visible:ring-blue-500/20 dark:text-blue-400 dark:hover:bg-blue-500/10"
+                        className="flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-sm border border-dashed border-blue-500/50 bg-blue-50/60 text-sm text-blue-600 outline-none transition-all duration-200 hover:bg-blue-100/60 focus-visible:ring-4 focus-visible:ring-blue-500/20 dark:text-blue-400 dark:bg-blue-500/10 dark:hover:bg-blue-500/15"
                     >
                         <FaPlus className="h-3 w-3" />
                         افزودن سطر
@@ -621,9 +646,6 @@ export default function ProformaForm({
                                 <p className="text-sm font-medium text-night-900 dark:text-cream-50">
                                     مشمول ارزش افزوده (۱۰٪)
                                 </p>
-                                {/* <p className="mt-0.5 text-[11px] text-night-700/60 dark:text-cream-50/60">
-                                    اگه تیک بخوره، ۱۰٪ به مبلغ کل اضافه می‌شه
-                                </p> */}
                             </div>
                             {vat && (
                                 <span className="text-sm font-bold text-amber-800 dark:text-amber-300">
@@ -637,11 +659,62 @@ export default function ProformaForm({
 
             {/* نوار پایین */}
             <div className="sticky z-40 -mx-3 border-t border-night-700/10 bg-white/85 px-3 py-2.5 backdrop-blur-md dark:border-cream-50/10 dark:bg-night-900/85 sm:mx-0 sm:rounded-lg sm:border sm:px-5">
+                {canPrice && (
+                    <div className="mb-2 flex flex-col gap-1.5 border-b border-night-700/10 pb-2 dark:border-cream-50/10">
+                        <div className="flex items-center justify-between gap-2 text-xs">
+                            <span className="text-night-700/60 dark:text-cream-50/60">
+                                جمع آیتم‌ها
+                            </span>
+                            <span className="font-medium">
+                                {itemsSum.toLocaleString("fa-IR")} ریال
+                            </span>
+                        </div>
+                        <div className="flex items-center justify-between gap-2">
+                            <label
+                                htmlFor="rounding_adjustment"
+                                className="text-xs text-night-700/60 dark:text-cream-50/60"
+                            >
+                                کسر می‌گردد (ریال)
+                            </label>
+                            <div className="w-32">
+                                <MoneyInput
+                                    id="rounding_adjustment"
+                                    name="rounding_adjustment"
+                                    value={rounding}
+                                    onChange={(v) => setRounding(v)}
+                                    className={inputCls(
+                                        false,
+                                        "!h-8 !text-xs text-center",
+                                    )}
+                                />
+                            </div>
+                        </div>
+                        <div className="flex items-center justify-between gap-2 text-xs">
+                            <span className="text-night-700/60 dark:text-cream-50/60">
+                                پس از کسر
+                            </span>
+                            <span className="font-medium">
+                                {afterRounding.toLocaleString("fa-IR")} ریال
+                            </span>
+                        </div>
+                        {vat && (
+                            <div className="flex items-center justify-between gap-2 text-xs">
+                                <span className="text-night-700/60 dark:text-cream-50/60">
+                                    ارزش افزوده (۱۰٪)
+                                </span>
+                                <span className="font-medium">
+                                    {vatAmount.toLocaleString("fa-IR")} ریال
+                                </span>
+                            </div>
+                        )}
+                    </div>
+                )}
+
                 <div className="flex items-center justify-between gap-3">
                     {canPrice && (
                         <div className="flex min-w-0 flex-col">
                             <span className="text-[11px] text-night-700/60 dark:text-cream-50/60">
-                                جمع کل
+                                مبلغ نهایی
                             </span>
                             <output
                                 aria-live="polite"
@@ -649,13 +722,6 @@ export default function ProformaForm({
                             >
                                 {totalAmount.toLocaleString("fa-IR")} ریال
                             </output>
-                            {vat && (
-                                <span className="text-[10px] text-night-700/60 dark:text-cream-50/60">
-                                    (با ارزش افزوده:{" "}
-                                    {itemsSum.toLocaleString("fa-IR")} +{" "}
-                                    {vatAmount.toLocaleString("fa-IR")})
-                                </span>
-                            )}
                         </div>
                     )}
 

@@ -26,8 +26,8 @@ function FieldSkeleton({ labelWidth = 80, controlHeight = 44 }) {
 function ItemRowSkeleton() {
     return (
         <div className="grid grid-cols-2 items-start gap-x-2 gap-y-2 rounded-sm border border-night-700/10 bg-cream-50/60 p-2.5 dark:border-cream-50/10 dark:bg-night-800/40 sm:grid-cols-12 sm:p-3">
-            {/* نوع — sm:col-span-3 */}
-            <div className="flex min-w-0 flex-col gap-1 sm:col-span-3">
+            {/* نوع — sm:col-span-2 */}
+            <div className="col-span-full flex min-w-0 flex-col gap-1 sm:col-span-2">
                 <Skeleton
                     variant="text"
                     width={40}
@@ -42,8 +42,8 @@ function ItemRowSkeleton() {
                 <div className="min-h-[16px]" />
             </div>
 
-            {/* مبلغ — sm:col-span-3 */}
-            <div className="flex min-w-0 flex-col gap-1 sm:col-span-3">
+            {/* عنوان — col-span-2 sm:col-span-3 */}
+            <div className="col-span-2 flex min-w-0 flex-col gap-1 sm:col-span-3">
                 <Skeleton
                     variant="text"
                     width={50}
@@ -58,8 +58,56 @@ function ItemRowSkeleton() {
                 <div className="min-h-[16px]" />
             </div>
 
-            {/* عنوان — col-span-2 sm:col-span-5 */}
-            <div className="col-span-2 flex min-w-0 flex-col gap-1 sm:col-span-5">
+            {/* تعداد — sm:col-span-1 */}
+            <div className="flex min-w-0 flex-col gap-1 sm:col-span-1">
+                <Skeleton
+                    variant="text"
+                    width={40}
+                    height={12}
+                />
+                <Skeleton
+                    variant="rect"
+                    width="100%"
+                    height={44}
+                    className="rounded-sm"
+                />
+                <div className="min-h-[16px]" />
+            </div>
+
+            {/* واحد — sm:col-span-1 */}
+            <div className="flex min-w-0 flex-col gap-1 sm:col-span-1">
+                <Skeleton
+                    variant="text"
+                    width={40}
+                    height={12}
+                />
+                <Skeleton
+                    variant="rect"
+                    width="100%"
+                    height={44}
+                    className="rounded-sm"
+                />
+                <div className="min-h-[16px]" />
+            </div>
+
+            {/* قیمت واحد — sm:col-span-2 */}
+            <div className="flex min-w-0 flex-col gap-1 sm:col-span-2">
+                <Skeleton
+                    variant="text"
+                    width={50}
+                    height={12}
+                />
+                <Skeleton
+                    variant="rect"
+                    width="100%"
+                    height={44}
+                    className="rounded-sm"
+                />
+                <div className="min-h-[16px]" />
+            </div>
+
+            {/* تخفیف — sm:col-span-2 */}
+            <div className="flex min-w-0 flex-col gap-1 sm:col-span-2">
                 <Skeleton
                     variant="text"
                     width={50}
