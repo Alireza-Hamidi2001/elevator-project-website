@@ -409,22 +409,22 @@ export function printProforma(proforma, items = []) {
                     <div class="bank-row">
                         <span class="strong">بانک پاسارگاد</span> بنام
                         <span class="strong">درخشان آبادیس آسانبر</span><br/>
-                        شماره شبا: <span class="en">${toFa(
-                            "IR6405 7010 0711 0146 2208 5001",
+                        شماره شبا: <span dir="ltr" class="en">${toFa(
+                            "IR   6405    7010    0711    0146    2208    5001",
                         )}</span><br/>
-                        شماره کارت: <span class="en">${toFa(
-                            "5022 2988 0055 0165",
+                        شماره کارت: <span dir="ltr" class="en">${toFa(
+                            "5022   2988   0055   0165",
                         )}</span>
                     </div>
                     <div class="bank-sep"></div>
                     <div class="bank-row">
                         <span class="strong">بانک رسالت</span> بنام
                         <span class="strong">بهزاد حمیدی</span><br/>
-                        شماره شبا: <span class="en">${toFa(
-                            "IR7207 0000 1000 1190 8422 6001",
+                        شماره شبا: <span dir="ltr" class="en">${toFa(
+                            "IR   7207    0000    1000    1190    8422    6001",
                         )}</span><br/>
-                        شماره کارت: <span class="en">${toFa(
-                            "5041 7210 9723 0602",
+                        شماره کارت: <span dir="ltr" class="en">${toFa(
+                            "5041   7210   9723   0602",
                         )}</span>
                     </div>
                 </div>

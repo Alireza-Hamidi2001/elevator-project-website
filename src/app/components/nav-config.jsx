@@ -96,7 +96,7 @@ export const navItems = [
         name: "پیش‌فاکتور",
         icon: GoDotFill,
         iconActive: GoDotFill,
-        roles: ["admin", "CommercialSpecialist"],
+        roles: ["admin", "CommercialSpecialist", "MaintenanceSpecialist"],
         children: [
             {
                 name: "لیست پیش‌فاکتورها",

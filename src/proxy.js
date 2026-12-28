@@ -7,7 +7,10 @@ const ROUTE_ROLES = [
     { path: "/dashboard/users", roles: ["admin", "CommercialSpecialist"] },
     { path: "/dashboard/register", roles: ["admin", "CommercialSpecialist"] },
     { path: "/dashboard/contracts", roles: ["admin", "CommercialSpecialist"] },
-    { path: "/dashboard/proforma", roles: ["admin", "CommercialSpecialist"] },
+    {
+        path: "/dashboard/proforma",
+        roles: ["admin", "CommercialSpecialist", "MaintenanceSpecialist"],
+    },
     { path: "/dashboard/receipts", roles: ["admin", "CommercialSpecialist"] },
     {
         path: "/dashboard/ticketInbox",
