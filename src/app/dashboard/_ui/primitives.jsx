@@ -159,18 +159,22 @@ export function Card({
             <header className="mb-4 flex items-start justify-between gap-3">
                 <div className="min-w-0">
                     <h3
-                        className={`flex items-center gap-2 text-base font-bold leading-6 ${STRONG}`}
+                        className={`flex items-center gap-2 text-base leading-6 ${STRONG}`}
                     >
                         {Icon && (
-                            <Icon
-                                className="h-4 w-4 shrink-0 text-amber-800 dark:text-amber-300"
-                                aria-hidden="true"
-                            />
+                            <div className="flex justify-center items-center border border-amber-800/30 dark:border-white/30 w-9 h-9 bg-cream-100 dark:bg-night-700 rounded-full text-xs">
+                                <Icon
+                                    className="shrink-0 w-4 h-4"
+                                    aria-hidden="true"
+                                />
+                            </div>
                         )}
-                        <span className="truncate text-[0.8rem]">{title}</span>
+                        <span className="truncate text-[1rem]">{title}</span>
                     </h3>
                     {hint && (
-                        <p className={`mt-0.5 text-xs leading-4 ${MUTED}`}>
+                        <p
+                            className={`mt-0.5 text-[0.7rem] leading-5 ${MUTED}`}
+                        >
                             {hint}
                         </p>
                     )}
@@ -250,7 +254,7 @@ export function StatTile({
     const body = (
         <>
             <div
-                className={`hidden sm:flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${t.soft} ${t.text}`}
+                className={`hidden sm:flex flex justify-center items-center border border-amber-800/30 dark:border-white/30 w-11 h-11 bg-cream-100 dark:bg-night-700 rounded-xl text-xs ${t.soft} ${t.text}`}
             >
                 <Icon
                     className="h-5 w-5"
@@ -258,7 +262,7 @@ export function StatTile({
                 />
             </div>
             <div className="min-w-0 flex-1">
-                <p className={`truncate text-[11px] sm:text-xs ${MUTED}`}>
+                <p className={`truncate text-[0.6rem] sm:text-xs ${MUTED}`}>
                     {label}
                 </p>
                 <p

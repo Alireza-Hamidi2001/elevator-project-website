@@ -95,7 +95,6 @@ export default function ReceiptFormSkeleton() {
                         </div>
                     </div>
 
-                    {/* توضیحات textarea rows={3} */}
                     <FieldSkeleton
                         labelWidth={50}
                         controlHeight={96}

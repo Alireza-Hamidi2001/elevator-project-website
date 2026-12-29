@@ -35,7 +35,7 @@ export function DonutChart({
                     cy="50"
                     r={R}
                     fill="none"
-                    strokeWidth="11"
+                    strokeWidth="5"
                     className="stroke-night-700/10 dark:stroke-cream-50/10"
                 />
                 {live.map((s, i) => {
@@ -50,7 +50,7 @@ export function DonutChart({
                             r={R}
                             fill="none"
                             stroke={s.color}
-                            strokeWidth="11"
+                            strokeWidth="5"
                             strokeDasharray={`${len} ${C - len}`}
                             strokeDashoffset={-offset}
                             className="dash-donut"

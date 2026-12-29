@@ -57,7 +57,7 @@ export default function ListSearch({
     return (
         <div
             dir="rtl"
-            className={`group relative w-full transition-[max-width] duration-500 ease-out motion-reduce:transition-none ${
+            className={`group relative w-full mx-auto sm:mx-0 transition-[max-width] duration-500 ease-out motion-reduce:transition-none ${
                 value ? "max-w-md" : "max-w-xs focus-within:max-w-md"
             }`}
         >
@@ -70,10 +70,10 @@ export default function ListSearch({
                 onChange={(e) => setValue(e.target.value)}
                 placeholder={placeholder}
                 aria-label={placeholder}
-                className="relative h-9 w-full rounded-full border border-night-700/10 bg-white pe-12 ps-14 text-xs text-night-900 shadow-sm outline-none transition-colors duration-300 placeholder:text-night-700/40 hover:border-night-700/30 focus:border-night-700/50 dark:border-white/20 dark:bg-night-800 dark:text-cream-50 dark:placeholder:text-cream-50/40 dark:hover:border-white/30 dark:focus:border-white/50"
+                className="relative h-9 w-full rounded-full border border-night-700/10 bg-white pe-12 ps-14 text-xs text-night-900 shadow-sm outline-none transition-colors duration-300 placeholder:text-night-700/40 hover:border-night-700/30 focus:border-night-700/50 dark:border-white/20 dark:bg-night-800 dark:text-cream-50 dark:placeholder:text-cream-50/40 dark:hover:border-white/30 dark:focus:border-white/40"
             />
 
-            <span className="pointer-events-none absolute start-1.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-amber-800/10 text-amber-800 transition-colors duration-300 group-focus-within:bg-amber-800 group-focus-within:text-cream-50 dark:bg-amber-800/30 dark:text-amber-200">
+            <span className="flex items-center justify-center border border-amber-800/30 dark:border-white/30 w-7 h-7 bg-cream-100 dark:bg-night-700 rounded-full text-xs pointer-events-none absolute start-1.5 top-1/2 -translate-y-1/2 transition-colors duration-300 group-focus-within:bg-amber-800 group-focus-within:text-cream-50">
                 <FaSearch className="h-3 w-3 transition-transform duration-500 group-focus-within:rotate-[360deg] motion-reduce:transition-none" />
             </span>
 

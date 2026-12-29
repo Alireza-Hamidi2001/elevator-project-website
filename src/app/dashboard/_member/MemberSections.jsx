@@ -14,6 +14,7 @@ import {
     FaReceipt,
     FaTools,
     FaWallet,
+    FaWpforms,
 } from "react-icons/fa";
 import PersianNumber from "@/app/components/PersianNumber";
 import { formatDate } from "@/_lib/jalali";
@@ -43,6 +44,8 @@ import {
     nfCompact,
 } from "../_ui/primitives";
 import { DonutChart, Legend } from "../_ui/charts";
+import { IoReceipt } from "react-icons/io5";
+import Test from "../_staff/test";
 
 const CONTRACT_TONE = {
     ok: "ok",
@@ -149,13 +152,13 @@ export async function MemberStat({ kind, userId }) {
                 <StatTile
                     icon={FaFileInvoiceDollar}
                     tone={pendingProformas.count > 0 ? "warning" : "ok"}
-                    label="پیش‌فاکتور در انتظار"
+                    label="پیش‌فاکتور"
                     value={pendingProformas.count}
                     href={ROUTES.myProformas}
                     sub={
                         pendingProformas.count > 0
-                            ? "برای تأیید یا رد وارد شوید"
-                            : "موردی در انتظار شما نیست"
+                            ? "برای دیدن جزییات کلیک کنید"
+                            : "موردی برای نمایش وجود ندارد"
                     }
                 />
             );
@@ -353,7 +356,7 @@ export async function AccountCard({ userId }) {
                   key: "balance",
                   label: "مانده",
                   value: balance,
-                  color: TONES.warning.hex,
+                  color: TONES.danger.hex,
               },
     ];
 
@@ -381,7 +384,7 @@ export async function AccountCard({ userId }) {
                                 key: "rest",
                                 label: "مانده",
                                 value: Math.max(0, balance),
-                                color: TONES.warning.hex,
+                                color: TONES.danger.hex,
                             },
                         ]}
                         centerValue={pct}
@@ -408,18 +411,18 @@ export async function MemberProformasCard({ userId }) {
 
     return (
         <Card
-            title="پیش‌فاکتورهای در انتظار"
-            hint="منتظر تأیید یا رد شما هستند"
-            icon={FaFileInvoiceDollar}
+            title="پیش‌فاکتورهای شما"
+            hint="لیست پیش فاکتورهای شما"
+            icon={FaWpforms}
             action={<SeeAll href={ROUTES.myProformas} />}
         >
             {items.length === 0 ? (
                 <EmptyState icon={FaCheckCircle}>
-                    پیش‌فاکتوری در انتظار شما نیست.
+                    پیش فاکتور تایید شده ای برای شما ثبت نشده است.
                 </EmptyState>
             ) : (
                 <>
-                    <ul className="space-y-2">
+                    <ul className="space-y-2 max-h-80 overflow-y-auto">
                         {items.map((p) => (
                             <li key={p.id}>
                                 <Link
@@ -477,7 +480,7 @@ export async function ReceiptsCard({ userId }) {
         <Card
             title="آخرین پرداخت‌ها"
             hint="وصولی‌های ثبت‌شده برای قراردادهای شما"
-            icon={FaReceipt}
+            icon={IoReceipt}
             action={<SeeAll href={ROUTES.myReceipts} />}
         >
             {ov.receipts.length === 0 ? (
@@ -485,7 +488,7 @@ export async function ReceiptsCard({ userId }) {
                     هنوز پرداختی ثبت نشده است.
                 </EmptyState>
             ) : (
-                <ul className="space-y-2">
+                <ul className="space-y-2 max-h-80 overflow-y-auto">
                     {ov.receipts.map((r) => (
                         <li
                             key={r.id}

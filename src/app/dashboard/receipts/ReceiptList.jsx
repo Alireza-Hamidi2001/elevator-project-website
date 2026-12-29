@@ -81,7 +81,7 @@ export default async function ReceiptList({ searchParams }) {
 
     return (
         <div className="space-y-3 sm:space-y-4">
-            <p className="w-fit rounded-full px-3 py-1 text-sm border border-amber-800/50 bg-amber-800/10 dark:bg-amber-800/30 text-amber-600 dark:text-amber-400">
+            <p className="w-fit rounded-full mx-auto sm:mx-0 px-2 sm:px-3 py-1 text-xs sm:text-sm border border-amber-800/50 bg-amber-800/10 dark:bg-amber-800/30 text-amber-600 dark:text-amber-400">
                 مجموع {total.toLocaleString("fa-IR")} وصولی
             </p>
 

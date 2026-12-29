@@ -23,7 +23,6 @@ function fail(scope, error) {
    ادمین / کارشناس بازرگانی
    ══════════════════════════════════════════════ */
 
-/** کاربران + قراردادها + پیش‌فاکتورها + مطالبات — یک RPC */
 export const getStaffOverview = cache(async () => {
     const supabase = await getSupabase();
     const { data, error } = await supabase.rpc("dashboard_overview", {
@@ -66,7 +65,6 @@ export const getStaffOverview = cache(async () => {
     };
 });
 
-/** گزارش مالی یک سال شمسی: ۱۲ ماه + روش‌های پرداخت */
 export const getStaffFinance = cache(async (year) => {
     const supabase = await getSupabase();
     const { from, to } = jalaliYearRange(year);
@@ -166,32 +164,30 @@ export const getMemberOverview = cache(async (userId) => {
     if (!userId) return null;
     const supabase = await getSupabase();
 
-    const [contracts, pending, pendingCount, receipts] = await Promise.all([
+    const [contracts, proformas, proformasCount, receipts] = await Promise.all([
         supabase
             .from("contracts")
             .select(
                 `id, contract_number, status, start_date, end_date,
-                 paid:contract_paid, balance:contract_balance`,
+                     paid:contract_paid, balance:contract_balance`,
             )
             .eq("user_id", userId)
             .order("created_at", { ascending: false }),
         supabase
             .from("proformas")
-            .select("id, proforma_number, title, amount, created_at")
+            .select("id, proforma_number, title, amount, status, created_at")
             .eq("user_id", userId)
-            .eq("status", "pending")
             .order("created_at", { ascending: false })
             .limit(4),
         supabase
             .from("proformas")
             .select("*", { count: "exact", head: true })
-            .eq("user_id", userId)
-            .eq("status", "pending"),
+            .eq("user_id", userId),
         supabase
             .from("receipts")
             .select(
                 `id, amount, payment_date, method,
-                 contracts:contract_id!inner(contract_number, user_id)`,
+                     contracts:contract_id!inner(contract_number, user_id)`,
             )
             .eq("contracts.user_id", userId)
             .order("payment_date", { ascending: false })
@@ -200,15 +196,14 @@ export const getMemberOverview = cache(async (userId) => {
 
     const firstError =
         contracts.error ||
-        pending.error ||
-        pendingCount.error ||
+        proformas.error ||
+        proformasCount.error ||
         receipts.error;
     if (firstError) return fail("getMemberOverview", firstError);
 
     const today = todayISO();
     const rows = contracts.data ?? [];
 
-    // قرارداد جاری: فعال‌ها (نزدیک‌ترین پایان) → پیش‌نویس → منقضی (تازه‌ترین) → لغوشده
     const sorted = [...rows].sort((a, b) => {
         const pa = CONTRACT_PRIORITY[a.status] ?? 9;
         const pb = CONTRACT_PRIORITY[b.status] ?? 9;
@@ -230,9 +225,11 @@ export const getMemberOverview = cache(async (userId) => {
         current: sorted[0] ? describeContract(sorted[0], today) : null,
         otherContracts: Math.max(0, rows.length - 1),
         billing: { debt: paid + balance, paid, balance },
+        // نام pendingProformas برای سازگاری با MemberSections نگه داشته شد،
+        // ولی محتوا همه‌ی پیش‌فاکتورها با هر وضعیتی است.
         pendingProformas: {
-            count: pendingCount.count ?? 0,
-            items: pending.data ?? [],
+            count: proformasCount.count ?? 0,
+            items: proformas.data ?? [],
         },
         receipts: receipts.data ?? [],
     };

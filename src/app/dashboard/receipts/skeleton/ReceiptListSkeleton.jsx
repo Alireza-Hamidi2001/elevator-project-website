@@ -87,7 +87,7 @@ function PaginationSkeleton() {
     );
 }
 
-export default function ReceiptListSkeleton({ rows = 10 }) {
+export default function ReceiptListSkeleton({ rows = 3 }) {
     return (
         <div className="space-y-3 sm:space-y-4">
             {/* شمارنده */}

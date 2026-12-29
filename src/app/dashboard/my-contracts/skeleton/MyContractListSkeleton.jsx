@@ -65,7 +65,7 @@ function ContractCardSkeleton() {
     );
 }
 
-export default function MyContractListSkeleton({ rows = 4 }) {
+export default function MyContractListSkeleton({ rows = 3 }) {
     return (
         <div className="space-y-3 sm:space-y-4">
             {Array.from({ length: rows }).map((_, i) => (
