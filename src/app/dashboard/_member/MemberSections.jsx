@@ -564,10 +564,12 @@ export function ProfileInfoCard({ profile }) {
                         key={label}
                         className={`${INNER} flex items-start gap-3 p-3`}
                     >
-                        <Icon
-                            className="mt-1 h-4 w-4 shrink-0 text-amber-800 dark:text-amber-300"
-                            aria-hidden="true"
-                        />
+                        <div className="flex justify-center items-center w-6 h-6 bg-cream-100 dark:bg-night-700 border border-amber-800/30 dark:border-white/30 rounded-sm ">
+                            <Icon
+                                className={`text-[0.7rem]`}
+                                aria-hidden="true"
+                            />
+                        </div>
                         <div className="min-w-0 flex-1">
                             <dt className={`text-xs ${MUTED}`}>{label}</dt>
                             <dd
