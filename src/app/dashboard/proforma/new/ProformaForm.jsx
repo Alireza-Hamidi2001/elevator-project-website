@@ -790,7 +790,7 @@ export default function ProformaForm({
                 {/* آیتم‌ها */}
                 <section className="flex flex-col gap-2.5 rounded-lg border border-night-700/10 bg-white p-3.5 dark:border-cream-50/10 dark:bg-night-900 sm:p-5">
                     <div className="flex items-center gap-2">
-                        <p className="flex items-center justify-center w-6 h-6 bg-cream-200 dark:bg-night-700 rounded-full text-xs">
+                        <p className="flex items-center justify-center border border-amber-800/30 dark:border-white/30 w-7 h-7 bg-cream-100 dark:bg-night-700 rounded-full text-xs">
                             2
                         </p>
                         <div className="flex w-full items-center justify-between">
@@ -859,7 +859,7 @@ export default function ProformaForm({
                 {/* ارزش افزوده — همیشه نمایش، برای غیر canPrice غیرفعال */}
                 <section className="flex flex-col gap-2.5 rounded-lg border border-night-700/10 bg-white p-3.5 dark:border-cream-50/10 dark:bg-night-900 sm:p-5">
                     <div className="flex items-center gap-2">
-                        <p className="flex items-center justify-center w-6 h-6 bg-cream-200 dark:bg-night-700 rounded-full text-xs">
+                        <p className="flex items-center justify-center border border-amber-800/30 dark:border-white/30 w-7 h-7 bg-cream-100 dark:bg-night-700 rounded-full text-xs">
                             3
                         </p>
                         <h2 className="text-lg text-night-900 dark:text-cream-50">
