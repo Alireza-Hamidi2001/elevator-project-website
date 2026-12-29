@@ -5,15 +5,12 @@ import { RECEIPT_ALLOWED_CONTRACT_STATUSES } from "@/_lib/receipt";
 
 const OPTIONS_LIMIT = 500;
 
-/**
- * لیست وصولی‌ها (صفحه‌بندی‌شده) — یک کوئری واحد با قرارداد، مشتری و ثبت‌کننده.
- * دسترسی را RLS تعیین می‌کند: مدیر/کارشناس بازرگانی همه، کاربر عادی فقط وصولی‌های قراردادهای خودش.
- */
 export async function getReceipts({
     page = 1,
     limit = 10,
     contractId = null,
     method = null,
+    bank = null,
     q = null,
 } = {}) {
     const supabase = await getSupabase();
@@ -22,7 +19,7 @@ export async function getReceipts({
     let query = supabase
         .from("receipts")
         .select(
-            `id, contract_id, amount, payment_date, method, note, created_at,
+            `id, contract_id, amount, payment_date, method, bank, note, created_at,
              creator:created_by(first_name, last_name),
              contracts:contract_id(
                  contract_number, status,
@@ -36,6 +33,7 @@ export async function getReceipts({
 
     if (contractId) query = query.eq("contract_id", contractId);
     if (method) query = query.eq("method", method);
+    if (bank) query = query.eq("bank", bank);
 
     const { data, count, error } = await query;
     throwIfError(error, "getReceipts");
@@ -67,7 +65,6 @@ export async function getReceipts({
     };
 }
 
-
 export async function getReceiptContractOptions() {
     const supabase = await getSupabase();
 
@@ -88,14 +85,11 @@ export async function getReceiptContractOptions() {
     return data ?? [];
 }
 
-/**
- * ثبت وصولی از طریق تابع اتمیک create_receipt.
- * خطاها برگردانده می‌شوند (نه throw) تا اکشن بتواند پیام فارسی دیتابیس را به کاربر نشان دهد.
- */
 export async function createReceiptRpc({
     contractId,
     amount,
     method,
+    bank = null,
     paymentDate = null,
     note = null,
 }) {
@@ -108,6 +102,7 @@ export async function createReceiptRpc({
         p_note: note,
     };
     if (paymentDate) args.p_payment_date = paymentDate;
+    if (bank) args.p_bank = bank;
 
     const { data, error } = await supabase.rpc("create_receipt", args).single();
 

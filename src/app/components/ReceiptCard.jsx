@@ -6,9 +6,11 @@ import {
     FaRegClock,
     FaFileContract,
     FaUser,
+    FaUniversity,
 } from "react-icons/fa";
 import {
     METHOD_LABELS,
+    BANK_LABELS,
     formatDay,
     formatTime,
     formatRial,
@@ -36,6 +38,9 @@ export default function ReceiptCard({
     customerName = null,
 }) {
     const methodLabel = METHOD_LABELS[receipt.method] ?? "—";
+    const bankLabel = receipt.bank
+        ? BANK_LABELS[receipt.bank] ?? receipt.bank
+        : null;
     const creator = fullName(receipt.creator);
 
     return (
@@ -59,8 +64,7 @@ export default function ReceiptCard({
                             <span className="truncate">
                                 {customerName ? (
                                     <p>
-                                        {customerName}-
-                                        {contractNumberLabel}
+                                        {customerName}-{contractNumberLabel}
                                     </p>
                                 ) : (
                                     contractNumberLabel || "بدون قرارداد"
@@ -73,6 +77,13 @@ export default function ReceiptCard({
                         <span className="inline-flex items-center gap-1 rounded-sm border border-emerald-600/40 bg-emerald-500/10 px-1.5 sm:px-2.5 sm:py-1 sm:text-[0.75rem] text-[0.6rem] text-emerald-700 dark:text-emerald-300">
                             {methodLabel}
                         </span>
+
+                        {bankLabel && (
+                            <span className="inline-flex items-center gap-1 rounded-sm border border-sky-600/40 bg-sky-500/10 px-1.5 sm:px-2.5 sm:py-1 sm:text-[0.75rem] text-[0.6rem] text-sky-700 dark:text-sky-300">
+                                <FaUniversity className="h-2.5 w-2.5" />
+                                {bankLabel}
+                            </span>
+                        )}
 
                         <span className="flex flex-col sm:gap-1 sm:text-[0.75rem] text-[0.6rem] text-night-700/70 dark:text-cream-50/60">
                             <span className="inline-flex items-center gap-1">
@@ -94,6 +105,14 @@ export default function ReceiptCard({
                         {formatRial(receipt.amount)}
                     </DetailItem>
                     <DetailItem label="روش پرداخت">{methodLabel}</DetailItem>
+                    {bankLabel && (
+                        <DetailItem label="بانک">
+                            <span className="inline-flex items-center gap-1.5">
+                                <FaUniversity className="h-3 w-3 opacity-60" />
+                                {bankLabel}
+                            </span>
+                        </DetailItem>
+                    )}
                     <DetailItem label="مربوط به">
                         {contractNumberLabel}
                     </DetailItem>

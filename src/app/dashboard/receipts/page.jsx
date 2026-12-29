@@ -36,7 +36,7 @@ export default function ReceiptsPage({ searchParams }) {
                     <ExportExcelButtonServer
                         href="/api/export/receipts"
                         searchParams={searchParams}
-                        paramsKeys={["q", "method", "contract"]}
+                        paramsKeys={["q", "method", "bank", "contract"]}
                     />
                 </div>
 

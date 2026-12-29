@@ -11,10 +11,20 @@ export const METHOD_LABELS = {
     transfer: "واریز / انتقال",
 };
 
+// بانک‌های مجاز برای وصولی
+export const RECEIPT_BANKS = ["pasargad", "resalat", "shahr", "other"];
+
+export const BANK_LABELS = {
+    pasargad: "بانک پاسارگاد",
+    resalat: "بانک رسالت",
+    shahr: "بانک شهر",
+    other: "سایر",
+};
+
 // قراردادهایی که می‌شود برایشان وصولی ثبت کرد
 export const RECEIPT_ALLOWED_CONTRACT_STATUSES = ["active", "finished"];
 
-// نقش‌هایی که اجازه‌ی ثبت وصولی دارند (RLS و تابع create_receipt هم همین را اعمال می‌کنند)
+// نقش‌هایی که اجازه‌ی ثبت وصولی دارند
 export const RECEIPT_MANAGER_ROLES = ["admin", "CommercialSpecialist"];
 
 const dayFormatter = new Intl.DateTimeFormat("fa-IR", {

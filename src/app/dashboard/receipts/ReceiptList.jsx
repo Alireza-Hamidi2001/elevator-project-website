@@ -5,6 +5,7 @@ import ReceiptCard from "@/app/components/ReceiptCard";
 import { getReceipts } from "@/_lib/services/receipt-service";
 import {
     RECEIPT_METHODS,
+    RECEIPT_BANKS,
     formatContractNumber,
     fullName,
 } from "@/_lib/receipt";
@@ -15,6 +16,7 @@ function pageHref(page, params) {
     const sp = new URLSearchParams();
     if (params?.contract) sp.set("contract", params.contract);
     if (params?.method) sp.set("method", params.method);
+    if (params?.bank) sp.set("bank", params.bank);
     if (page > 1) sp.set("page", String(page));
     const qs = sp.toString();
     return qs ? `/dashboard/receipts?${qs}` : "/dashboard/receipts";
@@ -52,6 +54,7 @@ export default async function ReceiptList({ searchParams }) {
     const method = RECEIPT_METHODS.includes(params?.method)
         ? params.method
         : null;
+    const bank = RECEIPT_BANKS.includes(params?.bank) ? params.bank : null;
     const q = typeof params?.q === "string" ? params.q.trim() || null : null;
 
     let result;
@@ -61,6 +64,7 @@ export default async function ReceiptList({ searchParams }) {
             limit: LIMIT,
             contractId,
             method,
+            bank,
             q,
         });
     } catch (error) {

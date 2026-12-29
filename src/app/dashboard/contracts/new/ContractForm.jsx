@@ -172,14 +172,11 @@ function Section({ step, title, description, children, className = "" }) {
             className={`rounded-lg border border-night-700/10 bg-white p-4 dark:border-cream-50/10 dark:bg-night-900 sm:p-6 ${className}`}
         >
             <header className="mb-5 flex items-start gap-3">
-                <span
-                    aria-hidden="true"
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-600/10 text-sm font-bold text-blue-600 dark:bg-blue-500/15 dark:text-blue-400"
-                >
+                <p className="flex items-center justify-center border border-amber-800/30 dark:border-white/30 w-7 h-7 bg-cream-100 dark:bg-night-700 rounded-full text-xs">
                     {step.toLocaleString("fa-IR")}
-                </span>
+                </p>
                 <div className="min-w-0">
-                    <h2 className="text-base font-bold leading-8 text-night-900 dark:text-cream-50">
+                    <h2 className="text-lg leading-8 text-night-900 dark:text-cream-50">
                         {title}
                     </h2>
                     {description && (
@@ -1105,7 +1102,7 @@ function ContractFormInner({ users, formAction, state, pending }) {
                         <button
                             type="button"
                             onClick={addEquipment}
-                            className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-sm border border-dashed border-blue-500/50 text-sm font-medium text-blue-600 outline-none transition-all duration-200 hover:bg-blue-50/60 focus-visible:ring-4 focus-visible:ring-blue-500/20 dark:text-blue-400 dark:hover:bg-blue-500/10"
+                            className="flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-sm border border-dashed border-blue-500/50 bg-blue-50/60 text-sm text-blue-600 outline-none transition-all duration-200 hover:bg-blue-100/60 focus-visible:ring-4 focus-visible:ring-blue-500/20 dark:text-blue-400 dark:bg-blue-500/10 dark:hover:bg-blue-500/15"
                         >
                             <FaPlus className="h-3 w-3" />
                             افزودن تجهیز

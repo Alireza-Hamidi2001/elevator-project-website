@@ -11,6 +11,12 @@ const METHOD_LABEL = {
     transfer: "واریز / انتقال",
 };
 
+const BANK_LABEL = {
+    pasargad: "بانک پاسارگاد",
+    resalat: "بانک رسالت",
+    shahr: "بانک شهر",
+};
+
 const persianDateTimeFormatter = new Intl.DateTimeFormat("fa-IR", {
     calendar: "persian",
     year: "numeric",
@@ -41,6 +47,7 @@ export async function GET(request) {
         const { searchParams } = new URL(request.url);
         const q = searchParams.get("q")?.trim() || "";
         const method = searchParams.get("method");
+        const bank = searchParams.get("bank");
         const contractId = searchParams.get("contract");
 
         const supabase = await getSupabase();
@@ -58,6 +65,7 @@ export async function GET(request) {
             .order("payment_date", { ascending: false });
 
         if (method) query = query.eq("method", method);
+        if (bank) query = query.eq("bank", bank);
         if (contractId) query = query.eq("contract_id", contractId);
 
         const { data, error } = await query;
@@ -100,6 +108,7 @@ export async function GET(request) {
             { header: "ردیف", key: "row", width: 6 },
             { header: "مبلغ\n(ریال)", key: "amount", width: 18 },
             { header: "روش پرداخت", key: "method", width: 15 },
+            { header: "بانک", key: "bank", width: 18 },
             { header: "شماره قرارداد", key: "contractNumber", width: 15 },
             { header: "نام مشتری", key: "customer", width: 20 },
             { header: "تاریخ پرداخت", key: "paymentDate", width: 18 },
@@ -108,7 +117,6 @@ export async function GET(request) {
             { header: "تاریخ ثبت", key: "createdAt", width: 18 },
         ];
 
-        // استایل هدر
         const headerRow = sheet.getRow(1);
         headerRow.height = 30;
         headerRow.eachCell((cell) => {
@@ -141,6 +149,7 @@ export async function GET(request) {
                 row: idx + 1,
                 amount: Number(r.amount ?? 0),
                 method: METHOD_LABEL[r.method] || r.method || "—",
+                bank: BANK_LABEL[r.bank] || r.bank || "—",
                 contractNumber: r.contracts?.contract_number ?? "—",
                 customer:
                     `${r.contracts?.profiles?.first_name ?? ""} ${
@@ -156,7 +165,6 @@ export async function GET(request) {
             });
         });
 
-        // zebra + border
         for (let i = 2; i <= sheet.rowCount; i++) {
             const row = sheet.getRow(i);
             row.height = 22;
@@ -186,7 +194,6 @@ export async function GET(request) {
                 };
             });
 
-            // ستون مبلغ
             const amountCell = row.getCell(2);
             amountCell.numFmt = "#,##0";
             amountCell.alignment = {

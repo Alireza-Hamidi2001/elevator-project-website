@@ -12,6 +12,8 @@ import ContractSearchSelect from "./ContractSearchSelect";
 import {
     METHOD_LABELS,
     RECEIPT_METHODS,
+    RECEIPT_BANKS,
+    BANK_LABELS,
     formatRial,
     getBalanceState,
 } from "@/_lib/receipt";
@@ -31,7 +33,6 @@ const inputCls = (error, extra = "") =>
             : "border-night-700/15 hover:border-night-700/30 focus:border-night-700/50 dark:border-white/20 dark:hover:border-white/30 dark:focus:border-white/50"
     } ${extra}`;
 
-// ارقام فارسی و عربی → لاتین، فقط رقم، حداکثر ۱۵ رقم (هم‌خوان با اکشن سرور)
 function sanitizeAmount(value) {
     return value
         .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
@@ -51,9 +52,9 @@ function Section({ step, title, children }) {
             <h2
                 className={`mb-5 flex items-center gap-3 text-base font-bold ${STRONG}`}
             >
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-600/10 text-sm font-bold text-blue-600 dark:bg-blue-500/15 dark:text-blue-400">
+                <p className="flex items-center justify-center border border-amber-800/30 dark:border-white/30 w-7 h-7 bg-cream-100 dark:bg-night-700 rounded-full text-xs">
                     {fa(step)}
-                </span>
+                </p>
                 {title}
             </h2>
             <div className="space-y-4">{children}</div>
@@ -87,7 +88,6 @@ function Field({ id, label, optional, error, hint, asSpan, children }) {
     );
 }
 
-// حلقه‌ی سبز: وصول‌شده، حلقه‌ی زرد: سهم مبلغی که الان وارد می‌شود
 function ProgressRing({ percent, nextPercent, empty }) {
     const arc = (value, color) => (
         <circle
@@ -154,9 +154,7 @@ function Row({ label, dot, children }) {
                 />
                 {label}
             </dt>
-            <dd className={`text-sm ${STRONG}`}>
-                {children}
-            </dd>
+            <dd className={`text-sm ${STRONG}`}>{children}</dd>
         </div>
     );
 }
@@ -170,6 +168,7 @@ export default function ReceiptForm({ contracts, initialContractId = "" }) {
     const [contractId, setContractId] = useState(initialContractId);
     const [amount, setAmount] = useState("");
     const [method, setMethod] = useState("");
+    const [bank, setBank] = useState("");
     const [paymentDate, setPaymentDate] = useState("");
     const [note, setNote] = useState("");
 
@@ -190,10 +189,8 @@ export default function ReceiptForm({ contracts, initialContractId = "" }) {
     const overLimit = canReceive && amountNum > balance;
     const remaining = canReceive ? balance - amountNum : null;
 
-    // مبنای ۱۰۰٪ مجموع پیش‌فاکتورهای تأییدشده است، نه مبلغ کل قرارداد
     const approved = Number(selected?.approved ?? 0);
     const paid = Number(selected?.paid ?? 0);
-    // رو به پایین گرد می‌شود تا قبل از تسویه‌ی کامل ۱۰۰٪ نشان داده نشود
     const toPercent = (value) =>
         approved > 0 ? Math.min(100, Math.floor((value * 100) / approved)) : 0;
     const percent = toPercent(paid);
@@ -207,7 +204,8 @@ export default function ReceiptForm({ contracts, initialContractId = "" }) {
         canReceive &&
         amountNum > 0 &&
         !overLimit &&
-        RECEIPT_METHODS.includes(method);
+        RECEIPT_METHODS.includes(method) &&
+        RECEIPT_BANKS.includes(bank);
 
     const fe = state.fieldErrors ?? {};
     const amountError =
@@ -432,6 +430,40 @@ export default function ReceiptForm({ contracts, initialContractId = "" }) {
                                     />
                                     {method === m && <FaCheckCircle />}
                                     {METHOD_LABELS[m]}
+                                </label>
+                            ))}
+                        </div>
+                    </Field>
+
+                    <Field
+                        asSpan
+                        label="بانک"
+                        error={fe.bank}
+                    >
+                        <div
+                            role="radiogroup"
+                            aria-label="بانک"
+                            className="grid grid-cols-2 gap-2 sm:grid-cols-4"
+                        >
+                            {RECEIPT_BANKS.map((b) => (
+                                <label
+                                    key={b}
+                                    className={`relative flex h-10 cursor-pointer items-center justify-center gap-2 rounded-sm border text-sm font-medium outline-none transition-all duration-200 focus-visible:ring-4 focus-visible:ring-blue-500/20 ${
+                                        bank === b
+                                            ? "border-blue-500 bg-blue-50 text-blue-700 shadow-sm dark:bg-blue-500/10 dark:text-blue-300"
+                                            : `border-night-700/15 bg-white hover:border-blue-500/50 hover:bg-blue-50/40 dark:border-cream-50/15 dark:bg-night-800/60 dark:hover:bg-blue-500/5`
+                                    }`}
+                                >
+                                    <input
+                                        type="radio"
+                                        name="bank"
+                                        value={b}
+                                        checked={bank === b}
+                                        onChange={() => setBank(b)}
+                                        className="sr-only"
+                                    />
+                                    {bank === b && <FaCheckCircle />}
+                                    {BANK_LABELS[b]}
                                 </label>
                             ))}
                         </div>

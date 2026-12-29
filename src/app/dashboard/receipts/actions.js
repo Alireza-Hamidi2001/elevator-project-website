@@ -6,6 +6,7 @@ import { getCurrentProfile } from "@/_lib/services/profile-service";
 import { createReceiptRpc } from "@/_lib/services/receipt-service";
 import {
     RECEIPT_METHODS,
+    RECEIPT_BANKS,
     RECEIPT_MANAGER_ROLES,
     formatRial,
 } from "@/_lib/receipt";
@@ -21,7 +22,6 @@ function fail(message, fieldErrors = {}) {
 }
 
 function todayInTehran() {
-    // en-CA → YYYY-MM-DD
     return new Intl.DateTimeFormat("en-CA", {
         timeZone: "Asia/Tehran",
     }).format(new Date());
@@ -37,12 +37,7 @@ function isRealDate(value) {
     );
 }
 
-/**
- * useActionState-compatible: (prevState, formData) → state
- * state = { status: "idle" | "error" | "success", message, fieldErrors }
- */
 export async function createReceiptAction(_prevState, formData) {
-    // ── ۱) دسترسی (لایه‌ی دفاعی؛ دیتابیس هم دوباره بررسی می‌کند) ──
     const profile = await getCurrentProfile();
     if (
         !profile ||
@@ -52,10 +47,10 @@ export async function createReceiptAction(_prevState, formData) {
         return fail("شما اجازه‌ی ثبت وصولی را ندارید.");
     }
 
-    // ── ۲) اعتبارسنجی ورودی ──
     const contractId = String(formData.get("contract_id") ?? "");
     const amountRaw = String(formData.get("amount") ?? "");
     const method = String(formData.get("method") ?? "");
+    const bank = String(formData.get("bank") ?? "").trim();
     const dateRaw = String(formData.get("payment_date") ?? "").trim();
     const note = String(formData.get("note") ?? "").trim();
 
@@ -77,7 +72,11 @@ export async function createReceiptAction(_prevState, formData) {
         fieldErrors.method = "روش پرداخت را انتخاب کنید.";
     }
 
-    // تاریخ اختیاری: خالی یا امروز = همین لحظه (now() در دیتابیس)
+    // بانک: اجباری
+    if (!bank || !RECEIPT_BANKS.includes(bank)) {
+        fieldErrors.bank = "بانک را انتخاب کنید.";
+    }
+
     let paymentDate = null;
     if (dateRaw) {
         if (!DATE_RE.test(dateRaw) || !isRealDate(dateRaw)) {
@@ -85,7 +84,6 @@ export async function createReceiptAction(_prevState, formData) {
         } else if (dateRaw > todayInTehran()) {
             fieldErrors.payment_date = "تاریخ پرداخت نمی‌تواند در آینده باشد.";
         } else if (dateRaw < todayInTehran()) {
-            // ظهر تهران؛ ایران ساعت تابستانی ندارد و آفست ثابت +03:30 است
             paymentDate = `${dateRaw}T12:00:00+03:30`;
         }
     }
@@ -100,11 +98,11 @@ export async function createReceiptAction(_prevState, formData) {
         return fail("لطفا خطاهای فرم را برطرف کنید.", fieldErrors);
     }
 
-    // ── ۳) ثبت اتمیک در دیتابیس (بررسی مانده + قفل قرارداد) ──
     const result = await createReceiptRpc({
         contractId,
         amount,
         method,
+        bank,
         paymentDate,
         note: note || null,
     });
@@ -115,23 +113,21 @@ export async function createReceiptAction(_prevState, formData) {
         if (result.code === "42501") {
             return fail("شما اجازه‌ی ثبت وصولی را ندارید.");
         }
-        // پیام‌های فارسی خود تابع دیتابیس (مانده، وضعیت قرارداد، ...)
         if (result.code === "22023") {
             return fail(result.message);
         }
         return fail("ثبت وصولی با خطا مواجه شد. دوباره تلاش کنید.");
     }
 
-    // ── ۴) باطل کردن کش (سرور + کش ناوبری کلاینت) ──
     revalidatePath("/dashboard/receipts");
     revalidatePath("/dashboard/receipts/new");
     revalidatePath("/dashboard/contracts");
 
     return {
         status: "success",
-        message: `وصولی ${formatRial(amount)} ثبت شد. مانده‌ی جدید: ${formatRial(
-            result.newBalance,
-        )}`,
+        message: `وصولی ${formatRial(
+            amount,
+        )} ثبت شد. مانده‌ی جدید: ${formatRial(result.newBalance)}`,
         fieldErrors: {},
     };
 }

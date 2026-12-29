@@ -611,7 +611,7 @@ export default function ProformaForm({
                 {/* اطلاعات پایه */}
                 <section className="flex flex-col gap-3 rounded-lg border border-night-700/10 bg-white p-3.5 dark:border-cream-50/10 dark:bg-night-900 sm:p-5">
                     <div className="flex items-center gap-2">
-                        <p className="flex items-center justify-center w-6 h-6 bg-cream-200 dark:bg-night-700 rounded-full text-xs">
+                        <p className="flex items-center justify-center border border-amber-800/30 dark:border-white/30 w-7 h-7 bg-cream-100 dark:bg-night-700 rounded-full text-xs">
                             1
                         </p>
                         <h2 className="text-lg text-night-900 dark:text-cream-50">
@@ -900,8 +900,7 @@ export default function ProformaForm({
             </div>
 
             {/* نوار پایین */}
-            <div className="sticky z-40 -mx-3 border-t border-night-700/10 bg-white/85 px-3 py-2.5 backdrop-blur-md dark:border-cream-50/10 dark:bg-night-900/85 sm:mx-0 sm:rounded-lg sm:border sm:px-5">
-                {/* خلاصه‌ی مالی — فقط برای canPrice */}
+            <div className="sticky bottom-0 z-40 -mx-3 border-t border-night-700/10 bg-white/85 px-3 py-2.5 backdrop-blur-md dark:border-cream-50/10 dark:bg-night-900/85 sm:mx-0 sm:rounded-lg sm:border sm:px-5">
                 {canPrice && (
                     <div className="mb-2 flex flex-col gap-1.5 border-b border-night-700/10 pb-2 dark:border-cream-50/10">
                         <div className="flex items-center justify-between gap-2 text-xs">
