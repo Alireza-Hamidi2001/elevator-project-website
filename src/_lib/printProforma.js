@@ -338,37 +338,43 @@ export function printProforma(proforma, items = []) {
         border-top: 2px solid #1d4ed8;
         border-bottom: 2px solid #1d4ed8;
     }
+    /* باکس مهر و امضا: پیمانکار به راست، کارفرما به چپ، با فاصله‌ی ۴۰px از لبه‌ها */
     .signs {
         display: flex;
-        justify-content: space-around;
+        justify-content: space-between;
+        align-items: flex-start;
         gap: 20px;
         width: 100%;
+        margin: 0 auto;
         margin-top: auto;
-        padding-top: 30px;
+        padding: 30px 40px 0;
     }
     .sign-box {
         flex: 1 1 0;
         min-width: 0;
-        text-align: center;
         font-size: 10px;
         padding: 16px 0;
         box-sizing: border-box;
     }
-    .sign-box-1{
-        position:relative;
+    .sign-box-1 {
+        position: relative;
+        text-align: right;
+    }
+    .sign-box-2 {
+        text-align: left;
     }
     .sign-logo{
         position:absolute;
-        width:110px;
-        height:110px;
-        top:-35px;
-        left:-1px;
+        width:125px;
+        height:125px;
+        top:-45px;
+        right:70px;
     }
     .footer {
         margin-top: 14px;
         padding-top: 6px;
         border-top: 1px solid #1d4ed8;
-        font-size: 8.5px;
+        font-size: 10px;
         text-align: center;
         color: #444;
         line-height: 1.8;
@@ -406,7 +412,7 @@ export function printProforma(proforma, items = []) {
                 <img class="qrcode" src="${qrcode}" alt="کیو آر کد" />
                 <h1>پیش‌فاکتور</h1>
                 <div class="company">شرکت درخشان آبادیس آسانبر</div>
-                <div class="company-en">Elevator , Escalator , Parking Systems , Smart Building</div>
+                <div class="company-en">Elevator , Escalator , Parking Systems & Smart Building</div>
                 <div class="meta">
                     <div class="informBox">
                         <span>پیش‌فاکتور شماره ${proformaNumber} / </span>
@@ -515,7 +521,7 @@ export function printProforma(proforma, items = []) {
                 }
                 مهر و امضا پیمانکار<br/><br/>
             </div>
-            <div class="sign-box">
+            <div class="sign-box sign-box-2">
                 امضا کارفرما<br/><br/>
             </div>
         </div>

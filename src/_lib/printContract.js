@@ -49,25 +49,6 @@ function fmtDate(d) {
     }
 }
 
-function fmtDateTime(d) {
-    if (!d) return "—";
-    try {
-        return toFa(
-            new Intl.DateTimeFormat("fa-IR", {
-                calendar: "persian",
-                year: "numeric",
-                month: "2-digit",
-                day: "2-digit",
-                hour: "2-digit",
-                minute: "2-digit",
-                timeZone: "Asia/Tehran",
-            }).format(new Date(d)),
-        );
-    } catch {
-        return "—";
-    }
-}
-
 export function printContract(contract, customer, equipment = []) {
     const logoUrl = `${window.location.origin}/Abadis-raw-black.png`;
     const qrUrl = `${window.location.origin}/abadis_qr_PNG.png`;
@@ -87,6 +68,10 @@ export function printContract(contract, customer, equipment = []) {
         contract.service_level === "other"
             ? esc(contract.other_service_level || "سایر")
             : SERVICE_LABEL[contract.service_level] || "—";
+
+    const customerName =
+        `${customer?.first_name ?? ""} ${customer?.last_name ?? ""}`.trim() ||
+        "—";
 
     const equipmentRows = equipment
         .map(
@@ -109,90 +94,162 @@ export function printContract(contract, customer, equipment = []) {
 <meta charset="utf-8" />
 <title>قرارداد شماره ${contractNumber}</title>
 <style>
-    @page { size: A4; margin: 14mm 12mm; }
+    @page {
+        size: A4;
+        margin: 12mm 18mm 12mm 12mm;
+        @bottom-center {
+            content: "صفحه " counter(page) " از " counter(pages);
+            font-family: Tahoma, "Segoe UI", sans-serif;
+            font-size: 8px;
+            color: #1e3a8a;
+        }
+    }
     * { box-sizing: border-box; }
-    body {
-        font-family: Tahoma, "Segoe UI", sans-serif;
-        font-size: 11px;
-        line-height: 1.9;
-        color: #111;
+    html, body {
         margin: 0;
         padding: 0;
     }
+    body {
+        font-family: Tahoma, "Segoe UI", sans-serif;
+        font-size: 9.5px;
+        line-height: 1.6;
+        color: #111;
+        position: relative;
+        padding-right: 3mm;
+        padding-top: 72px;
+        padding-bottom: 40px;
+    }
 
-    /* واترمارک — بزرگ، وسط، همه صفحات */
     .watermark {
         position: fixed;
         top: 50%;
         left: 50%;
-        transform: translate(-50%, -50%) rotate(-25deg);
-        width: 170mm;
-        opacity: 0.055;
+        transform: translate(-50%, -50%);
+        width: 180mm;
+        opacity: 0.10;
         z-index: 0;
         pointer-events: none;
     }
 
     .content { position: relative; z-index: 1; }
 
-    /* هدر هر صفحه با QR */
+    /* ── هدر ثابت — کوتاه‌تر ── */
     .page-header {
-        position: relative;
-        border-bottom: 2px solid #111;
-        padding-bottom: 6px;
-        margin-bottom: 10px;
-    }
-    .page-header h1 {
-        font-size: 17px;
-        margin: 0 0 4px;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 2;
+        background: #fff;
+        border-bottom: 2px solid #1d4ed8;
+        padding: 2px 0 4px;
+        margin-bottom: 8px;
         text-align: center;
+    }
+    .page-header .logo {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 55px;
+        height: 55px;
+        object-fit: contain;
     }
     .page-header .qr {
         position: absolute;
         top: 0;
-        left: 0;
-        width: 24mm;
+        right: 0;
+        width: 55px;
+        height: 55px;
+        object-fit: contain;
+    }
+    .page-header h1 {
+        font-size: 12px;
+        font-weight: bold;
+        margin: 0 0 0;
+        letter-spacing: 0.5px;
+        color: #1e3a8a;
+    }
+    .page-header .company {
+        font-size: 13px;
+        font-weight: bold;
+        margin-bottom: 0;
+        color: #1e3a8a;
+    }
+    .page-header .company-en {
+        font-size: 8px;
+        font-weight: normal;
+        letter-spacing: 0.5px;
+        color: #1d4ed8;
+        direction: ltr;
+        font-family: "Segoe UI", Arial, sans-serif;
+        margin-bottom: 1px;
     }
     .page-header .meta {
         display: flex;
         justify-content: space-between;
-        font-size: 10.5px;
-        margin-top: 4px;
+        font-size: 8px;
+        color: #444;
+        margin-top: 1px;
+        gap: 10px;
     }
     .page-header .meta .right { text-align: right; }
     .page-header .meta .left { text-align: left; }
 
-    .company-header {
+    /* ── فوتر ثابت ── */
+    .page-footer {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 2;
+        background: #fff;
+        border-top: 1px solid #1d4ed8;
+        padding: 3px 0;
+        font-size: 8px;
         text-align: center;
-        padding-bottom: 4px;
-        margin-bottom: 6px;
-        border-bottom: 1px solid #333;
-        font-size: 10.5px;
-        line-height: 1.5;
+        color: #444;
+        line-height: 1.6;
     }
-    .company-header strong { font-size: 12px; }
+    .page-footer .row { margin: 1px 0; }
+    .page-footer .label {
+        font-weight: bold;
+        color: #1e3a8a;
+    }
+    .page-footer .en {
+        direction: ltr;
+        font-family: "Segoe UI", Arial, sans-serif;
+        unicode-bidi: embed;
+    }
 
     h2 {
-        font-size: 12.5px;
-        margin: 12px 0 5px;
-        padding: 3px 6px;
-        background: #f2f2f2;
-        border-right: 3px solid #111;
+        font-size: 10.5px;
+        margin: 8px 0 3px;
+        padding: 2px 5px;
+        background: rgba(29, 78, 216, 0.10);
+        border-right: 3px solid #1d4ed8;
+        color: #1e3a8a;
+        margin-top: 12px;
     }
 
-    p { margin: 4px 0; }
+    p { margin: 2px 0; }
 
     table {
         width: 100%;
         border-collapse: collapse;
-        margin: 5px 0;
-        font-size: 10.5px;
+        margin: 3px 0;
+        font-size: 9px;
     }
     th, td {
-        border: 1px solid #111;
-        padding: 4px 6px;
+        border: 1px solid #1d4ed8;
+        padding: 3px 4px;
         text-align: center;
+        background: transparent;
     }
-    th { background: #eaeaea; font-weight: bold; }
+    th {
+        background: rgba(29, 78, 216, 0.10);
+        font-weight: bold;
+        color: #1e3a8a;
+    }
 
     .field {
         display: inline-block;
@@ -201,73 +258,120 @@ export function printContract(contract, customer, equipment = []) {
         margin: 0 4px;
     }
 
+    /* ── باکس امضاها: پیمانکار راست، کارفرما چپ، مثل پیش‌فاکتور ── */
     .signs {
         display: flex;
         justify-content: space-between;
+        align-items: flex-start;
         gap: 20px;
-        margin-top: 30px;
+        width: 100%;
+        margin: 30px auto 0;
+        padding: 30px 40px 0;
         page-break-inside: avoid;
     }
     .sign-box {
-        flex: 1;
-        border: 1px solid #111;
+        flex: 1 1 0;
+        min-width: 0;
+        border: 1.5px solid #1d4ed8;
         min-height: 85px;
         padding: 8px;
-        text-align: center;
-        font-size: 10.5px;
-    }
-
-    .footer {
-        margin-top: 20px;
-        padding-top: 6px;
-        border-top: 1px solid #999;
         font-size: 9.5px;
-        text-align: center;
-        color: #444;
+        box-sizing: border-box;
+    }
+    .sign-box-1 { text-align: right; }
+    .sign-box-2 { text-align: left; }
+
+    /* ── باکس اطلاعات بانکی مثل پیش‌فاکتور ── */
+    .parties {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        margin: 8px 0;
+    }
+    .party {
+        flex: 1;
+        border: 1.5px solid #1d4ed8;
+        padding: 5px 7px;
+        border-radius: 4px;
+        background: rgba(255,255,255,0.55);
+    }
+    .party h3 {
+        font-size: 9.5px;
+        margin: 0 0 2px;
+        padding-bottom: 2px;
+        border-bottom: 1px solid #bfdbfe;
+        color: #1e3a8a;
+    }
+    .party .bank-row {
+        margin: 2px 0;
+        font-size: 8.5px;
+        line-height: 1.5;
+    }
+    .party .bank-row .strong {
+        font-weight: bold;
+        color: #1e3a8a;
+    }
+    .party .bank-sep {
+        border-top: 1px dashed #bfdbfe;
+        margin: 4px 0;
     }
 
     @media print {
-        body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        * {
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+        .signs { page-break-inside: avoid; }
     }
 </style>
 </head>
 <body>
     <img class="watermark" src="${logoUrl}" alt="" />
 
+    <!-- هدر ثابت -->
+    <div class="page-header">
+        <img class="logo" src="${logoUrl}" alt="لوگو" />
+        <img class="qr" src="${qrUrl}" alt="QR" />
+        <h1>قرارداد سرویس، تعمیر و نگهداری آسانسور</h1>
+        <div class="company">شرکت درخشان آبادیس آسانبر</div>
+        <div class="company-en">Elevator , Escalator , Parking Systems , Smart Building</div>
+        <div class="meta">
+            <span class="right"><strong>قرارداد شماره:</strong> ${contractNumber}</span>
+            <span class="left"><strong>تاریخ چاپ:</strong> ${today}</span>
+        </div>
+    </div>
+
+    <!-- فوتر ثابت -->
+    <div class="page-footer">
+        <div class="row">
+            <span class="label">دفتر مرکزی:</span> مشهد، خیابان صاحب‌الزمان، صاحب‌الزمان ۱۵، مجتمع سرمد، واحد ۱۰۰
+            &nbsp;|&nbsp;
+            <span class="label">دفتر فنی:</span> مشهد، میدان آزادی
+        </div>
+        <div class="row">
+            <span class="label">تلفن:</span> ${toFa("09043241950")}
+            &nbsp;|&nbsp;
+            <span class="label">ایمیل:</span> <span class="en">abadis.elev@gmail.com</span>
+            &nbsp;|&nbsp;
+            <span class="label">وب‌سایت:</span> <span class="en">www.abadis-elevator.com</span>
+            &nbsp;|&nbsp;
+            <span class="label">قرارداد شماره:</span> ${contractNumber}
+        </div>
+    </div>
+
     <div class="content">
-        <!-- هدر صفحه‌ی اول -->
-        <div class="page-header">
-            <img class="qr" src="${qrUrl}" alt="QR" />
-            <h1>قرارداد سرویس، تعمیر و نگهداری آسانسور</h1>
-            <div class="meta">
-                <span class="right">
-                    <strong>قرارداد شماره:</strong> ${contractNumber}
-                </span>
-                <span class="left">
-                    <strong>تاریخ چاپ:</strong> ${today}
-                </span>
-            </div>
-        </div>
-
-        <div class="company-header">
-            <strong>شرکت درخشان آبادیس آسانبر</strong><br/>
-            آسانسور و پله برقی — فروش، نصب، مشاوره، تعمیر و نگهداری<br/>
-            شماره ثبت: ۶۹۸۱۶ — شناسه ملی: ۱۴۰۰۸۶۸۴۵۲۰ — مدیریت: بهزاد حمیدی<br/>
-            مشهد، خیابان صاحب‌الزمان ۱۵، مجتمع سرمد، واحد ۱۰۰
-        </div>
-
         <!-- ماده ۱ -->
         <h2>ماده ۱) طرفین قرارداد</h2>
-        <p><strong>کارفرما:</strong> ${esc(
-            `${customer?.first_name ?? ""} ${
-                customer?.last_name ?? ""
-            }`.trim() || "—",
-        )}</p>
-        <p><strong>کد ملی / شناسه ملی:</strong> ${toFa(
-            customer?.national_id || "—",
-        )}</p>
+        <p>
+            <strong>کارفرما:</strong> ${esc(customerName)}
+            &nbsp;|&nbsp;
+            <strong>کد ملی / شناسه ملی:</strong> ${toFa(
+                customer?.national_id || "—",
+            )}
+            &nbsp;|&nbsp;
+            <strong>تلفن تماس:</strong> ${toFa(customer?.phone || "—")}
+        </p>
         <p><strong>نشانی کامل:</strong> ${esc(contract.address || "—")}</p>
-        <p><strong>تلفن تماس:</strong> ${toFa(customer?.phone || "—")}</p>
         <p><strong>پیمانکار:</strong> شرکت درخشان آبادیس آسانبر، شماره ثبت: ۶۹۸۱۶ و شناسه ملی: ۱۴۰۰۸۶۸۴۵۲۰ با مدیریت جناب آقای بهزاد حمیدی</p>
         <p><strong>نشانی دفتر مرکزی:</strong> مشهد، خیابان صاحب‌الزمان ۱۵، مجتمع سرمد، واحد ۱۰۰</p>
         <p><strong>تلفن اعلام خرابی:</strong> ${toFa(
@@ -394,21 +498,35 @@ export function printContract(contract, customer, equipment = []) {
         <!-- ماده ۱۰ -->
         <h2>ماده ۱۰) اطلاعات حساب رسمی پیمانکار</h2>
         <p>کلیه پرداخت‌ها صرفاً به حساب رسمی پیمانکار به شرح زیر معتبر خواهد بود:</p>
-        <table>
-            <tbody>
-                <tr><td style="text-align:right"><strong>نام بانک</strong></td><td>بانک پاسارگاد</td></tr>
-                <tr><td style="text-align:right"><strong>شماره حساب</strong></td><td>${toFa(
-                    "1007.110.14622085.1",
-                )}</td></tr>
-                <tr><td style="text-align:right"><strong>شماره کارت</strong></td><td>${toFa(
-                    "5022298800550165",
-                )}</td></tr>
-                <tr><td style="text-align:right"><strong>شماره شبا</strong></td><td dir="ltr">IR${toFa(
-                    "640570100711014622085001",
-                )}</td></tr>
-            </tbody>
-        </table>
-        <p style="font-size:10px;color:#444">
+        <div class="parties">
+            <div class="party">
+                <h3>بانک پاسارگاد</h3>
+                <div class="bank-row">
+                    <span class="strong">بانک پاسارگاد</span> بنام
+                    <span class="strong">درخشان آبادیس آسانبر</span><br/>
+                    شماره شبا: <span dir="ltr" class="en">${toFa(
+                        "IR   6405    7010    0711    0146    2208    5001",
+                    )}</span><br/>
+                    شماره کارت: <span dir="ltr" class="en">${toFa(
+                        "5022   2988   0055   0165",
+                    )}</span>
+                </div>
+            </div>
+            <div class="party">
+                <h3>بانک رسالت</h3>
+                <div class="bank-row">
+                    <span class="strong">بانک رسالت</span> بنام
+                    <span class="strong">بهزاد حمیدی</span><br/>
+                    شماره شبا: <span dir="ltr" class="en">${toFa(
+                        "IR   7207    0000    1000    1190    8422    6001",
+                    )}</span><br/>
+                    شماره کارت: <span dir="ltr" class="en">${toFa(
+                        "5041   7210   9723   0602",
+                    )}</span>
+                </div>
+            </div>
+        </div>
+        <p style="font-size:8.5px;color:#444">
             پرداخت به حساب اشخاص حقیقی، کارکنان شرکت یا به صورت نقدی خارج از چارچوب فوق فاقد اعتبار بوده و مسئولیتی متوجه پیمانکار نخواهد بود.
         </p>
 
@@ -490,27 +608,15 @@ export function printContract(contract, customer, equipment = []) {
 
         <!-- امضاها -->
         <div class="signs">
-            <div class="sign-box">
+            <div class="sign-box sign-box-1">
                 مهر و امضاء شرکت<br/><br/>
                 درخشان آبادیس آسانبر<br/>
                 (مدیرعامل)
             </div>
-            <div class="sign-box">
+            <div class="sign-box sign-box-2">
                 امضاء کارفرما<br/><br/>
-                ${esc(
-                    `${customer?.first_name ?? ""} ${
-                        customer?.last_name ?? ""
-                    }`.trim() || "—",
-                )}
+                ${esc(customerName)}
             </div>
-        </div>
-
-        <div class="footer">
-            www.abadis-elev.ir — info@abadis-elev.ir — ${toFa(
-                "0904 324 1950",
-            )} — ${toFa("0915 324 1950")}
-            <br/>
-            تاریخ چاپ: ${today} — قرارداد شماره ${contractNumber}
         </div>
     </div>
 </body>
